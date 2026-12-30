@@ -1,6 +1,6 @@
 {
   "profile": {
-    "name": "Lia",
+    "name": "Kamu",
     "theme": "Gelap",
     "font": "Normal",
     "simple": false,
@@ -9,9 +9,23 @@
   },
   "chats": [
     {
-      "id": "9d7dd8bdc1d440df98a14ce6b5cd49e0",
+      "id": "db6b41dbf6464b31ab55b9746541481b",
       "title": "Obrolan baru",
       "messages": [],
+      "pinned": false,
+      "date": "2026-12-30T21:50:13.331830"
+    },
+    {
+      "id": "9d7dd8bdc1d440df98a14ce6b5cd49e0",
+      "title": "halo",
+      "messages": [
+        {
+          "role": "user",
+          "content": "halo",
+          "images": [],
+          "documents": []
+        }
+      ],
       "pinned": false,
       "date": "2026-12-30T20:33:34.521488"
     }

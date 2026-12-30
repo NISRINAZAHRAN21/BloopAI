@@ -106,6 +106,12 @@ STUDIO_OPTIONS = {
     },
 }
 
+LEARN_PRESETS = {
+    "Konsep bertahap": "Jelaskan konsep ini dari dasar ke inti secara bertahap dengan analogi sederhana: ",
+    "Ringkasan & poin": "Ringkas materi ini menjadi poin utama, definisi kunci, dan contoh singkat: ",
+    "Latihan soal": "Buatkan 3 latihan soal bertingkat (mudah, sedang, menantang) beserta kunci jawaban singkat untuk: ",
+}
+
 ss = st.session_state
 _in_login_page = bool(ss.get("show_login") and "account" not in ss)
 
@@ -145,6 +151,8 @@ ss.setdefault(
 ss.setdefault("search", "Otomatis")
 ss.setdefault("academic_pdf", [])
 ss.setdefault("staged_uploads", [])
+ss.setdefault("sidebar_open", True)
+ss.setdefault("learn_style", "Konsep bertahap")
 if ss.get("friends") not in FRIENDS:
     ss.friends = ss.get("mode", "ARIN") if ss.get("mode") in FRIENDS else "ARIN"
 
@@ -168,63 +176,79 @@ profile.setdefault("animations", True)
 
 style(ss.mode, profile["theme"], profile["font"])
 
+_sidebar_state_attr = "open" if ss.sidebar_open else "closed"
+
 st.markdown(
-    """
+    f"""
     <style>
+        body {{ --bloop-sidebar-state: {_sidebar_state_attr}; }}
         [data-testid="stSidebar"] .stButton button,
         [data-testid="stSidebar"] [data-testid="stBaseButton-secondary"],
-        [data-testid="stSidebar"] [data-testid="stBaseButton-primary"] {
+        [data-testid="stSidebar"] [data-testid="stBaseButton-primary"] {{
             justify-content: flex-start !important;
             text-align: left !important;
             padding-left: 0.75rem !important;
             padding-right: 0.75rem !important;
-        }
+        }}
         [data-testid="stSidebar"] .stButton button > div,
-        [data-testid="stSidebar"] .stButton button p {
+        [data-testid="stSidebar"] .stButton button p {{
             justify-content: flex-start !important;
             text-align: left !important;
             width: 100% !important;
-        }
+        }}
         [data-testid="stSidebar"] [data-testid="stCaptionContainer"],
-        [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
+        [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {{
             text-align: left !important;
-        }
-        [data-testid="stSidebar"][aria-expanded="true"] ~ .stApp .st-key-mini_rail,
-        section[data-testid="stSidebar"][aria-expanded="true"] + div .st-key-mini_rail {
-            display: none !important;
-        }
-        .main .block-container {
+        }}
+        .main .block-container {{
             display: block !important;
             min-height: auto !important;
             overflow-x: clip !important;
             max-width: 820px !important;
             margin-inline: auto !important;
-        }
+        }}
         [data-testid="stChatMessageAvatarCustom"],
         [data-testid="stChatMessageAvatarUser"],
         [data-testid="stChatMessageAvatarAssistant"],
-        [data-testid="stChatMessage"] [data-testid="stImage"] {
+        [data-testid="stChatMessage"] [data-testid="stImage"] {{
             display: none !important;
-        }
-        [data-testid="stChatMessage"] {
+        }}
+        [data-testid="stChatMessage"] {{
             padding: 0.5rem 0.2rem !important;
             gap: 0 !important;
             background: transparent !important;
-        }
-        [data-testid="stChatMessageContent"] {
+        }}
+        [data-testid="stChatMessageContent"] {{
             max-width: 100% !important;
-        }
-        .studio-composer-wrap {
+        }}
+        .studio-composer-wrap {{
             max-width: 760px;
             margin: 0 auto;
-        }
-        .composer-staged-row {
+        }}
+        .learn-banner {{
+            max-width: 740px;
+            margin: 0 auto 0.85rem;
+            padding: 0.85rem 1.05rem;
+            border-radius: 1rem;
+            background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+            border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--edge));
+        }}
+        .learn-banner-title {{
+            font-size: 0.92rem;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }}
+        .learn-banner-sub {{
+            font-size: 0.8rem;
+            color: var(--muted);
+        }}
+        .composer-staged-row {{
             display: flex;
             flex-wrap: wrap;
             gap: 0.35rem;
             padding: 0 0.5rem 0.38rem;
-        }
-        .composer-note {
+        }}
+        .composer-note {{
             display: inline-flex;
             align-items: center;
             gap: 0.35rem;
@@ -234,59 +258,61 @@ st.markdown(
             background: var(--surface);
             border: 1px solid var(--edge);
             color: var(--fg);
-        }
-        .mode-menu-title {
+        }}
+        .mode-menu-title {{
             font-size: 0.76rem;
             font-weight: 600;
             color: var(--muted);
             padding: 0.05rem 0.1rem 0.3rem;
-        }
-        .mode-row-avatar {
+        }}
+        .mode-row-avatar {{
             width: 24px;
             height: 24px;
             object-fit: contain;
             display: block;
             margin: 0 auto;
-        }
+        }}
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-# Bridge klik langsung di parent document supaya tombol rail_expand buka/tutup sidebar berkali-kali
+# Sinkronkan status sidebar ke body + auto-tutup/buka tanpa pita beda shade
 components.html(
-    """
+    f"""
     <script>
-    (function() {
+    (function() {{
       const doc = window.parent.document;
-      if (doc.__bloopSidebarWired) return;
-      doc.__bloopSidebarWired = true;
+      const desiredOpen = {"true" if ss.sidebar_open else "false"};
 
-      function findSidebarToggle() {
-        const selectors = [
-          '[data-testid="stSidebarCollapsedControl"] button',
-          '[data-testid="stExpandSidebarButton"] button',
-          '[data-testid="stSidebarCollapsedControl"]',
-          '[data-testid="stExpandSidebarButton"]',
-          'button[aria-label*="sidebar" i]',
-          'button[title*="sidebar" i]'
-        ];
-        for (const s of selectors) {
-          const el = doc.querySelector(s);
-          if (el) return el;
-        }
-        return null;
-      }
+      function applyState(isOpen) {{
+        doc.body.setAttribute('data-bloop-sidebar', isOpen ? 'open' : 'closed');
+        const sb = doc.querySelector('[data-testid="stSidebar"], section[data-testid="stSidebar"]');
+        if (sb && sb.getAttribute('aria-expanded') !== String(isOpen)) {{
+          const btn = isOpen
+            ? (doc.querySelector('[data-testid="stSidebarCollapsedControl"] button') ||
+               doc.querySelector('[data-testid="stExpandSidebarButton"] button') ||
+               doc.querySelector('[data-testid="stSidebarCollapsedControl"]') ||
+               doc.querySelector('[data-testid="stExpandSidebarButton"]'))
+            : (doc.querySelector('[data-testid="stSidebarCollapseButton"] button') ||
+               doc.querySelector('[data-testid="stSidebarCollapseButton"]'));
+          if (btn) btn.click();
+        }}
+      }}
 
-      doc.addEventListener('click', function(ev) {
-        const railBtn = ev.target.closest('.st-key-rail_expand button');
-        if (!railBtn) return;
-        setTimeout(function() {
-          const target = findSidebarToggle();
-          if (target) target.click();
-        }, 0);
-      }, true);
-    })();
+      applyState(desiredOpen);
+
+      if (!doc.__bloopSidebarObserver) {{
+        const obs = new MutationObserver(function() {{
+          const sb = doc.querySelector('[data-testid="stSidebar"], section[data-testid="stSidebar"]');
+          if (!sb) return;
+          const expanded = sb.getAttribute('aria-expanded') === 'true';
+          doc.body.setAttribute('data-bloop-sidebar', expanded ? 'open' : 'closed');
+        }});
+        obs.observe(doc.body, {{ attributes: true, subtree: true, attributeFilter: ['aria-expanded'] }});
+        doc.__bloopSidebarObserver = obs;
+      }}
+    }})();
     </script>
     """,
     height=0,
@@ -331,6 +357,10 @@ def _open_studio(kind):
     ss.panel = "Studio"
     ss.docs_only = False
     ss.nav_view = f"studio_{kind}"
+
+
+def _set_sidebar(open_state: bool):
+    ss.sidebar_open = bool(open_state)
 
 
 def safe_upload(upload):
@@ -534,6 +564,7 @@ def _render_settings_menu(prefix):
     if is_guest:
         if st.button("Masuk / Daftar", icon=":material/login:", key=f"{prefix}_login_btn", width="stretch"):
             ss.show_login = True
+            ss.sidebar_open = True
             st.rerun()
     else:
         st.button(
@@ -636,6 +667,7 @@ with st.sidebar:
         st.caption("Halaman akun lokal")
         if st.button("Kembali ke obrolan", icon=":material/arrow_back:", key="back_to_chat", width="stretch"):
             ss.show_login = False
+            ss.sidebar_open = True
             st.rerun()
     else:
         if is_guest:
@@ -644,7 +676,7 @@ with st.sidebar:
                 key="open_login",
                 icon=":material/login:",
                 width="stretch",
-                on_click=lambda: ss.update(show_login=True),
+                on_click=lambda: ss.update(show_login=True, sidebar_open=True),
             )
         st.button(
             "Percakapan baru",
@@ -715,16 +747,19 @@ with st.sidebar:
                 with st.popover("", icon=":material/settings:", help="Pengaturan"):
                     _render_settings_menu("side")
 
-if _in_login_page:
-    require_account()
-
 with st.container(key="mini_rail"):
-    st.button("", key="rail_expand", icon=":material/menu:", help="Buka sidebar")
+    st.button(
+        "",
+        key="rail_expand",
+        icon=":material/menu:",
+        help="Buka sidebar",
+        on_click=_set_sidebar,
+        args=(True,),
+    )
     if _logo_icon.is_file():
         st.html(
-            f'<div style="display:flex;justify-content:center;align-items:center;width:100%;margin:.15rem 0;">'
-            f'<img src="data:image/png;base64,{base64.b64encode(_logo_icon.read_bytes()).decode("ascii")}" '
-            f'style="width:32px;height:32px;object-fit:contain;pointer-events:none;" alt="BloopAI">'
+            f'<div class="rail-logo-wrap">'
+            f'<img src="data:image/png;base64,{base64.b64encode(_logo_icon.read_bytes()).decode("ascii")}" alt="BloopAI">'
             f'</div>'
         )
     st.button("", key="rail_new", icon=":material/edit_square:", help="Obrolan baru", on_click=_rail_go_chat)
@@ -737,6 +772,9 @@ with st.container(key="mini_rail"):
             _render_settings_menu("rail")
         _rail_init = "".join(w[0].upper() for w in profile["name"].split()[:2]) or "P"
         st.html(f'<div class="rail-avatar" title="{html.escape(profile["name"])}">{_rail_init}</div>')
+
+if _in_login_page:
+    require_account()
 
 
 @st.fragment(run_every=60)
@@ -777,11 +815,11 @@ on_studio = ss.panel == "Studio"
 if current["messages"] and not on_studio:
     render_messages(current["messages"])
 stage = st.empty()
-if not current["messages"] and not on_studio:
+if not current["messages"] and not on_studio and not _in_login_page:
     with stage.container():
         welcome()
 
-if on_studio:
+if on_studio and not _in_login_page:
     kind = ss.studio_kind
     cfg = STUDIO_OPTIONS.get(kind, STUDIO_OPTIONS["Gambar"])
     studio_banner(STUDIO_BANNER_KEY.get(kind, "image"), animate=profile["animations"])
@@ -817,6 +855,26 @@ if on_studio:
     st.html("</div>")
 
 if not _in_login_page and not on_studio:
+    if academic:
+        _pdf_count = len(ss.get("academic_pdf", []))
+        _pdf_note = f"{_pdf_count} PDF pedoman dipilih" if _pdf_count else "Semua materi lokal terindeks"
+        st.html(
+            f'<div class="learn-banner">'
+            f'<div class="learn-banner-title">Mode Belajar · Tutor Akademik</div>'
+            f'<div class="learn-banner-sub">Jawaban diprioritaskan ke materi/PDF lokal tanpa pencarian internet bebas · {_pdf_note}</div>'
+            f'</div>'
+        )
+        _lp_cols = st.columns(len(LEARN_PRESETS), gap="small")
+        for _idx, (_lp_label, _lp_prefix) in enumerate(LEARN_PRESETS.items()):
+            if _lp_cols[_idx].button(
+                f"{'✓ ' if ss.learn_style == _lp_label else ''}{_lp_label}",
+                key=f"learn_preset_{_idx}",
+                type="primary" if ss.learn_style == _lp_label else "secondary",
+                width="stretch",
+            ):
+                ss.learn_style = _lp_label
+                st.rerun()
+
     with st.container(key="composer"):
         if ss.staged_uploads:
             chips = "".join(
@@ -865,7 +923,10 @@ if not _in_login_page and not on_studio:
                         ss.staged_uploads = staged
 
         with _c_input:
-            prompt = st.chat_input("Ketik pesan di BloopAI…", key=f"chat_in_{ss.voice_version}")
+            prompt = st.chat_input(
+                "Tanya materi / minta latihan di Mode Belajar…" if academic else "Ketik pesan di BloopAI…",
+                key=f"chat_in_{ss.voice_version}",
+            )
 
         with _c_mode:
             _cur_mode = ss.mode if ss.mode in MODE_META else "ARIN"
@@ -935,6 +996,12 @@ if not _in_login_page and not on_studio:
             else:
                 docs_meta.append(item["name"])
 
+        effective_prompt = (
+            f"{LEARN_PRESETS.get(ss.learn_style, '')}{prompt}"
+            if academic and not prompt.startswith(tuple(LEARN_PRESETS.values()))
+            else prompt
+        )
+
         current["messages"].append(
             {
                 "role": "user",
@@ -948,10 +1015,10 @@ if not _in_login_page and not on_studio:
         save()
 
         with stage.container():
-            loading(ss.mode, profile["animations"], prompt)
+            loading(ss.mode, profile["animations"])
 
         reply = answer(
-            prompt,
+            effective_prompt,
             history=current["messages"][:-1],
             mode=ss.mode,
             search_mode="Mati" if academic else ss.search,
