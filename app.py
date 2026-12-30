@@ -235,15 +235,14 @@ st.markdown(
             color: var(--fg);
         }
         .mode-menu-title {
-            font-size: 0.82rem;
+            font-size: 0.78rem;
             font-weight: 600;
             color: var(--muted);
-            padding: 0.1rem 0.15rem 0.45rem;
+            padding: 0.05rem 0.1rem 0.35rem;
         }
         .mode-row-avatar {
-            width: 44px;
-            height: 44px;
-            border-radius: 14px;
+            width: 30px;
+            height: 30px;
             object-fit: contain;
             display: block;
             margin: 0 auto;
@@ -784,7 +783,7 @@ if not _in_login_page and not on_studio:
             st.html(f'<div class="composer-staged-row">{chips}</div>')
 
         _c_file, _c_input, _c_mode, _c_voice = st.columns(
-            [0.075, 0.545, 0.29, 0.09],
+            [0.065, 0.565, 0.28, 0.09],
             vertical_alignment="center",
             gap="small",
         )
@@ -828,37 +827,37 @@ if not _in_login_page and not on_studio:
             _cur_label, _cur_desc = MODE_META[_cur_mode]
             _cur_av = speaker_avatar_url(_cur_mode)
             with st.container(key="modepicker"):
-                _m_av_col, _m_pop_col = st.columns([0.24, 0.76], vertical_alignment="center", gap="small")
-                with _m_av_col:
-                    if _cur_av:
-                        st.html(
-                            f'<img class="mode-closed-avatar" src="{_cur_av}" '
-                            f'alt="{html.escape(_cur_mode)}" title="{html.escape(_cur_label)}">'
-                        )
-                with _m_pop_col:
-                    with st.popover(f"{_cur_label} ▾", use_container_width=True):
-                        st.html('<div class="mode-menu-title">Pilih kedalaman jawaban</div>')
-                        for _m_name, (_m_lvl, _m_desc) in MODE_META.items():
-                            _is_active = _m_name == _cur_mode
-                            _row_av, _row_btn = st.columns([0.22, 0.78], vertical_alignment="center", gap="small")
-                            _av_url = speaker_avatar_url(_m_name)
-                            with _row_av:
-                                if _av_url:
-                                    st.html(
-                                        f'<img class="mode-row-avatar" src="{_av_url}" alt="{html.escape(_m_name)}">'
-                                    )
-                            with _row_btn:
-                                _btn_label = f"✓ {_m_lvl} · Aktif" if _is_active else _m_lvl
-                                if st.button(
-                                    _btn_label,
-                                    key=f"mode_pick_{_m_name}",
-                                    type="primary" if _is_active else "secondary",
-                                    use_container_width=True,
-                                ):
-                                    choose_mode(_m_name)
-                                    style(ss.mode, profile["theme"], profile["font"])
-                                    st.rerun()
-                                st.caption(_m_desc)
+                _av_html = (
+                    f'<img class="mode-closed-avatar" src="{_cur_av}" '
+                    f'alt="{html.escape(_cur_mode)}" title="{html.escape(_cur_label)}">'
+                    if _cur_av
+                    else ""
+                )
+                st.html(f'<div class="mode-pill-inline">{_av_html}')
+                with st.popover(f"{_cur_label} ▾", use_container_width=True):
+                    st.html('<div class="mode-menu-title">Pilih kedalaman jawaban</div>')
+                    for _m_name, (_m_lvl, _m_desc) in MODE_META.items():
+                        _is_active = _m_name == _cur_mode
+                        _row_av, _row_btn = st.columns([0.18, 0.82], vertical_alignment="center", gap="small")
+                        _av_url = speaker_avatar_url(_m_name)
+                        with _row_av:
+                            if _av_url:
+                                st.html(
+                                    f'<img class="mode-row-avatar" src="{_av_url}" alt="{html.escape(_m_name)}">'
+                                )
+                        with _row_btn:
+                            _btn_label = f"✓ {_m_lvl}" if _is_active else _m_lvl
+                            if st.button(
+                                _btn_label,
+                                key=f"mode_pick_{_m_name}",
+                                type="primary" if _is_active else "secondary",
+                                use_container_width=True,
+                            ):
+                                choose_mode(_m_name)
+                                style(ss.mode, profile["theme"], profile["font"])
+                                st.rerun()
+                            st.caption(_m_desc)
+                st.html("</div>")
 
         with _c_voice:
             voice_recorder(key=f"voice_{ss.voice_version}")

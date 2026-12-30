@@ -6,24 +6,35 @@ html { font-size: var(--base-size, 15px) !important; }
 }
 [data-testid="stHeader"] { background: transparent !important; }
 
-/* Centering konsisten saat sidebar di-collapse / mini_rail aktif */
+/* Layout utama penuh & responsif saat sidebar buka / tutup */
 [data-testid="stAppViewContainer"] {
   display: flex !important;
   flex-direction: row !important;
   width: 100vw !important;
+  min-width: 100vw !important;
   overflow-x: hidden !important;
 }
-[data-testid="stAppViewContainer"]:has(.st-key-mini_rail) [data-testid="stMain"] {
+[data-testid="stSidebar"][aria-expanded="false"] {
+  display: none !important;
+  width: 0 !important;
+  min-width: 0 !important;
+}
+[data-testid="stMain"] {
   flex: 1 1 auto !important;
   min-width: 0 !important;
-  width: calc(100% - 60px) !important;
-  margin-left: 60px !important;
+  width: 100% !important;
+  margin-left: 0 !important;
   padding-left: 0 !important;
+  transition: padding-left 0.18s ease, width 0.18s ease !important;
+}
+[data-testid="stAppViewContainer"]:has(.st-key-mini_rail) [data-testid="stMain"] {
+  width: calc(100% - 60px) !important;
+  padding-left: 60px !important;
 }
 @media (max-width: 768px) {
   [data-testid="stAppViewContainer"]:has(.st-key-mini_rail) [data-testid="stMain"] {
     width: 100% !important;
-    margin-left: 0 !important;
+    padding-left: 0 !important;
   }
 }
 
@@ -118,64 +129,20 @@ html { font-size: var(--base-size, 15px) !important; }
   flex-shrink: 0 !important;
 }
 [data-testid="stSidebarCollapseButton"] button {
-  width: 34px !important;
-  height: 34px !important;
-  min-width: 34px !important;
-  min-height: 34px !important;
-  border-radius: 10px !important;
-  padding: 0 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background: transparent !important;
-  border: 1px solid transparent !important;
-  color: var(--fg) !important;
-  opacity: 1 !important;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
-}
-[data-testid="stSidebarCollapseButton"] button > div,
-[data-testid="stSidebarCollapseButton"] button span {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  margin: 0 !important;
-  padding: 0 !important;
+  width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important;
+  border-radius: 10px !important; padding: 0 !important; display: inline-flex !important;
+  align-items: center !important; justify-content: center !important; background: transparent !important;
+  border: 1px solid transparent !important; color: var(--fg) !important; opacity: 1 !important;
 }
 [data-testid="stSidebarCollapseButton"] button:hover {
   background: color-mix(in srgb, var(--accent) 18%, var(--surface)) !important;
-  border-color: var(--accent) !important;
-  color: var(--fg) !important;
+  border-color: var(--accent) !important; color: var(--fg) !important;
 }
 [data-testid="stSidebarCollapseButton"] svg {
-  width: 18px !important;
-  height: 18px !important;
-  color: currentColor !important;
-  fill: currentColor !important;
-  opacity: 1 !important;
-}
-[data-testid="stSidebarCollapseButton"]:hover::after {
-  content: "Tutup sidebar";
-  position: fixed !important;
-  top: 0.72rem !important;
-  left: calc(clamp(248px, 22vw, 315px) + 10px) !important;
-  background: var(--surface) !important;
-  color: var(--fg) !important;
-  border: 1px solid var(--edge) !important;
-  border-radius: 999px !important;
-  padding: 0.3rem 0.8rem !important;
-  font-size: 0.78rem !important;
-  font-weight: 500 !important;
-  line-height: 1.2 !important;
-  white-space: nowrap !important;
-  box-shadow: var(--shadow) !important;
-  pointer-events: none !important;
-  z-index: 150 !important;
+  width: 18px !important; height: 18px !important; color: currentColor !important; fill: currentColor !important;
 }
 
 /* Main Container Responsif & Centering */
-[data-testid="stMain"] {
-  transition: padding-left 0.2s ease !important;
-}
 [data-testid="stMainBlockContainer"], .block-container {
   width: 100% !important;
   max-width: min(960px, 92vw) !important;
@@ -226,7 +193,7 @@ html { font-size: var(--base-size, 15px) !important; }
 .portrait-nini { left: 43%; top: 12%; transform: rotate(8deg); }
 .portrait-ami { left: 63%; top: 35%; transform: rotate(11deg); }
 
-/* --- Inputs, Popovers, Menus & Adaptive Hover/Active Contrast --- */
+/* --- Inputs, Popovers, Menus --- */
 [data-testid="stChatInput"] textarea,
 [data-testid="stTextInput"] input,
 [data-testid="stTextArea"] textarea,
@@ -255,12 +222,8 @@ ul[role="listbox"] {
   background: var(--surface) !important;
   color: var(--fg) !important;
 }
-[data-baseweb="menu"] *, [role="listbox"] *, [role="option"] {
-  color: var(--fg) !important;
-}
-[role="option"] {
-  background: var(--surface) !important;
-}
+[data-baseweb="menu"] *, [role="listbox"] *, [role="option"] { color: var(--fg) !important; }
+[role="option"] { background: var(--surface) !important; }
 [data-baseweb="menu"] [aria-selected="true"],
 [role="option"][aria-selected="true"],
 [role="option"]:hover {
@@ -289,107 +252,49 @@ button, [data-testid="stLinkButton"] a { border-radius: .9rem !important; color:
   border-color: var(--accent) !important;
   color: var(--fg) !important;
 }
-[data-testid="stButton"] button:hover p, [data-testid="stPopoverButton"]:hover p, [data-testid="stDownloadButton"] button:hover p {
-  color: var(--fg) !important;
-}
 [data-testid="stButton"] button[kind="primary"], [data-testid="stChatInputSubmitButton"] {
   background: color-mix(in srgb, var(--accent) 28%, var(--surface)) !important;
   color: var(--fg) !important;
   border: 1.5px solid var(--accent) !important;
-}
-[data-testid="stButton"] button[kind="primary"] p, [data-testid="stButton"] button[kind="primary"] span {
-  color: var(--fg) !important;
-  font-weight: 600 !important;
-}
-[data-testid="stButton"] button[kind="primary"]:hover, [data-testid="stButton"] button[kind="primary"]:active {
-  background: color-mix(in srgb, var(--accent) 40%, var(--surface)) !important;
-  border-color: var(--accent) !important;
-  color: var(--fg) !important;
 }
 button:focus-visible, a:focus-visible { outline: 3px solid var(--accent) !important; outline-offset: 2px; }
 
 /* Tombol navigasi sidebar */
 [data-testid="stSidebar"] button,
 [data-testid="stSidebar"] [data-testid="stButton"] > button {
-  background: transparent !important;
-  border: 1px solid transparent !important;
-  box-shadow: none !important;
-  justify-content: flex-start !important;
-  text-align: left !important;
-  gap: 0.55rem !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  font-size: 0.82rem !important;
-  padding-inline: 0.65rem !important;
-  min-height: 2.2rem !important;
-  border-radius: 0.75rem !important;
-  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+  background: transparent !important; border: 1px solid transparent !important; box-shadow: none !important;
+  justify-content: flex-start !important; text-align: left !important; gap: 0.55rem !important;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+  font-size: 0.82rem !important; padding-inline: 0.65rem !important; min-height: 2.2rem !important; border-radius: 0.75rem !important;
 }
 [data-testid="stSidebar"] [data-testid="stButton"] > button:hover {
   background: color-mix(in srgb, var(--accent) 12%, transparent) !important;
   border-color: color-mix(in srgb, var(--accent) 35%, transparent) !important;
-  color: var(--fg) !important;
 }
 [data-testid="stSidebar"] [data-testid="stButton"] > button[kind="primary"] {
   background: color-mix(in srgb, var(--accent) 20%, var(--surface)) !important;
-  border-color: color-mix(in srgb, var(--accent) 70%, transparent) !important;
-  color: var(--fg) !important;
-  font-weight: 600 !important;
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent) !important; font-weight: 600 !important;
 }
-[data-testid="stSidebar"] button:focus,
-[data-testid="stSidebar"] [data-testid="stButton"] > button:focus,
-[data-testid="stSidebar"] [data-testid="stButton"] > button:active {
-  box-shadow: none !important;
-}
-[data-testid="stSidebar"] [data-testid="stButton"] > button:focus:not(:focus-visible) {
-  outline: none !important;
-  border-color: transparent !important;
-}
-[data-testid="stSidebar"] [data-testid="stButton"] > button[kind="primary"]:focus:not(:focus-visible) {
-  border-color: color-mix(in srgb, var(--accent) 70%, transparent) !important;
-}
-[data-testid="stSidebar"] [data-testid="stTextInput"] > div > div {
-  border-radius: 999px !important;
-}
+[data-testid="stSidebar"] [data-testid="stTextInput"] > div > div { border-radius: 999px !important; }
 
 /* --- Chat Stream Polos ala Gemini + Bubble User/AI --- */
 [data-testid="stChatMessageAvatarCustom"],
 [data-testid="stChatMessageAvatarUser"],
 [data-testid="stChatMessageAvatarAssistant"],
-[data-testid="stChatMessage"] [data-testid="stImage"] {
-  display: none !important;
-}
-[data-testid="stChatMessage"] {
-  background: transparent !important;
-  border: 0 !important;
-  padding: 0.65rem 0.25rem !important;
-  gap: 0 !important;
-}
-[data-testid="stChatMessageContent"] {
-  max-width: 100% !important;
-}
+[data-testid="stChatMessage"] [data-testid="stImage"] { display: none !important; }
+[data-testid="stChatMessage"] { background: transparent !important; border: 0 !important; padding: 0.65rem 0.25rem !important; gap: 0 !important; }
+[data-testid="stChatMessageContent"] { max-width: 100% !important; }
 [data-testid="stChatMessageContent"] [data-testid="stMarkdownContainer"] p { line-height: 1.7; }
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
-  background: color-mix(in srgb, var(--accent) 8%, var(--glass)) !important;
-  border-radius: 1.25rem;
-  padding: 0.85rem 1.05rem !important;
-}
 .chat-msg-row { display: flex; align-items: flex-start; gap: 0.6rem; margin: 0.45rem 0; }
 .chat-msg-row.is-user { justify-content: flex-end; }
 .chat-bubble-user {
-  max-width: min(76%, 620px);
-  padding: 0.72rem 1rem;
-  border-radius: 1.25rem 1.25rem 0.35rem 1.25rem;
+  max-width: min(76%, 620px); padding: 0.72rem 1rem; border-radius: 1.25rem 1.25rem 0.35rem 1.25rem;
   background: color-mix(in srgb, var(--accent) 18%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--edge));
-  color: var(--fg);
-  line-height: 1.6;
+  border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--edge)); color: var(--fg); line-height: 1.6;
 }
 .chat-avatar-badge {
   width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
-  border: 1.5px solid var(--sp-color, var(--accent));
-  overflow: hidden; background: var(--surface);
+  border: 1.5px solid var(--sp-color, var(--accent)); overflow: hidden; background: var(--surface);
 }
 .chat-avatar-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .chat-speaker-tag { font-size: 0.74rem; font-weight: 600; color: var(--sp-color, var(--muted)); margin-bottom: 0.22rem; }
@@ -397,27 +302,12 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent) !import
 [data-testid="stExpander"] details { border: 1px solid var(--edge) !important; border-radius: 1rem; background: var(--glass) !important; }
 [data-testid="stExpander"] summary { color: var(--fg) !important; font-size: 0.84rem !important; }
 [data-testid="stPopoverBody"] [data-testid="stImage"] img { border-radius: .75rem; }
-.st-key-modepicker button { color: var(--accent) !important; }
 .st-key-profile_panel { border-top: 1px solid var(--edge); padding-top: .8rem; margin-top: auto; }
 .speech-tools { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-top: .35rem; color: var(--muted); }
 .speech-tools button { border: 1px solid var(--edge); background: var(--glass); padding: .3rem .75rem; cursor: pointer; font-family: inherit; font-size: .85rem; }
 .speech-tools span { font-size: .8rem; }
 [data-testid="stFileUploader"] small { color: var(--muted); }
 [data-testid="stCode"] { border: 1px solid var(--edge); border-radius: .9rem; }
-.st-key-scopebar { padding: .4rem .65rem .2rem; border: 1px solid var(--edge); border-radius: 1rem; background: var(--glass); }
-.st-key-access { margin-inline: auto; width: min(100%, 540px); }
-.st-key-access [data-testid="stForm"] {
-  background: var(--glass) !important;
-  border-radius: 1.35rem !important;
-  border: 1px solid var(--edge) !important;
-  padding: clamp(1rem, 2.5vw, 1.45rem) !important;
-}
-.st-key-access button[aria-pressed="true"],
-.st-key-access button:active {
-  background: color-mix(in srgb, var(--accent) 30%, var(--surface)) !important;
-  border-color: var(--accent) !important;
-  color: var(--fg) !important;
-}
 
 /* --- Collapsed Gemini-style Left Icon Rail --- */
 .st-key-mini_rail {
@@ -429,18 +319,16 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent) !import
   border-right: 1px solid var(--edge) !important; backdrop-filter: blur(18px) !important; -webkit-backdrop-filter: blur(18px) !important;
 }
 .st-key-mini_rail [data-testid="stImage"] { display: flex !important; justify-content: center !important; margin-bottom: 0.35rem !important; }
-.st-key-mini_rail [data-testid="stImage"] img { width: 34px !important; height: 34px !important; object-fit: contain !important; border-radius: 10px !important; border: none !important; box-shadow: none !important; }
+.st-key-mini_rail [data-testid="stImage"] img { width: 34px !important; height: 34px !important; object-fit: contain !important; border-radius: 10px !important; }
 .st-key-mini_rail [data-testid="stButton"] button,
 .st-key-mini_rail [data-testid="stPopoverButton"] {
   width: 40px !important; min-width: 40px !important; height: 40px !important; min-height: 40px !important;
   padding: 0 !important; border-radius: 50% !important; background: transparent !important; border: 1px solid transparent !important;
   color: var(--fg) !important; display: inline-flex !important; align-items: center !important; justify-content: center !important;
-  transition: background 0.15s ease, color 0.15s ease !important;
 }
 .st-key-mini_rail [data-testid="stButton"] button:hover,
 .st-key-mini_rail [data-testid="stPopoverButton"]:hover {
-  background: color-mix(in srgb, var(--accent) 18%, var(--surface)) !important;
-  border-color: var(--accent) !important; color: var(--fg) !important;
+  background: color-mix(in srgb, var(--accent) 18%, var(--surface)) !important; border-color: var(--accent) !important;
 }
 .st-key-mini_rail_bottom {
   position: fixed !important; left: 0 !important; bottom: 1.15rem !important; width: 60px !important;
@@ -462,25 +350,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent) !import
   min-width: 40px !important; min-height: 40px !important; z-index: 125 !important; border-radius: 50% !important;
   opacity: 0 !important; background: var(--surface) !important; border: 1px solid var(--edge) !important;
   display: inline-flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important; padding: 0 !important;
-  transition: opacity 0.16s ease, background 0.16s ease !important;
-}
-[data-testid="stAppViewContainer"]:has(.st-key-mini_rail) [data-testid="stSidebarCollapsedControl"] button,
-[data-testid="stAppViewContainer"]:has(.st-key-mini_rail) [data-testid="stExpandSidebarButton"] button {
-  width: 40px !important; height: 40px !important; padding: 0 !important; border: none !important; background: transparent !important; color: var(--fg) !important;
 }
 [data-testid="stAppViewContainer"]:has(.st-key-mini_rail) [data-testid="stSidebarCollapsedControl"]:hover,
-[data-testid="stAppViewContainer"]:has(.st-key-mini_rail) [data-testid="stExpandSidebarButton"]:hover,
-[data-testid="stAppViewContainer"]:has(.st-key-mini_rail) [data-testid="stSidebarCollapsedControl"]:focus-within,
-[data-testid="stAppViewContainer"]:has(.st-key-mini_rail) [data-testid="stExpandSidebarButton"]:focus-within {
-  opacity: 1 !important; border-color: var(--accent) !important; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25) !important;
-}
-[data-testid="stAppViewContainer"]:has(.st-key-mini_rail) [data-testid="stSidebarCollapsedControl"]:hover::after,
-[data-testid="stAppViewContainer"]:has(.st-key-mini_rail) [data-testid="stExpandSidebarButton"]:hover::after {
-  content: "Buka sidebar"; position: fixed !important; top: 0.9rem !important; left: 62px !important;
-  background: var(--surface) !important; color: var(--fg) !important; border: 1px solid var(--edge) !important;
-  border-radius: 999px !important; padding: 0.32rem 0.85rem !important; font-size: 0.8rem !important; font-weight: 500 !important;
-  line-height: 1.2 !important; white-space: nowrap !important; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24) !important; pointer-events: none !important; z-index: 150 !important;
-}
+[data-testid="stAppViewContainer"]:has(.st-key-mini_rail) [data-testid="stExpandSidebarButton"]:hover { opacity: 1 !important; }
 
 /* Hide chevron arrows on icon-only popover buttons */
 .st-key-sidebar_footer [data-testid="stPopoverButton"] [data-testid="stPopoverChevron"],
@@ -492,171 +364,129 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent) !import
 
 /* Top-right ⋮ chat action menu */
 .st-key-top_chat_actions { position: fixed !important; top: 0.72rem !important; right: 1rem !important; left: auto !important; width: fit-content !important; max-width: 44px !important; z-index: 110 !important; }
-.st-key-top_chat_actions [data-testid="stPopoverButton"] { width: 38px !important; min-width: 38px !important; height: 38px !important; min-height: 38px !important; padding: 0 !important; border-radius: 50% !important; background: color-mix(in srgb, var(--glass) 85%, transparent) !important; border: 1px solid var(--edge) !important; color: var(--fg) !important; }
+.st-key-top_chat_actions [data-testid="stPopoverButton"] { width: 38px !important; min-width: 38px !important; height: 38px !important; min-height: 38px !important; padding: 0 !important; border-radius: 50% !important; }
 
-/* Sidebar Footer (Sticky di bawah, tidak ikut ke-scroll) */
+/* Sidebar Footer */
 .st-key-sidebar_footer {
-  margin-top: auto !important;
-  position: sticky !important;
-  bottom: 0 !important;
-  z-index: 20 !important;
-  padding: 0.55rem 0.2rem 0.25rem !important;
-  background: color-mix(in srgb, var(--side) 96%, transparent) !important;
-  backdrop-filter: blur(12px);
-  border-top: 1px solid color-mix(in srgb, var(--edge) 70%, transparent);
-  flex-shrink: 0 !important;
+  margin-top: auto !important; position: sticky !important; bottom: 0 !important; z-index: 20 !important;
+  padding: 0.55rem 0.2rem 0.25rem !important; background: color-mix(in srgb, var(--side) 96%, transparent) !important;
+  backdrop-filter: blur(12px); border-top: 1px solid color-mix(in srgb, var(--edge) 70%, transparent); flex-shrink: 0 !important;
 }
 .sidebar-profile-row { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
 .sidebar-profile-row .rail-avatar { margin: 0; flex-shrink: 0; width: 30px; height: 30px; font-size: 0.75rem; }
 .sidebar-profile-meta { display: flex; flex-direction: column; min-width: 0; line-height: 1.18; }
 .sidebar-profile-name { font-size: 0.82rem; font-weight: 600; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sidebar-profile-sub { font-size: 0.7rem; color: var(--muted); }
-.st-key-sidebar_footer [data-testid="stPopoverButton"] { width: 34px !important; min-width: 34px !important; height: 34px !important; min-height: 34px !important; padding: 0 !important; border-radius: 50% !important; background: transparent !important; border: 1px solid transparent !important; color: var(--fg) !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
-.st-key-sidebar_footer [data-testid="stPopoverButton"]:hover { background: color-mix(in srgb, var(--accent) 16%, var(--surface)) !important; border-color: var(--edge) !important; color: var(--fg) !important; }
+.st-key-sidebar_footer [data-testid="stPopoverButton"] { width: 34px !important; min-width: 34px !important; height: 34px !important; min-height: 34px !important; padding: 0 !important; border-radius: 50% !important; background: transparent !important; border: 1px solid transparent !important; }
 
 /* Popover Settings & Mode Menu */
 .settings-section-label { font-size: 0.68rem; font-weight: 600; color: var(--muted); margin: 0.45rem 0 0.18rem; }
-.settings-section-label:first-child { margin-top: 0.05rem; }
 [data-testid="stPopoverBody"] {
-  min-width: 240px !important;
-  max-width: 320px !important;
-  padding: 0.68rem 0.78rem !important;
-  border-radius: 1.15rem !important;
-  background: var(--surface) !important;
-  color: var(--fg) !important;
-  border: 1px solid var(--edge) !important;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34) !important;
+  min-width: 245px !important; max-width: 320px !important; padding: 0.55rem 0.65rem !important;
+  border-radius: 1.05rem !important; background: var(--surface) !important; color: var(--fg) !important;
+  border: 1px solid var(--edge) !important; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34) !important;
 }
-[data-testid="stPopoverBody"] [data-testid="stVerticalBlock"] { gap: 0.38rem !important; }
+[data-testid="stPopoverBody"] [data-testid="stVerticalBlock"] { gap: 0.25rem !important; }
 [data-testid="stPopoverBody"] [data-testid="stButton"] button,
 [data-testid="stPopoverBody"] [data-testid="stBaseButton-secondary"] {
-  min-height: 2.35rem !important;
-  padding: 0.25rem 0.75rem !important;
-  font-size: 0.88rem !important;
-  border-radius: 0.8rem !important;
-  justify-content: center !important;
-  text-align: center !important;
+  min-height: 2.05rem !important; padding: 0.18rem 0.65rem !important; font-size: 0.83rem !important; border-radius: 0.7rem !important;
 }
-[data-testid="stPopoverBody"] [data-testid="stTextInput"] input { min-height: 1.9rem !important; height: 1.9rem !important; font-size: 0.82rem !important; padding: 0.2rem 0.55rem !important; }
-[data-testid="stPopoverBody"] [data-testid="stSelectbox"] label p { font-size: 0.76rem !important; margin-bottom: 0.1rem !important; }
-[data-testid="stPopoverBody"] [data-testid="stToggle"] label p { font-size: 0.81rem !important; }
-[data-testid="stPopoverBody"] [data-testid="stCaptionContainer"] p { font-size: 0.72rem !important; line-height: 1.3 !important; }
-[data-testid="stPopoverBody"] [data-testid="stCheckbox"] label p { font-size: 0.76rem !important; }
-[data-testid="stPopoverBody"] label, [data-testid="stPopoverBody"] p, [data-testid="stPopoverBody"] span { color: var(--fg); }
+[data-testid="stPopoverBody"] [data-testid="stCaptionContainer"] p { font-size: 0.69rem !important; line-height: 1.2 !important; }
 
-/* Single-Row Gemini Pill Composer: [+] kiri | input tengah | [Avatar + Mode v] | [Mic] kanan */
+/* Single-Row Pill Composer (1 border luar saja) */
 .st-key-composer {
   background: color-mix(in srgb, var(--surface) 92%, var(--glass)) !important;
   border: 1px solid var(--edge) !important;
   border-radius: 999px !important;
-  padding: 0.3rem 0.55rem 0.3rem 0.65rem !important;
+  padding: 0.28rem 0.5rem 0.28rem 0.55rem !important;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18) !important;
   max-width: 780px !important;
   margin: 0 auto !important;
 }
 .st-key-composer [data-testid="stHorizontalBlock"] {
   align-items: center !important;
-  justify-content: space-between !important;
-  gap: 0.35rem !important;
-}
-.st-key-composer [data-testid="stPopoverButton"] {
-  border-radius: 999px !important;
-  min-height: 2.3rem !important;
-  height: 2.3rem !important;
-  padding: 0 0.78rem !important;
-  white-space: nowrap !important;
-}
-.st-key-composer .st-key-modepicker [data-testid="stPopoverButton"] {
-  background: color-mix(in srgb, var(--fg) 10%, var(--surface)) !important;
-  border: 1px solid var(--edge) !important;
-  border-radius: 999px !important;
-  color: var(--fg) !important;
-  font-size: 0.88rem !important;
-  font-weight: 600 !important;
-}
-.st-key-composer .st-key-modepicker [data-testid="stPopoverButton"]:hover {
-  background: color-mix(in srgb, var(--accent) 18%, var(--surface)) !important;
-  border-color: var(--accent) !important;
+  gap: 0.3rem !important;
 }
 .st-key-composer [data-testid="stChatInput"],
 .st-key-composer [data-testid="stChatInput"] > div,
 .st-key-composer [data-testid="stChatInput"] [data-baseweb="textarea"],
 .st-key-composer [data-testid="stChatInput"] [data-baseweb="base-input"] {
+  background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important;
+}
+.st-key-composer [data-testid="stChatInput"] textarea {
+  background: transparent !important; color: var(--fg) !important; padding: 0.42rem 0.25rem !important;
+}
+.st-key-composer [data-testid="stChatInputSubmitButton"] {
+  background: var(--accent) !important; color: var(--fg) !important; border: none !important; border-radius: 50% !important;
+}
+.st-key-composer:has([data-testid="stChatInput"] textarea:placeholder-shown) [data-testid="stChatInputSubmitButton"] { opacity: 0.45 !important; }
+
+/* Mode pill tanpa border ganda & avatar kecil */
+.st-key-modepicker .mode-pill-inline {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.35rem !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+.st-key-modepicker [data-testid="stPopoverButton"] {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
-  padding: 0 !important;
-}
-.st-key-composer [data-testid="stChatInput"] textarea {
-  background: transparent !important;
+  border-radius: 999px !important;
+  min-height: 2.05rem !important;
+  height: 2.05rem !important;
+  padding: 0 0.55rem !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
   color: var(--fg) !important;
-  padding: 0.45rem 0.25rem !important;
+  white-space: nowrap !important;
 }
-.st-key-composer [data-testid="stChatInputSubmitButton"] {
-  background: var(--accent) !important;
-  color: var(--fg) !important;
+.st-key-modepicker [data-testid="stPopoverButton"]:hover {
+  background: color-mix(in srgb, var(--accent) 14%, transparent) !important;
+}
+.mode-closed-avatar {
+  width: 24px !important;
+  height: 24px !important;
+  object-fit: contain !important;
+  display: block !important;
+  flex-shrink: 0 !important;
   border: none !important;
-  border-radius: 50% !important;
-}
-.st-key-composer:has([data-testid="stChatInput"] textarea:placeholder-shown) [data-testid="stChatInputSubmitButton"] {
-  opacity: 0.45 !important;
+  background: transparent !important;
 }
 
-/* Upload langsung buka file explorer: tampil sebagai tombol bulat [+] bersih */
+/* Force dropdown mode buka ke bawah saat ruang cukup */
+[data-testid="stAppViewContainer"]:has(.st-key-modepicker) [data-baseweb="popover"] {
+  transform-origin: top center !important;
+}
+
+/* Upload langsung buka file explorer: ikon [+] bulat tanpa tulisan "Upload" */
 .st-key-composer_direct_upload [data-testid="stFileUploaderDropzone"] {
-  min-height: 2.35rem !important;
-  height: 2.35rem !important;
-  width: 2.35rem !important;
-  padding: 0 !important;
-  border-radius: 50% !important;
+  min-height: 2.25rem !important; height: 2.25rem !important; width: 2.25rem !important;
+  padding: 0 !important; border-radius: 50% !important;
   background: color-mix(in srgb, var(--fg) 8%, var(--surface)) !important;
   border: 1px solid var(--edge) !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  overflow: hidden !important;
-  cursor: pointer !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  overflow: hidden !important; cursor: pointer !important;
 }
 .st-key-composer_direct_upload [data-testid="stFileUploaderDropzoneInstructions"],
 .st-key-composer_direct_upload [data-testid="stFileUploaderDropzone"] small,
-.st-key-composer_direct_upload [data-testid="stFileUploader"] ul {
+.st-key-composer_direct_upload [data-testid="stFileUploader"] ul,
+.st-key-composer_direct_upload [data-testid="stFileUploaderDropzone"] button > div,
+.st-key-composer_direct_upload [data-testid="stFileUploaderDropzone"] button span {
   display: none !important;
+  font-size: 0 !important;
 }
 .st-key-composer_direct_upload [data-testid="stFileUploaderDropzone"] button {
-  width: 100% !important;
-  height: 100% !important;
-  min-height: 2.35rem !important;
-  padding: 0 !important;
-  border: none !important;
-  background: transparent !important;
-  font-size: 0 !important;
-  color: transparent !important;
+  width: 100% !important; height: 100% !important; min-height: 2.25rem !important;
+  padding: 0 !important; border: none !important; background: transparent !important;
+  font-size: 0 !important; color: transparent !important;
 }
 .st-key-composer_direct_upload [data-testid="stFileUploaderDropzone"] button::before {
-  content: "+";
-  font-size: 1.28rem !important;
-  font-weight: 500 !important;
-  color: var(--fg) !important;
-  line-height: 1 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-.st-key-composer_direct_upload [data-testid="stFileUploaderDropzone"]:hover {
-  background: color-mix(in srgb, var(--accent) 20%, var(--surface)) !important;
-  border-color: var(--accent) !important;
-}
-
-/* Avatar karakter yang aktif saat dropdown mode tertutup */
-.mode-closed-avatar {
-  width: 28px !important;
-  height: 28px !important;
-  border-radius: 50% !important;
-  object-fit: cover !important;
-  display: block !important;
-  margin: 0 auto !important;
-  border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--edge)) !important;
-  background: var(--surface) !important;
+  content: "+" !important; font-size: 1.25rem !important; font-weight: 500 !important;
+  color: var(--fg) !important; line-height: 1 !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
 }
 
 /* Sidebar expander & multiselect */
@@ -664,56 +494,26 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent) !import
 [data-testid="stSidebar"] [data-testid="stExpander"] > details,
 [data-testid="stSidebar"] [data-testid="stExpander"] details > div,
 [data-testid="stSidebar"] [data-testid="stExpanderSummary"] {
-  background: var(--surface) !important;
-  color: var(--fg) !important;
-  border-color: var(--edge) !important;
-  max-width: 100% !important;
-  box-sizing: border-box !important;
+  background: var(--surface) !important; color: var(--fg) !important; border-color: var(--edge) !important;
 }
 [data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] > div,
 [data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] > div {
-  background: var(--bg) !important;
-  color: var(--fg) !important;
-  border-color: var(--edge) !important;
-  min-height: 2.35rem !important;
+  background: var(--bg) !important; color: var(--fg) !important; border-color: var(--edge) !important; min-height: 2.35rem !important;
 }
-[data-testid="stSidebar"] [data-testid="stMultiSelect"] span,
-[data-testid="stSidebar"] [data-testid="stMultiSelect"] input {
-  color: var(--muted) !important;
-}
-
-/* Form submit */
-.tasks-page-title,
-[data-testid="stForm"] { max-width: 720px; }
-[data-testid="stForm"] [data-testid="stFormSubmitButton"] button,
-[data-testid="stFormSubmitButton"] button {
-  background: var(--accent) !important;
-  color: #ffffff !important;
-  border: 1px solid color-mix(in srgb, var(--accent) 80%, #000000) !important;
-  font-weight: 600 !important;
-  opacity: 1 !important;
-}
-[data-testid="stForm"] [data-testid="stFormSubmitButton"] button p,
-[data-testid="stForm"] [data-testid="stFormSubmitButton"] button span { color: #ffffff !important; }
 
 /* Mascot idle & bounce animations */
 .bloop-idle-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; justify-items: center; gap: clamp(8px, 1.2vw, 16px); width: min(100%, 740px); margin: 0 auto; padding: 0.25rem 0 0.5rem; background: transparent; }
 .mascot-idle-frame { position: relative; width: 100%; max-width: 175px; aspect-ratio: 1 / 1; transform-origin: center bottom; will-change: transform; background: transparent; user-select: none; -webkit-user-drag: none; }
 .mascot-idle-frame img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
-.glass-sheen { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(118deg, transparent 34%, rgba(255, 255, 255, 0.38) 46%, rgba(255, 255, 255, 0.08) 52%, transparent 62%); background-size: 240% 240%; background-position: 145% -45%; mix-blend-mode: soft-light; opacity: 0.72; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
+.glass-sheen { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(118deg, transparent 34%, rgba(255, 255, 255, 0.38) 46%, rgba(255, 255, 255, 0.08) 52%, transparent 62%); background-size: 240% 240%; background-position: 145% -45%; mix-blend-mode: soft-light; opacity: 0.72; }
 .shini-idle { animation: shini-breathe 5.4s ease-in-out infinite; }
-.shini-idle .glass-sheen { animation: bloop-glass-sweep 7.6s ease-in-out 0.3s infinite; }
 .arin-idle  { animation: arin-jelly 4.7s ease-in-out -1.2s infinite; }
-.arin-idle .glass-sheen { animation: bloop-glass-sweep 6.8s ease-in-out 2.1s infinite; }
 .nini-idle  { animation: nini-idle-pulse 6.1s ease-in-out -2.8s infinite; }
-.nini-idle .glass-sheen { animation: bloop-glass-sweep 8.2s ease-in-out 4.0s infinite; }
 .ami-idle   { animation: ami-laugh-pulse 4.2s ease-in-out -0.7s infinite; }
-.ami-idle .glass-sheen { animation: bloop-glass-sweep 6.2s ease-in-out 1.4s infinite; }
 @keyframes shini-breathe { 0%, 100% { transform: scale(1, 1); } 28% { transform: scale(1.014, 0.984); } 52% { transform: scale(0.99, 1.022); } 74% { transform: scale(1.01, 0.988); } }
 @keyframes arin-jelly { 0%, 100% { transform: scale(1, 1); } 25% { transform: scale(1.02, 0.978); } 50% { transform: scale(0.985, 1.02); } 75% { transform: scale(1.012, 0.987); } }
 @keyframes nini-idle-pulse { 0%, 100% { transform: scale(1, 1); } 18% { transform: scale(0.992, 1.014); } 32% { transform: scale(1.016, 0.982); } 48% { transform: scale(1, 1); } 78% { transform: scale(1.011, 0.989); } }
 @keyframes ami-laugh-pulse { 0%, 100% { transform: scale(1, 1); } 12% { transform: scale(1.022, 0.976); } 22% { transform: scale(0.986, 1.022); } 32% { transform: scale(1.016, 0.982); } 44% { transform: scale(1, 1); } 72% { transform: scale(0.992, 1.012); } }
-@keyframes bloop-glass-sweep { 0%, 62%, 100% { background-position: 145% -45%; } 30% { background-position: -45% 145%; } }
 
 .bloop-loading-inline { display: inline-flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 0.75rem; padding: 0.45rem 0 0.9rem; background: transparent; }
 .bloop-loading-text { color: var(--muted); font-size: 0.95rem; font-weight: 500; line-height: 1.4; }
