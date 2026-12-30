@@ -978,7 +978,6 @@ if not _in_login_page and not on_studio:
             effective_prompt,
             history=current["messages"][:-1],
             mode=ss.mode,
-            search_mode="Mati" if academic else ss.search,
             docs_only=academic,
             academic_sources=academic_sources,
             storage=STORAGE,

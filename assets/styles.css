@@ -98,13 +98,15 @@ section[data-testid="stSidebar"] > div,
 [data-testid="stHeader"] [data-testid="stLogo"],
 [data-testid="stSidebarHeader"] [data-testid="stLogo"] { display: none !important; }
 
-/* Tombol << di dalam sidebar */
+/* Tombol << di dalam sidebar & tombol expand saat tertutup: selalu bisa diklik */
+[data-testid="stSidebarHeader"] [data-testid="stSidebarCollapseButton"],
+[data-testid="stSidebarHeader"] [data-testid="stSidebarCollapseButton"] > button,
 [data-testid="stSidebarCollapseButton"],
 [data-testid="stSidebarCollapseButton"] > button,
 [data-testid="stSidebarHeader"] button[kind="headerNoPadding"],
 [data-testid="stSidebarHeader"] [data-testid="baseButton-headerNoPadding"] {
   position: relative !important;
-  z-index: 160 !important;
+  z-index: 200 !important;
   opacity: 1 !important;
   visibility: visible !important;
   pointer-events: auto !important;
@@ -245,11 +247,12 @@ section[data-testid="stSidebar"] > div,
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
 
-/* Tombol expand bawaan Streamlit saat sidebar tertutup */
+/* Tombol expand bawaan Streamlit saat sidebar tertutup: terlihat & bisa diklik */
 [data-testid="stSidebarCollapsedControl"],
 [data-testid="stExpandSidebarButton"] {
   position: fixed !important; top: 0.75rem !important; left: 11px !important;
-  width: 38px !important; height: 38px !important; z-index: 160 !important; opacity: 0.01 !important; cursor: pointer !important;
+  width: 38px !important; height: 38px !important; z-index: 200 !important;
+  opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; cursor: pointer !important;
 }
 
 /* Sembunyikan chevron/panah ekstra pada tombol popover akun & mini-rail */

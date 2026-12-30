@@ -9,9 +9,22 @@
   },
   "chats": [
     {
+      "id": "760f7f41132545f6823f018c197d06c5",
+      "title": "Obrolan baru",
+      "messages": [],
+      "pinned": false,
+      "date": "2026-12-30T22:06:02.288058"
+    },
+    {
       "id": "268e22090d83423db4c3952696e012ca",
       "title": "Buatkan prompt gambar detail (gaya visual, penca",
       "messages": [
+        {
+          "role": "user",
+          "content": "Buatkan prompt gambar detail (gaya visual, pencahayaan, komposisi, rasio) untuk: Sudut meja belajar penuh catatan, lampu meja, dan minuman hangat. (3D Clay / Glass, Warm pastel)",
+          "images": [],
+          "documents": []
+        },
         {
           "role": "user",
           "content": "Buatkan prompt gambar detail (gaya visual, pencahayaan, komposisi, rasio) untuk: Sudut meja belajar penuh catatan, lampu meja, dan minuman hangat. (3D Clay / Glass, Warm pastel)",
@@ -24,8 +37,21 @@
     },
     {
       "id": "db6b41dbf6464b31ab55b9746541481b",
-      "title": "Obrolan baru",
-      "messages": [],
+      "title": "materi sejarah 2 sma",
+      "messages": [
+        {
+          "role": "user",
+          "content": "materi sejarah 2 sma",
+          "images": [],
+          "documents": []
+        },
+        {
+          "role": "user",
+          "content": ".",
+          "images": [],
+          "documents": []
+        }
+      ],
       "pinned": false,
       "date": "2026-12-30T21:50:13.331830"
     },
