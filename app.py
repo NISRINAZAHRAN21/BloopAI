@@ -329,30 +329,17 @@ def render_messages(messages):
                 else ""
             )
             label_txt = f"{speaker} · {lvl}" if lvl else speaker
-            row_cols = st.columns([0.065, 0.935], vertical_alignment="top", gap="small")
-            with row_cols[0]:
-                st.html(
-                    f'<div class="chat-msg-row is-assistant" style="--sp-color:{hex_col};">'
-                    f'{badge_html}'
-                    f'</div>'
-                )
-            with row_cols[1]:
-                st.html(
-                    f'<div class="chat-assistant-col" style="--sp-color:{hex_col};">'
-                    f'<div class="chat-speaker-tag">{html.escape(label_txt)}</div>'
-                    f'</div>'
-                )
-                with st.container(key=f"ai_bubble_{ss.active}_{i}"):
-                    st.markdown(content_md)
-                st.html(
-                    f'<style>'
-                    f'.st-key-ai_bubble_{ss.active}_{i}{{'
-                    f'max-width:min(820px,100%);padding:.72rem 0.98rem;'
-                    f'border-radius:6px 18px 18px 18px;'
-                    f'background:color-mix(in srgb,{hex_col} 7%,var(--surface));'
-                    f'border:1px solid color-mix(in srgb,{hex_col} 22%,var(--edge));}}'
-                    f'</style>'
-                )
+
+            st.html(
+                f'<div class="chat-msg-row is-assistant" style="--sp-color:{hex_col};">'
+                f'{badge_html}'
+                f'<div class="chat-assistant-col">'
+                f'<div class="chat-speaker-tag">{html.escape(label_txt)}</div>'
+                f'</div>'
+                f'</div>'
+            )
+            with st.container(key=f"ai_bubble_{ss.active}_{i}"):
+                st.markdown(content_md)
                 for pic in m.get("images", []):
                     raw = load_image(pic["file"], STORAGE)
                     if raw:
@@ -745,7 +732,7 @@ if not _in_login_page and not on_studio:
         st.html(f'<div class="composer-staged-row">{_pills}</div>')
 
     with st.container(key="composer"):
-        c_up, c_mode, c_in, c_voice = st.columns([0.075, 0.21, 0.635, 0.08], vertical_alignment="center", gap="small")
+        c_up, c_mode, c_in, c_voice = st.columns([0.08, 0.24, 0.59, 0.09], vertical_alignment="center", gap="small")
         with c_up:
             uploaded_files = st.file_uploader(
                 "Lampiran",
