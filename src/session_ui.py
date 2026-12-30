@@ -19,23 +19,36 @@ def _load_logo_data_uri() -> str | None:
 
 
 def _inject_login_styles() -> None:
-    """Apply responsive glassmorphism styling and hide default Streamlit chrome."""
+    """Apply responsive glassmorphism styling and hide sidebar/rail on login page."""
     st.markdown(
         """
         <style>
             [data-testid="stHeader"],
             [data-testid="stToolbar"],
             [data-testid="stDecoration"],
+            [data-testid="stStatusWidget"],
+            [data-testid="stSidebar"],
+            [data-testid="stSidebarCollapsedControl"],
+            [data-testid="collapsedControl"],
+            .st-key-mini_rail,
             #MainMenu,
             footer {
                 display: none !important;
                 visibility: hidden !important;
             }
 
+            .stApp {
+                overflow-x: hidden;
+            }
+
             .block-container {
                 max-width: 100% !important;
-                padding-top: clamp(1.25rem, 4vh, 2.5rem) !important;
-                padding-bottom: clamp(1.5rem, 4vh, 3rem) !important;
+                min-height: 100dvh;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                padding-top: clamp(1rem, 3.5vh, 2.25rem) !important;
+                padding-bottom: clamp(1.25rem, 4vh, 2.75rem) !important;
                 padding-left: clamp(0.75rem, 4vw, 2rem) !important;
                 padding-right: clamp(0.75rem, 4vw, 2rem) !important;
             }
@@ -43,31 +56,34 @@ def _inject_login_styles() -> None:
             .bloop-auth-shell {
                 width: 100%;
                 max-width: 460px;
-                margin: 0 auto 1rem auto;
+                margin: 0 auto 0.65rem auto;
                 display: flex;
                 flex-direction: column;
                 align-items: center;
-                gap: 0.5rem;
+                gap: 0.45rem;
             }
 
             .bloop-brand-top {
-                display: flex;
+                display: inline-flex;
                 align-items: center;
                 justify-content: center;
-                gap: 0.6rem;
-                margin-bottom: 0.35rem;
+                padding: 0.45rem 0.95rem;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.06);
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                box-shadow: 0 10px 30px rgba(2, 6, 23, 0.25);
             }
 
             .bloop-brand-top img {
-                max-height: clamp(34px, 6vw, 46px);
+                max-height: clamp(32px, 5.5vw, 42px);
                 width: auto;
-                max-width: min(240px, 70vw);
+                max-width: min(220px, 66vw);
                 object-fit: contain;
                 display: block;
             }
 
             .bloop-brand-title {
-                font-size: clamp(1.2rem, 3vw, 1.5rem);
+                font-size: clamp(1.15rem, 3vw, 1.45rem);
                 font-weight: 700;
                 letter-spacing: 0.02em;
                 color: #f8fafc;
@@ -76,39 +92,72 @@ def _inject_login_styles() -> None:
             .st-key-access {
                 width: 100%;
                 max-width: 460px;
-                margin: 0 auto !important;
-                padding: clamp(1.1rem, 3.5vw, 1.75rem) !important;
-                border-radius: 22px !important;
-                background: rgba(15, 23, 42, 0.58) !important;
-                backdrop-filter: blur(16px) saturate(140%);
-                -webkit-backdrop-filter: blur(16px) saturate(140%);
-                border: 1px solid rgba(255, 255, 255, 0.16) !important;
-                box-shadow: 0 20px 50px rgba(2, 6, 23, 0.45);
+                margin: 0.35rem auto 0 auto !important;
+                padding: clamp(1.15rem, 3.6vw, 1.85rem) !important;
+                border-radius: 24px !important;
+                background: linear-gradient(
+                    160deg,
+                    rgba(30, 41, 59, 0.72) 0%,
+                    rgba(15, 23, 42, 0.62) 100%
+                ) !important;
+                backdrop-filter: blur(18px) saturate(150%);
+                -webkit-backdrop-filter: blur(18px) saturate(150%);
+                border: 1px solid rgba(255, 255, 255, 0.18) !important;
+                box-shadow:
+                    0 24px 60px rgba(2, 6, 23, 0.5),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.14);
             }
 
             .st-key-access [data-testid="stForm"] {
                 border: none !important;
-                padding: 0 !important;
+                padding: 0.25rem 0 0 0 !important;
                 background: transparent !important;
             }
 
             .st-key-access [data-baseweb="input"] > div,
             .st-key-access input {
-                border-radius: 12px !important;
-                font-size: 16px !important; /* Mencegah auto-zoom di iOS/HP */
+                border-radius: 14px !important;
+                font-size: 16px !important;
+                transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            }
+
+            .st-key-access input:focus {
+                box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.25) !important;
             }
 
             .st-key-access button[kind="primary"] {
-                border-radius: 12px !important;
-                min-height: 44px;
+                border-radius: 14px !important;
+                min-height: 46px;
                 font-weight: 600;
+                letter-spacing: 0.01em;
+                background: linear-gradient(135deg, #93c5fd 0%, #c4b5fd 55%, #f9a8d4 100%) !important;
+                color: #0f172a !important;
+                border: none !important;
+                box-shadow: 0 10px 24px rgba(147, 197, 253, 0.24);
+            }
+
+            .st-key-access button[kind="primary"]:hover {
+                filter: brightness(1.05);
+                transform: translateY(-1px);
             }
 
             .bloop-auth-note {
                 text-align: center;
                 font-size: 0.8rem;
-                opacity: 0.78;
-                margin-top: 0.65rem;
+                color: rgba(226, 232, 240, 0.72);
+                margin-top: 0.75rem;
+                margin-bottom: 0;
+            }
+
+            @media (max-width: 480px) {
+                .block-container {
+                    justify-content: flex-start;
+                    padding-top: 1rem !important;
+                }
+
+                .st-key-access {
+                    border-radius: 20px !important;
+                }
             }
         </style>
         """,

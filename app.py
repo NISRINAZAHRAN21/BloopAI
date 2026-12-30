@@ -26,7 +26,8 @@ st.set_page_config(
 )
 
 ss = st.session_state
-if ss.get("show_login") and "account" not in ss:
+_in_login_page = bool(ss.get("show_login") and "account" not in ss)
+if _in_login_page:
     require_account()
 
 is_guest = "account" not in ss
@@ -70,33 +71,40 @@ profile.setdefault("animations", True)
 
 style(ss.mode, profile["theme"], profile["font"])
 
-# Pastikan sidebar & mini_rail tidak hilang karena sisa CSS dari halaman login
-st.markdown(
-    """
-    <style>
-        [data-testid="stSidebar"],
-        [data-testid="stSidebar"] > div,
-        [data-testid="stSidebarContent"],
-        .st-key-mini_rail {
-            display: flex !important;
-            visibility: visible !important;
-            opacity: 1 !important;
-        }
-        [data-testid="stSidebarCollapsedControl"],
-        [data-testid="collapsedControl"] {
-            display: flex !important;
-            visibility: visible !important;
-            opacity: 1 !important;
-            z-index: 99999 !important;
-        }
-        .main .block-container {
-            display: block !important;
-            min-height: auto !important;
-        }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
+if not _in_login_page:
+    st.markdown(
+        """
+        <style>
+            [data-testid="stSidebar"],
+            [data-testid="stSidebar"] > div,
+            [data-testid="stSidebarContent"] {
+                display: flex !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+            }
+            [data-testid="stSidebar"] {
+                min-width: 270px !important;
+                max-width: 340px !important;
+            }
+            [data-testid="stSidebar"][aria-expanded="true"] ~ .stApp .st-key-mini_rail,
+            section[data-testid="stSidebar"][aria-expanded="true"] + div .st-key-mini_rail {
+                display: none !important;
+            }
+            [data-testid="stSidebarCollapsedControl"],
+            [data-testid="collapsedControl"] {
+                display: flex !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                z-index: 99999 !important;
+            }
+            .main .block-container {
+                display: block !important;
+                min-height: auto !important;
+            }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
 
 _logo_icon = ASSETS / "logo_icon.png"
 _logo_full = ASSETS / ("logo_full_light.png" if profile["theme"] == "Terang" else "logo_full_dark.png")
@@ -330,16 +338,12 @@ with st.sidebar:
             st.image(str(_logo_full), width=155)
     else:
         st.markdown("## BloopAI")
-    if is_guest:
-        if st.button("Masuk / Daftar", key="open_login", icon=":material/login:", width="stretch"):
-            ss.show_login = True
-            st.rerun()
-    else:
-        st.button("Keluar dari akun", key="sign_out", icon=":material/logout:", on_click=sign_out, width="stretch")
+
     st.button("Percakapan baru", icon=":material/edit_square:", key="side_new_chat", type="primary", width="stretch", on_click=new_chat)
     st.button("Mode & Teman", icon=":material/grid_view:", key="side_modes", width="stretch", on_click=lambda: ss.update(panel="Obrolan"))
     st.button("Tugas", icon=":material/schedule:", key="side_tasks", width="stretch", on_click=_rail_go_tasks)
     st.button("Pelajar (PDF)", icon=":material/school:", key="side_academic", width="stretch", on_click=_rail_toggle_academic)
+
     query = st.text_input("Cari obrolan", placeholder="Cari riwayat", label_visibility="collapsed")
     for title, pinned in [("Disematkan", True), ("Semua", False)]:
         group = [
@@ -354,6 +358,7 @@ with st.sidebar:
                     ss.error = ""
                     ss.panel = "Obrolan"
                     st.rerun()
+
     current = chat()
     with st.popover("Kelola obrolan", icon=":material/more_horiz:", width="stretch"):
         title = st.text_input("Judul", current["title"], key="title_" + current["id"], max_chars=100)
@@ -371,6 +376,7 @@ with st.sidebar:
                 new_chat()
                 save()
                 st.rerun()
+
     with st.expander("Pengaturan Admin", icon=":material/settings:"):
         st.caption("Sumber pribadi akun ini")
         st.text_input("API key Gemini", type="password", key="api_key", placeholder="Gunakan key dari .env atau isi di sini")
@@ -432,6 +438,42 @@ with st.sidebar:
         if st.button("Pelajari ulang semua sumber", width="stretch"):
             with st.spinner("Membangun pengetahuan…"):
                 sync_ui(True)
+
+    with st.expander("Sumber jawaban", expanded=ss.docs_only):
+        academic = st.toggle(
+            "Mode uji akademik · PDF saja",
+            key="docs_only",
+            help="Jawaban dibatasi pada PDF pedoman akademik yang dipilih. Situs, sumber lain, gambar, dan pengetahuan umum tidak digunakan.",
+        )
+        academic_sources = []
+        if academic:
+            pdf_options = {
+                key: label
+                for key, label in indexer.inventory()
+                if key.startswith("file:") and key.lower().endswith(".pdf")
+            }
+            academic_sources = st.multiselect(
+                "PDF pedoman akademik",
+                list(pdf_options),
+                default=list(pdf_options) if len(pdf_options) == 1 else [],
+                format_func=lambda key: pdf_options[key],
+                key="academic_pdf",
+            )
+            if not academic_sources:
+                st.info("Unggah PDF pedoman akademik di Pengaturan Admin, lalu pilih PDF di sini.")
+            else:
+                st.caption("Uji akademik aktif · sumber hanya PDF terpilih · internet mati")
+        else:
+            st.caption("Mode umum · dokumen, pengetahuan umum, dan pencarian internet sesuai pengaturan")
+
+    st.divider()
+    if is_guest:
+        if st.button("Masuk / Daftar", key="open_login", icon=":material/login:", width="stretch"):
+            ss.show_login = True
+            st.rerun()
+    else:
+        st.button("Keluar dari akun", key="sign_out", icon=":material/logout:", on_click=sign_out, width="stretch")
+
     with st.container(key="sidebar_footer"):
         _fc1, _fc2 = st.columns([4.4, 1], vertical_alignment="center")
         _initials = "".join(w[0].upper() for w in profile["name"].split()[:2]) or "P"
@@ -449,39 +491,13 @@ with st.sidebar:
             with st.popover("", icon=":material/settings:", help="Pengaturan"):
                 _render_settings_menu("side")
 
-with st.sidebar.expander("Sumber jawaban", expanded=ss.docs_only):
-    academic = st.toggle(
-        "Mode uji akademik · PDF saja",
-        key="docs_only",
-        help="Jawaban dibatasi pada PDF pedoman akademik yang dipilih. Situs, sumber lain, gambar, dan pengetahuan umum tidak digunakan.",
-    )
-    academic_sources = []
-    if academic:
-        pdf_options = {
-            key: label
-            for key, label in indexer.inventory()
-            if key.startswith("file:") and key.lower().endswith(".pdf")
-        }
-        academic_sources = st.multiselect(
-            "PDF pedoman akademik",
-            list(pdf_options),
-            default=list(pdf_options) if len(pdf_options) == 1 else [],
-            format_func=lambda key: pdf_options[key],
-            key="academic_pdf",
-        )
-        if not academic_sources:
-            st.info("Unggah PDF pedoman akademik di Pengaturan Admin, lalu pilih PDF di sini.")
-        else:
-            st.caption("Uji akademik aktif · sumber hanya PDF terpilih · internet mati")
-    else:
-        st.caption("Mode umum · dokumen, pengetahuan umum, dan pencarian internet sesuai pengaturan")
-
 
 @st.fragment(run_every=60)
 def welcome():
     hero(profile["theme"], profile["animations"], profile["name"])
 
 
+current = chat()
 with st.container(key="top_chat_actions"):
     with st.popover("", icon=":material/more_vert:", help="Opsi obrolan"):
         if st.button("Lepas sematan" if current.get("pinned") else "Sematkan", icon=":material/push_pin:", key="top_pin", width="stretch"):
