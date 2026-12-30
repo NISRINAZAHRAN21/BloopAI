@@ -1,4 +1,4 @@
-/* BloopAI: clean responsive sidebar (locked top/footer, scrollable middle, working toggle) */
+/* BloopAI: responsive sidebar (anti-hilang, locked top/footer, scrollable middle) */
 html {
   font-size: clamp(13px, 0.92vw, 15px) !important;
   box-sizing: border-box;
@@ -36,21 +36,22 @@ html {
   pointer-events: none !important;
 }
 
-/* Sidebar: warna, border, dan flex column */
+/* Sidebar: paksa tampil & tidak ketarik ke kiri (-269px / w:1) */
 section[data-testid="stSidebar"] {
   background: var(--side, #111724) !important;
   border-right: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
+  transform: none !important;
+  translate: none !important;
+  width: clamp(232px, 20vw, 304px) !important;
+  min-width: 232px !important;
+  max-width: 304px !important;
+  visibility: visible !important;
+  opacity: 1 !important;
   display: flex !important;
   flex-direction: column !important;
   height: 100dvh !important;
   max-height: 100dvh !important;
   overflow: hidden !important;
-}
-
-/* Hanya jaga sidebar tetap terlihat saat TIDAK ditutup */
-section[data-testid="stSidebar"]:not([aria-expanded="false"]) {
-  visibility: visible !important;
-  opacity: 1 !important;
 }
 
 section[data-testid="stSidebar"] > div:first-child,
