@@ -9,6 +9,26 @@
   },
   "chats": [
     {
+      "id": "154bc090151243309736ae2762e04868",
+      "title": "hi",
+      "messages": [
+        {
+          "role": "user",
+          "content": "hi",
+          "images": [],
+          "documents": []
+        },
+        {
+          "role": "user",
+          "content": "Buatkan lirik, struktur verse/chorus, tempo, dan prompt musik untuk lagu tentang: Jingle ceria dan catchy buat opening podcast atau konten harian. | Genre lagu: Pop | Nuansa: Santai",
+          "images": [],
+          "documents": []
+        }
+      ],
+      "pinned": false,
+      "date": "2026-12-30T20:24:22.006189"
+    },
+    {
       "id": "4162255ba9aa4308a56e5dc5ff9f099c",
       "title": "Buatkan storyboard adegan per detik, gerakan …",
       "messages": [

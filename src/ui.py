@@ -1,81 +1,3 @@
-STUDIO_PRESETS = {
-    "song": {
-        "select_label": "Genre lagu",
-        "options": ["Pop", "Lo-Fi", "Indie", "Akustik", "EDM", "R&B", "Koplot / Dangdut"],
-        "moods": ["Santai", "Galau manis", "Semangat", "Dreamy"],
-        "ideas": [
-            "Lagu hujan sore di Jakarta tentang kangen rumah",
-            "Jingle ceria buat opening podcast kampus",
-            "Beat lo-fi malam buat nugas & ngoding",
-        ],
-        "placeholder": "Tulis ide lagu, lirik singkat, atau instrumen...",
-        "button": "Kirim ke obrolan lagu",
-    },
-    "image": {
-        "select_label": "Gaya gambar",
-        "options": ["3D Clay / Glass", "Ilustrasi Anime", "Cat Air", "Minimalis", "Sinematik", "Pixel Art", "Komik"],
-        "moods": ["Warm pastel", "Neon malam", "Clean studio", "Retro"],
-        "ideas": [
-            "Kafe kecil di gang sempit pas gerimis, lampu hangat",
-            "Maskot hantu jeli lagi belajar di meja penuh catatan",
-            "Poster konser indie warna dusty rose & navy",
-        ],
-        "placeholder": "Deskripsikan objek, latar, atau komposisi gambar...",
-        "button": "Kirim ke obrolan gambar",
-    },
-    "video": {
-        "select_label": "Gaya video",
-        "options": ["Sinematik", "Animasi 3D", "Reels / TikTok 9:16", "Stop-Motion", "Dokumenter", "Lo-Fi Loop"],
-        "moods": ["Slow-mo", "Dinamis", "Handheld", "Estetik"],
-        "ideas": [
-            "Teaser 15 detik buka kado kejutan di kamar redup",
-            "Transisi cepat dari sketsa kertas ke hasil jadi",
-            "Shot drone sore hari di atas danau berkabut",
-        ],
-        "placeholder": "Tulis alur adegan, kamera, atau durasi video...",
-        "button": "Kirim ke obrolan video",
-    },
-}
-
-
-def render_studio_page(kind):
-    cfg = STUDIO_PRESETS.get(kind, STUDIO_PRESETS["song"])
-    studio_banner(kind, animate=True)
-
-    c1, c2 = st.columns([1.2, 1])
-    with c1:
-        selected_style = st.selectbox(cfg["select_label"], cfg["options"], key=f"studio_style_{kind}")
-    with c2:
-        selected_mood = st.selectbox("Nuansa", cfg["moods"], key=f"studio_mood_{kind}")
-
-    idea_cols = st.columns(len(cfg["ideas"]))
-    for i, idea in enumerate(cfg["ideas"]):
-        if idea_cols[i].button(f"💡 {idea[:34]}…", key=f"idea_{kind}_{i}", use_container_width=True):
-            st.session_state[f"studio_prompt_{kind}"] = idea
-
-    prompt = st.chat_input(cfg["placeholder"], key=f"studio_input_{kind}")
-    if not prompt:
-        prompt = st.text_area(
-            "Draf prompt",
-            key=f"studio_prompt_{kind}",
-            height=80,
-            placeholder=cfg["placeholder"],
-        )
-        if st.button(cfg["button"], key=f"studio_send_{kind}", type="primary"):
-            submitted = prompt.strip()
-        else:
-            submitted = ""
-    else:
-        submitted = prompt.strip()
-
-    if submitted:
-        full_prompt = (
-            f"[{STUDIO_META[kind]['title']} | {cfg['select_label']}: {selected_style} | Nuansa: {selected_mood}] "
-            f"{submitted}"
-        )
-        st.session_state["studio_handoff"] = {"kind": kind, "prompt": full_prompt}
-        st.session_state["page"] = "chat"
-        st.rerun()
 """Trusted visual markup and browser speech. User/AI text never becomes raw HTML."""
 import base64
 import html
@@ -96,7 +18,7 @@ STUDIO_DIRS = {
 STUDIO_META = {
     "song": {
         "title": "Studio Lagu",
-        "subtitle": "Pilih genre, kasih ide lirik atau nuansa, lalu lempar ke obrolan.",
+        "subtitle": "Pilih genre, kasih ide lirik atau nuansa, lalu lempar ke obrolan baru.",
         "cast": (
             ("SHINI", "Biola", "lagu_shini_biola.png", "pos-scatter-1"),
             ("ARIN", "Drum", "lagu_arin_drum.png", "pos-scatter-2"),
@@ -231,14 +153,13 @@ def style(mode, theme, font):
         ".studio-chat-stage{display:flex;flex-direction:column;align-items:center;gap:.35rem;margin:.25rem auto .75rem;max-width:780px;}"
         ".studio-chat-title{margin:0;font-size:clamp(1.35rem,2.4vw,1.9rem);font-weight:700;text-align:center;}"
         ".studio-chat-sub{margin:0;font-size:.88rem;color:var(--muted);text-align:center;}"
-        ".studio-scatter{position:relative;width:100%;height:195px;overflow:visible;}"
+        ".studio-scatter{position:relative;width:100%;height:190px;overflow:visible;}"
         ".studio-deco{position:absolute;display:flex;flex-direction:column;align-items:center;pointer-events:none;}"
-        ".studio-art-frame{position:relative;width:88px;height:84px;display:flex;align-items:center;justify-content:center;transform-origin:center bottom;}"
+        ".studio-art-frame{position:relative;width:92px;height:88px;display:flex;align-items:center;justify-content:center;transform-origin:center bottom;}"
         ".studio-art-frame img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.32));}"
         ".studio-deco .bounce-frame{width:64px;height:64px;}"
-        ".studio-deco-label{margin-top:.12rem;font-size:.66rem;color:var(--muted);font-weight:600;white-space:nowrap;opacity:.9;}"
         ".studio-deco.pos-scatter-1{left:4%;top:14px;}"
-        ".studio-deco.pos-scatter-2{left:27%;bottom:6px;}"
+        ".studio-deco.pos-scatter-2{left:27%;bottom:8px;}"
         ".studio-deco.pos-scatter-3{right:26%;top:6px;}"
         ".studio-deco.pos-scatter-4{right:3%;bottom:16px;}"
         ".studio-bounce-shini{animation:studio-bounce-a 2.3s ease-in-out infinite;}"
@@ -252,7 +173,7 @@ def style(mode, theme, font):
         "@media (max-width:680px){"
         ".studio-scatter{height:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;}"
         ".studio-deco{position:relative;left:auto !important;right:auto !important;top:auto !important;bottom:auto !important;}"
-        ".studio-art-frame{width:74px;height:70px;}"
+        ".studio-art-frame{width:76px;height:72px;}"
         "}"
     )
     fix_contrast = (
@@ -353,7 +274,6 @@ def studio_banner(kind, animate=True):
         decorations.append(
             f'<div class="studio-deco {pos_cls}">'
             f'<div class="{frame_cls}"><img src="{url}" alt="{html.escape(name)} - {html.escape(role)}">{sheen}</div>'
-            f'<span class="studio-deco-label">{html.escape(name.title())} · {html.escape(role)}</span>'
             f'</div>'
         )
     st.html(

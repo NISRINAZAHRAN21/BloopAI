@@ -206,15 +206,16 @@ def save():
     history.save(db, STORAGE)
 
 
-def new_chat():
+def new_chat(force_fresh=False):
     ss.panel = "Obrolan"
     ss.docs_only = False
     ss.nav_view = "chat"
-    for ch in db["chats"]:
-        if not ch["messages"]:
-            ss.active = ch["id"]
-            ss.error = ""
-            return
+    if not force_fresh:
+        for ch in db["chats"]:
+            if not ch["messages"]:
+                ss.active = ch["id"]
+                ss.error = ""
+                return
     ch = history.blank_chat()
     db["chats"].insert(0, ch)
     ss.active = ch["id"]
@@ -639,10 +640,8 @@ if on_studio:
     if st.button(f"Kirim ke obrolan ({kind})", key=f"studio_send_{kind}", type="primary", width="stretch"):
         base = STUDIO_PROMPTS.get(kind, "")
         detail = topic_val.strip() or "ide bebas"
+        new_chat(force_fresh=True)
         ss.pending = f"{base}{detail} | {cfg['primary_label']}: {picked_primary} | {cfg['secondary_label']}: {picked_secondary}"
-        ss.panel = "Obrolan"
-        ss.docs_only = False
-        ss.nav_view = "chat"
         st.rerun()
     st.html('</div>')
 else:
