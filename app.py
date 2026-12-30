@@ -680,7 +680,13 @@ if _in_login_page:
     require_account()
 
 with st.container(key="mini_rail"):
-    st.button("", key="rail_expand", icon=":material/menu:", help="Buka sidebar")
+    st.button(
+        "",
+        key="rail_expand",
+        icon=":material/menu:",
+        help="Buka sidebar",
+        on_click=lambda: ss.update(_trigger_rail_expand=True),
+    )
     if _logo_icon.is_file():
         st.image(str(_logo_icon), width=32)
     st.button("", key="rail_new", icon=":material/edit_square:", help="Obrolan baru", on_click=_rail_go_chat)
@@ -694,18 +700,27 @@ with st.container(key="mini_rail"):
         _rail_init = "".join(w[0].upper() for w in profile["name"].split()[:2]) or "P"
         st.html(f'<div class="rail-avatar" title="{html.escape(profile["name"])}">{_rail_init}</div>')
 
-if ss.get("rail_expand"):
+if ss.pop("_trigger_rail_expand", False):
     components.html(
         """
         <script>
         (function() {
           const doc = window.parent.document;
-          const btn =
-            doc.querySelector('[data-testid="stSidebarCollapsedControl"] button') ||
-            doc.querySelector('[data-testid="stExpandSidebarButton"] button') ||
-            doc.querySelector('[data-testid="stSidebarCollapsedControl"]') ||
-            doc.querySelector('[data-testid="stExpandSidebarButton"]');
-          if (btn) btn.click();
+          const candidates = [
+            '[data-testid="stSidebarCollapsedControl"] button',
+            '[data-testid="stExpandSidebarButton"] button',
+            '[data-testid="stSidebarCollapsedControl"]',
+            '[data-testid="stExpandSidebarButton"]',
+            'button[aria-label*="sidebar" i]',
+            'button[title*="sidebar" i]'
+          ];
+          for (const sel of candidates) {
+            const el = doc.querySelector(sel);
+            if (el) {
+              el.click();
+              break;
+            }
+          }
         })();
         </script>
         """,
