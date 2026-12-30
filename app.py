@@ -35,11 +35,17 @@ st.set_page_config(
 )
 
 MODE_META = {
-    "SHINI": ("Hemat", "Cepat · Limit aman"),
-    "ARIN": ("Biasa", "Sedang · Seimbang"),
-    "NINI": ("Tinggi", "Kompleks · Limit lebih cepat"),
-    "AMI": ("Sangat Tinggi", "Maksimal · Limit paling cepat"),
+    "SHINI": ("Ringkas & Cepat", "Tanya jawab singkat · Hemat kuota"),
+    "ARIN": ("Seimbang", "Tugas harian · Penjelasan sedang"),
+    "NINI": ("Analisis Dalam", "Riset & coding · Lebih detail"),
+    "AMI": ("Maksimal & Detail", "Paling lengkap · Kuota paling cepat"),
 }
+
+IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
+VIDEO_EXTS = {".mp4", ".mov", ".avi", ".mkv", ".webm"}
+LIMIT_DOCS = 10
+LIMIT_IMAGES = 10
+LIMIT_VIDEOS = 5
 
 SPEAKER_HEX = {
     "SHINI": "#4fd1c5",
@@ -291,17 +297,26 @@ def _open_studio(kind):
 def safe_upload(upload):
     data = upload.getvalue()
     ext = Path(upload.name).suffix.lower()
-    if ext not in EXTENSIONS or len(data) > MAX_FILE:
-        raise ValueError("Format dokumen tidak didukung atau lebih dari 20 MB.")
+    allowed = set(EXTENSIONS) | IMAGE_EXTS | VIDEO_EXTS
+    if ext not in allowed:
+        raise ValueError(f"Format file {ext or 'ini'} tidak didukung.")
     name = re.sub(r"[^\w.-]", "_", Path(upload.name).stem)[:65].strip("._") or "dokumen"
     digest = hashlib.sha256(data).hexdigest()[:10]
     path = DATA / "uploads" / (name + "_" + digest + ext)
     if not path.exists():
         path.write_bytes(data)
     rel = path.relative_to(DATA).as_posix()
-    is_img = ext in {".png", ".jpg", ".jpeg", ".webp", ".gif"}
+    is_img = ext in IMAGE_EXTS
+    is_vid = ext in VIDEO_EXTS
     saved_img = save_image(data, STORAGE, ext=ext) if is_img else None
-    return {"name": upload.name, "rel": rel, "ext": ext, "is_img": is_img, "image": saved_img}
+    return {
+        "name": upload.name,
+        "rel": rel,
+        "ext": ext,
+        "is_img": is_img,
+        "is_vid": is_vid,
+        "image": saved_img,
+    }
 
 
 def show_sources(items, prefix):
@@ -761,60 +776,90 @@ if not _in_login_page and not on_studio:
     with st.container(key="composer"):
         if ss.staged_uploads:
             chips = "".join(
-                f'<span class="composer-note">📎 {html.escape(item["name"])}</span>'
+                f'<span class="composer-note">'
+                f'{"🖼️" if item.get("is_img") else ("🎬" if item.get("is_vid") else "📎")} '
+                f'{html.escape(item["name"])}</span>'
                 for item in ss.staged_uploads
             )
             st.html(f'<div class="composer-staged-row">{chips}</div>')
 
-        # Urutan ala Gemini: [+] kiri | input tengah | [Mode ^] + [Mic] kanan
         _c_file, _c_input, _c_mode, _c_voice = st.columns(
-            [0.075, 0.625, 0.21, 0.09],
+            [0.075, 0.545, 0.29, 0.09],
             vertical_alignment="center",
             gap="small",
         )
         with _c_file:
-            with st.popover("+", help="Lampirkan file / gambar"):
+            with st.container(key="composer_direct_upload"):
+                all_exts = sorted(
+                    {ext.lstrip(".") for ext in (set(EXTENSIONS) | IMAGE_EXTS | VIDEO_EXTS)}
+                )
                 uploads = st.file_uploader(
-                    "Upload",
-                    type=sorted(ext.lstrip(".") for ext in EXTENSIONS),
+                    "+",
+                    type=all_exts,
                     accept_multiple_files=True,
                     label_visibility="collapsed",
                     key=f"up_{ss.file_version}",
                 )
                 if uploads:
-                    staged = []
-                    for up in uploads:
-                        try:
-                            staged.append(safe_upload(up))
-                        except ValueError as exc:
-                            st.warning(str(exc))
-                    ss.staged_uploads = staged
+                    n_docs = sum(1 for f in uploads if Path(f.name).suffix.lower() not in (IMAGE_EXTS | VIDEO_EXTS))
+                    n_imgs = sum(1 for f in uploads if Path(f.name).suffix.lower() in IMAGE_EXTS)
+                    n_vids = sum(1 for f in uploads if Path(f.name).suffix.lower() in VIDEO_EXTS)
+
+                    if n_docs > LIMIT_DOCS:
+                        st.warning(f"Maksimal {LIMIT_DOCS} dokumen sekali kirim.")
+                    elif n_imgs > LIMIT_IMAGES:
+                        st.warning(f"Maksimal {LIMIT_IMAGES} gambar sekali kirim.")
+                    elif n_vids > LIMIT_VIDEOS:
+                        st.warning(f"Maksimal {LIMIT_VIDEOS} video sekali kirim.")
+                    else:
+                        staged = []
+                        for up in uploads:
+                            try:
+                                staged.append(safe_upload(up))
+                            except ValueError as exc:
+                                st.warning(str(exc))
+                        ss.staged_uploads = staged
+
         with _c_input:
             prompt = st.chat_input("Ketik pesan di BloopAI…", key=f"chat_in_{ss.voice_version}")
+
         with _c_mode:
             _cur_mode = ss.mode if ss.mode in MODE_META else "ARIN"
-            _cur_label = MODE_META[_cur_mode][0]
+            _cur_label, _cur_desc = MODE_META[_cur_mode]
+            _cur_av = speaker_avatar_url(_cur_mode)
             with st.container(key="modepicker"):
-                with st.popover(f"{_cur_label} ^", use_container_width=True):
-                    st.html('<div class="mode-menu-title">Tingkat kedalaman &amp; limit</div>')
-                    for _m_name, (_m_lvl, _m_desc) in MODE_META.items():
-                        _is_active = _m_name == _cur_mode
-                        _row_av, _row_btn = st.columns([0.24, 0.76], vertical_alignment="center", gap="small")
-                        _av_url = speaker_avatar_url(_m_name)
-                        with _row_av:
-                            if _av_url:
-                                st.html(f'<img class="mode-row-avatar" src="{_av_url}" alt="{html.escape(_m_name)}">')
-                        with _row_btn:
-                            _btn_label = f"✓ {_m_lvl} · Aktif" if _is_active else _m_lvl
-                            if st.button(
-                                _btn_label,
-                                key=f"mode_pick_{_m_name}",
-                                type="primary" if _is_active else "secondary",
-                                use_container_width=True,
-                            ):
-                                choose_mode(_m_name)
-                                style(ss.mode, profile["theme"], profile["font"])
-                                st.rerun()
+                _m_av_col, _m_pop_col = st.columns([0.24, 0.76], vertical_alignment="center", gap="small")
+                with _m_av_col:
+                    if _cur_av:
+                        st.html(
+                            f'<img class="mode-closed-avatar" src="{_cur_av}" '
+                            f'alt="{html.escape(_cur_mode)}" title="{html.escape(_cur_label)}">'
+                        )
+                with _m_pop_col:
+                    with st.popover(f"{_cur_label} ▾", use_container_width=True):
+                        st.html('<div class="mode-menu-title">Pilih kedalaman jawaban</div>')
+                        for _m_name, (_m_lvl, _m_desc) in MODE_META.items():
+                            _is_active = _m_name == _cur_mode
+                            _row_av, _row_btn = st.columns([0.22, 0.78], vertical_alignment="center", gap="small")
+                            _av_url = speaker_avatar_url(_m_name)
+                            with _row_av:
+                                if _av_url:
+                                    st.html(
+                                        f'<img class="mode-row-avatar" src="{_av_url}" alt="{html.escape(_m_name)}">'
+                                    )
+                            with _row_btn:
+                                _btn_label = f"✓ {_m_lvl} · Aktif" if _is_active else _m_lvl
+                                if st.button(
+                                    _btn_label,
+                                    key=f"mode_pick_{_m_name}",
+                                    type="primary" if _is_active else "secondary",
+                                    use_container_width=True,
+                                ):
+                                    choose_mode(_m_name)
+                                    style(ss.mode, profile["theme"], profile["font"])
+                                    st.rerun()
+                                st.caption(_m_desc)
+
         with _c_voice:
             voice_recorder(key=f"voice_{ss.voice_version}")
 

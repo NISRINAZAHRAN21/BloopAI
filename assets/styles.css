@@ -181,7 +181,7 @@ html { font-size: var(--base-size, 15px) !important; }
   max-width: min(960px, 92vw) !important;
   margin-left: auto !important;
   margin-right: auto !important;
-  padding: clamp(2.2rem, 4.5vh, 3.2rem) clamp(0.85rem, 2.5vw, 2rem) 2rem !important;
+  padding: clamp(2.2rem, 4.5vh, 3.2rem) clamp(0.85rem, 2.5vw, 2rem) 18rem !important;
   border: none !important;
   box-shadow: none !important;
 }
@@ -544,7 +544,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent) !import
 [data-testid="stPopoverBody"] [data-testid="stCheckbox"] label p { font-size: 0.76rem !important; }
 [data-testid="stPopoverBody"] label, [data-testid="stPopoverBody"] p, [data-testid="stPopoverBody"] span { color: var(--fg); }
 
-/* Single-Row Gemini Pill Composer: [+] kiri | input tengah | [Mode ^] + [Mic] kanan */
+/* Single-Row Gemini Pill Composer: [+] kiri | input tengah | [Avatar + Mode v] | [Mic] kanan */
 .st-key-composer {
   background: color-mix(in srgb, var(--surface) 92%, var(--glass)) !important;
   border: 1px solid var(--edge) !important;
@@ -600,6 +600,63 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent) !import
 }
 .st-key-composer:has([data-testid="stChatInput"] textarea:placeholder-shown) [data-testid="stChatInputSubmitButton"] {
   opacity: 0.45 !important;
+}
+
+/* Upload langsung buka file explorer: tampil sebagai tombol bulat [+] bersih */
+.st-key-composer_direct_upload [data-testid="stFileUploaderDropzone"] {
+  min-height: 2.35rem !important;
+  height: 2.35rem !important;
+  width: 2.35rem !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: color-mix(in srgb, var(--fg) 8%, var(--surface)) !important;
+  border: 1px solid var(--edge) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  cursor: pointer !important;
+}
+.st-key-composer_direct_upload [data-testid="stFileUploaderDropzoneInstructions"],
+.st-key-composer_direct_upload [data-testid="stFileUploaderDropzone"] small,
+.st-key-composer_direct_upload [data-testid="stFileUploader"] ul {
+  display: none !important;
+}
+.st-key-composer_direct_upload [data-testid="stFileUploaderDropzone"] button {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 2.35rem !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  font-size: 0 !important;
+  color: transparent !important;
+}
+.st-key-composer_direct_upload [data-testid="stFileUploaderDropzone"] button::before {
+  content: "+";
+  font-size: 1.28rem !important;
+  font-weight: 500 !important;
+  color: var(--fg) !important;
+  line-height: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.st-key-composer_direct_upload [data-testid="stFileUploaderDropzone"]:hover {
+  background: color-mix(in srgb, var(--accent) 20%, var(--surface)) !important;
+  border-color: var(--accent) !important;
+}
+
+/* Avatar karakter yang aktif saat dropdown mode tertutup */
+.mode-closed-avatar {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  display: block !important;
+  margin: 0 auto !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--edge)) !important;
+  background: var(--surface) !important;
 }
 
 /* Sidebar expander & multiselect */
