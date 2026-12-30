@@ -163,14 +163,14 @@ button[title*="sidebar" i] {
   color: currentColor !important;
 }
 
-/* Flex column penuh di dalam sidebar (tanpa height: 0 !important) */
+/* Flex column penuh di dalam sidebar (muat di 100dvh, footer tidak terdorong) */
 section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"],
 [data-testid="stSidebarUserContent"] {
-  flex: 1 1 auto !important;
+  flex: 1 1 0% !important;
   min-height: 0 !important;
   height: 100% !important;
-  max-height: 100% !important;
-  padding: 0.1rem 0.65rem max(0.45rem, env(safe-area-inset-bottom)) !important;
+  max-height: calc(100dvh - 3rem) !important;
+  padding: 0.1rem 0.65rem 0.35rem !important;
   display: flex !important;
   flex-direction: column !important;
   overflow: hidden !important;
@@ -179,14 +179,18 @@ section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"],
 
 section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"],
 [data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] {
-  flex: 1 1 auto !important;
+  flex: 1 1 0% !important;
   min-height: 0 !important;
   height: 100% !important;
   max-height: 100% !important;
   display: flex !important;
   flex-direction: column !important;
-  gap: 0.2rem !important;
+  gap: 0.15rem !important;
   overflow: hidden !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+  gap: 0.18rem !important;
 }
 
 /* Logo BloopAI di tengah sidebar, tidak ter-crop */
@@ -196,11 +200,11 @@ section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > [data-te
   justify-content: center !important;
   align-items: center !important;
   width: 100% !important;
-  margin: 0 0 0.35rem 0 !important;
-  padding: 0.1rem 0 !important;
+  margin: 0 0 0.25rem 0 !important;
+  padding: 0 !important;
 }
 .st-key-sidebar_logo_wrap img {
-  max-height: 38px !important;
+  max-height: 34px !important;
   width: auto !important;
   max-width: 100% !important;
   object-fit: contain !important;
@@ -228,13 +232,13 @@ section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > [data-te
 .st-key-sidebar_fixed_top > [data-testid="stVerticalBlock"] {
   flex: 0 0 auto !important;
   min-height: 0 !important;
-  gap: 0.2rem !important;
+  gap: 0.15rem !important;
 }
 
-/* Area tengah adalah satu-satunya area sidebar yang boleh scroll */
+/* Area tengah: fleksibel & scroll mandiri, tidak menelan footer */
 .st-key-side_scroll_area {
-  flex: 1 1 auto !important;
-  min-height: 180px !important;
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
   height: auto !important;
   max-height: 100% !important;
   display: flex !important;
@@ -251,6 +255,7 @@ section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > [data-te
   min-height: min-content !important;
   height: auto !important;
   max-height: none !important;
+  gap: 0.12rem !important;
   overflow: visible !important;
 }
 
@@ -265,9 +270,9 @@ section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > [data-te
 /* Footer akun: selalu berada di bawah dan tidak terpotong */
 .st-key-sidebar_footer {
   flex: 0 0 auto !important;
-  min-height: 3.6rem !important;
+  min-height: 3.3rem !important;
   margin-top: auto !important;
-  padding: 0.55rem 0.25rem max(0.35rem, env(safe-area-inset-bottom)) !important;
+  padding: 0.45rem 0.25rem max(0.35rem, env(safe-area-inset-bottom)) !important;
   background: var(--side, #111724) !important;
   border-top: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent);
   z-index: 30 !important;
@@ -452,35 +457,48 @@ button, [data-testid="stLinkButton"] a { border-radius: 0.85rem !important; colo
   background: color-mix(in srgb, var(--accent, #3b82f6) 26%, var(--surface, #161f30)) !important; border: 1px solid var(--accent, #3b82f6) !important; color: var(--fg, #e6edf7) !important;
 }
 
-/* Sidebar nav: rata kiri, polos tanpa border; highlight/border khusus yg aktif */
-[data-testid="stSidebar"] button,
+/* Sidebar nav: rata kiri, rapat, polos tanpa border; highlight/border khusus yg aktif */
 [data-testid="stSidebar"] [data-testid="stButton"] > button,
 [data-testid="stSidebar"] [data-testid="stBaseButton-secondary"],
-.st-key-side_scroll_area [data-testid="stButton"] > button[kind="secondary"] {
-  background: transparent !important;
-  border: 1px solid transparent !important;
-  box-shadow: none !important;
+[data-testid="stSidebar"] [data-testid="stBaseButton-primary"],
+.st-key-side_scroll_area [data-testid="stButton"] > button {
+  width: 100% !important;
+  display: flex !important;
   justify-content: flex-start !important;
+  align-items: center !important;
   text-align: left !important;
   gap: 0.55rem !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   font-size: 0.82rem !important;
-  padding-inline: 0.65rem !important;
-  min-height: 2.15rem !important;
+  padding: 0.32rem 0.65rem !important;
+  min-height: 2rem !important;
+  height: auto !important;
   border-radius: 0.72rem !important;
+  box-shadow: none !important;
 }
 
-[data-testid="stSidebar"] [data-testid="stButton"] > button:hover,
-.st-key-side_scroll_area [data-testid="stButton"] > button[kind="secondary"]:hover {
+[data-testid="stSidebar"] [data-testid="stButton"] > button > div,
+[data-testid="stSidebar"] [data-testid="stButton"] > button span,
+[data-testid="stSidebar"] [data-testid="stButton"] > button p {
+  justify-content: flex-start !important;
+  text-align: left !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stButton"] > button[kind="secondary"],
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"] {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stButton"] > button[kind="secondary"]:hover {
   background: color-mix(in srgb, var(--fg, #e6edf7) 7%, transparent) !important;
   border-color: transparent !important;
 }
 
 [data-testid="stSidebar"] [data-testid="stButton"] > button[kind="primary"],
-[data-testid="stSidebar"] [data-testid="stBaseButton-primary"],
-.st-key-side_scroll_area [data-testid="stButton"] > button[kind="primary"] {
+[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] {
   background: color-mix(in srgb, var(--accent, #3b82f6) 22%, var(--surface, #161f30)) !important;
   border: 1px solid color-mix(in srgb, var(--accent, #3b82f6) 75%, transparent) !important;
   font-weight: 600 !important;
