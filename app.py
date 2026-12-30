@@ -13,9 +13,9 @@ from src.config import ASSETS, FRIENDS, KEY, MAX_FILE, MODES, MODEL, MODELS, STO
 from src.friends import plan
 from src.images import load_image, save_image
 from src.loaders import EXTENSIONS, safe_url
-from src.rag_engine import answer, is_followup
+from src.rag_engine import answer, is_followup, transcribe_audio
 from src.session_ui import require_account, sign_out
-from src.ui import avatar, hero, loading, plain_markdown, speech, style
+from src.ui import avatar, hero, loading, plain_markdown, speech, style, voice_recorder
 from src.vector_store import VectorStore
 
 st.set_page_config(
@@ -54,6 +54,13 @@ if "database" not in ss:
     ss.error = ""
     ss.pending = ""
 
+ss.setdefault("voice_version", 0)
+
+voice_text = st.query_params.get("voice_text", "").strip()
+if voice_text:
+    ss.pending = voice_text
+    st.query_params.pop("voice_text", None)
+
 db = ss.database
 profile = db["profile"]
 profile.setdefault("name", account.name)
@@ -79,13 +86,6 @@ st.markdown(
             display: flex !important;
             visibility: visible !important;
             opacity: 1 !important;
-        }
-        [data-testid="stSidebar"] {
-            width: 280px !important;
-            min-width: 270px !important;
-            max-width: 340px !important;
-            overflow: hidden !important;
-            z-index: 120 !important;
         }
         [data-testid="stSidebar"] img {
             max-width: 100% !important;
@@ -157,6 +157,37 @@ def safe_upload(upload):
     if not path.exists():
         path.write_bytes(data)
     return path.relative_to(DATA).as_posix()
+
+
+def _transcribe_clip(clip):
+    raw = clip.getvalue() if hasattr(clip, "getvalue") else bytes(clip)
+    if not raw:
+        return None
+    digest = hashlib.sha256(raw).hexdigest()
+    if ss.get("last_audio_digest") == digest:
+        return None
+    active_key = ss.api_key.strip() or KEY
+    if not active_key:
+        st.warning("Isi API key Gemini di Pengaturan Admin atau file .env untuk transkripsi audio.")
+        return None
+    mime = getattr(clip, "type", None) or "audio/wav"
+    try:
+        with st.spinner("Mentranskripsikan suara…"):
+            text = transcribe_audio(
+                raw,
+                mime_type=mime,
+                api_key=active_key,
+                model=ss.model or MODEL,
+            )
+    except Exception as exc:
+        st.warning(str(exc) or "Gagal mentranskripsikan suara.")
+        return None
+    ss.last_audio_digest = digest
+    ss.voice_version += 1
+    if text:
+        ss.pending = text
+        st.rerun()
+    return None
 
 
 def sync_ui(force=False):
@@ -331,10 +362,13 @@ def _render_settings_menu(prefix):
 academic = False
 academic_sources = []
 
+_account_email = getattr(account, "email", "") or profile.get("email", "")
+_sub_label = _account_email or ("Mode tamu" if is_guest else "Akun lokal")
+
 with st.sidebar:
     if _logo_full.is_file():
         with st.container(key="sidebar_logo_wrap"):
-            st.image(str(_logo_full), width=132)
+            st.image(str(_logo_full), width=124)
     else:
         st.markdown("## BloopAI")
 
@@ -481,14 +515,13 @@ with st.sidebar:
         with st.container(key="sidebar_footer"):
             _fc1, _fc2 = st.columns([4.4, 1], vertical_alignment="center")
             _initials = "".join(w[0].upper() for w in profile["name"].split()[:2]) or "P"
-            _sub_label = "Mode tamu" if is_guest else "Akun lokal"
             with _fc1:
                 st.html(
                     f'<div class="sidebar-profile-row">'
                     f'<div class="rail-avatar">{_initials}</div>'
                     f'<div class="sidebar-profile-meta">'
                     f'<div class="sidebar-profile-name">{html.escape(profile["name"])}</div>'
-                    f'<div class="sidebar-profile-sub">{_sub_label}</div>'
+                    f'<div class="sidebar-profile-sub">{html.escape(_sub_label)}</div>'
                     f'</div></div>'
                 )
             with _fc2:
@@ -565,6 +598,11 @@ else:
         if current["messages"] and current["messages"][-1]["role"] == "user":
             if st.button("Coba jawab lagi", icon=":material/refresh:"):
                 ss.pending_retry = True
+    voice_recorder(
+        key=f"composer_{ss.voice_version}",
+        lang="id-ID",
+        on_transcript=_transcribe_clip,
+    )
     with st.container(key="composer"):
         _c_in, _c_mode, _c_stop = st.columns([5.0, 1.25, 0.65], vertical_alignment="center", gap="small")
         with _c_in:
@@ -763,6 +801,7 @@ if prompt is not None or retry:
                 replies[-1][field] = result[field]
         current["messages"].extend(replies)
         save()
+        st.rerun()
     except Exception as ex:
-        ss.error = str(ex) if isinstance(ex, RuntimeError) else "Terjadi gangguan saat menyiapkan jawaban. Coba lagi."
-    st.rerun()
+        ss.error = str(ex) or "Terjadi kesalahan saat memproses jawaban."
+        st.rerun()

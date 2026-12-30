@@ -62,14 +62,14 @@ def _inject_login_styles() -> None:
                 display: flex;
                 flex-direction: column;
                 justify-content: center;
-                padding: clamp(1.5rem, 4vh, 2.75rem) clamp(0.9rem, 3.5vw, 2.25rem) !important;
+                padding: clamp(1.3rem, 3.8vh, 2.5rem) clamp(0.85rem, 3.2vw, 2.2rem) !important;
                 overflow-x: clip !important;
             }
 
             .bloop-auth-shell {
                 width: 100%;
                 max-width: min(460px, 100%);
-                margin: 0 auto 0.65rem auto;
+                margin: 0 auto 0.6rem auto;
                 display: flex;
                 flex-direction: column;
                 align-items: center;
@@ -80,7 +80,7 @@ def _inject_login_styles() -> None:
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
-                padding: 0.45rem 1rem;
+                padding: 0.42rem 0.95rem;
                 border-radius: 999px;
                 background: var(--glass);
                 border: 1px solid var(--edge);
@@ -88,15 +88,15 @@ def _inject_login_styles() -> None:
             }
 
             .bloop-brand-top img {
-                max-height: clamp(30px, 4.5vw, 40px);
+                max-height: clamp(28px, 4.2vw, 38px);
                 width: auto;
-                max-width: min(210px, 60vw);
+                max-width: min(200px, 58vw);
                 object-fit: contain;
                 display: block;
             }
 
             .bloop-brand-title {
-                font-size: clamp(1.1rem, 2.6vw, 1.4rem);
+                font-size: clamp(1.05rem, 2.5vw, 1.35rem);
                 font-weight: 700;
                 letter-spacing: 0.02em;
                 color: var(--fg);
@@ -106,9 +106,9 @@ def _inject_login_styles() -> None:
                 width: 100%;
                 max-width: min(460px, 100%);
                 margin: 0.35rem auto 0 auto !important;
-                padding: clamp(1rem, 3vw, 1.75rem) !important;
-                border-radius: 24px !important;
-                background: color-mix(in srgb, var(--surface) 78%, var(--glass)) !important;
+                padding: clamp(0.95rem, 2.8vw, 1.65rem) !important;
+                border-radius: 22px !important;
+                background: color-mix(in srgb, var(--surface) 82%, var(--glass)) !important;
                 backdrop-filter: blur(18px) saturate(150%);
                 -webkit-backdrop-filter: blur(18px) saturate(150%);
                 border: 1px solid var(--edge) !important;
@@ -117,23 +117,24 @@ def _inject_login_styles() -> None:
 
             .st-key-access [data-testid="stForm"] {
                 border: none !important;
-                padding: 0.25rem 0 0 0 !important;
+                padding: 0.2rem 0 0 0 !important;
                 background: transparent !important;
             }
 
-            /* Segmented control Masuk / Daftar selaras tema (tidak putih polos) */
+            /* Segmented control Masuk / Daftar selaras tema (anti-putih polos) */
             .st-key-access [data-testid="stSegmentedControl"] button,
             .st-key-access [data-baseweb="button-group"] button {
                 background: var(--glass) !important;
                 color: var(--fg) !important;
                 border: 1px solid var(--edge) !important;
                 border-radius: 12px !important;
+                font-size: 0.88rem !important;
                 font-weight: 600 !important;
                 transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
             }
             .st-key-access [data-testid="stSegmentedControl"] button:hover,
             .st-key-access [data-baseweb="button-group"] button:hover {
-                background: color-mix(in srgb, var(--accent) 16%, var(--surface)) !important;
+                background: color-mix(in srgb, var(--accent) 18%, var(--surface)) !important;
                 border-color: var(--accent) !important;
                 color: var(--fg) !important;
             }
@@ -141,7 +142,7 @@ def _inject_login_styles() -> None:
             .st-key-access [data-testid="stSegmentedControl"] button[aria-checked="true"],
             .st-key-access [data-baseweb="button-group"] button[aria-pressed="true"],
             .st-key-access [data-baseweb="button-group"] button[aria-checked="true"] {
-                background: color-mix(in srgb, var(--accent) 28%, var(--surface)) !important;
+                background: color-mix(in srgb, var(--accent) 30%, var(--surface)) !important;
                 border: 1.5px solid var(--accent) !important;
                 color: var(--fg) !important;
                 box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent) !important;
@@ -149,8 +150,8 @@ def _inject_login_styles() -> None:
 
             .st-key-access [data-baseweb="input"] > div,
             .st-key-access input {
-                border-radius: 14px !important;
-                font-size: clamp(0.92rem, 1.1vw, 1rem) !important;
+                border-radius: 13px !important;
+                font-size: clamp(0.9rem, 1.05vw, 0.98rem) !important;
                 background: var(--surface) !important;
                 color: var(--fg) !important;
                 border-color: var(--edge) !important;
@@ -163,8 +164,8 @@ def _inject_login_styles() -> None:
             }
 
             .st-key-access button[kind="primary"] {
-                border-radius: 14px !important;
-                min-height: 44px;
+                border-radius: 13px !important;
+                min-height: 42px;
                 font-weight: 600;
                 letter-spacing: 0.01em;
                 background: color-mix(in srgb, var(--accent) 30%, var(--surface)) !important;
@@ -183,16 +184,16 @@ def _inject_login_styles() -> None:
 
             .bloop-auth-note {
                 text-align: center;
-                font-size: 0.8rem;
+                font-size: 0.78rem;
                 color: var(--muted);
-                margin-top: 0.75rem;
+                margin-top: 0.7rem;
                 margin-bottom: 0;
             }
 
             @media (max-width: 640px) {
                 .block-container {
                     justify-content: flex-start;
-                    padding: 1.1rem 0.75rem 2rem !important;
+                    padding: 1rem 0.75rem 2rem !important;
                 }
 
                 .st-key-access {
@@ -215,7 +216,15 @@ def require_account():
     if "account" in ss:
         return ss.account
 
-    style("ARIN", "Gelap", "Normal")
+    current_theme = (
+        ss.get("database", {}).get("profile", {}).get("theme")
+        if isinstance(ss.get("database"), dict)
+        else "Gelap"
+    )
+    if current_theme not in ("Gelap", "Terang"):
+        current_theme = "Gelap"
+
+    style(ss.get("mode", "ARIN"), current_theme, "Normal")
     _inject_login_styles()
 
     logo_uri = _load_logo_data_uri()
@@ -229,7 +238,7 @@ def require_account():
         unsafe_allow_html=True,
     )
 
-    hero()
+    hero(theme=current_theme)
 
     with st.container(key="access"):
         form = st.segmented_control(
@@ -277,13 +286,22 @@ def require_account():
                 key="submit_account",
             ):
                 try:
+                    cleaned_email = email.strip()
                     if signup and confirm != password:
                         raise ValueError("Kedua kata sandi belum sama.")
-                    ss.account = (
-                        accounts.register(email, display, password)
+                    acc = (
+                        accounts.register(cleaned_email, display, password)
                         if signup
-                        else accounts.login(email, password)
+                        else accounts.login(cleaned_email, password)
                     )
+                    if not getattr(acc, "email", None):
+                        try:
+                            setattr(acc, "email", cleaned_email)
+                        except Exception:
+                            pass
+                    ss.account = acc
+                    if isinstance(ss.get("database"), dict):
+                        ss["database"].setdefault("profile", {})["email"] = cleaned_email
                     ss.show_login = False
                     st.rerun()
                 except ValueError as exc:

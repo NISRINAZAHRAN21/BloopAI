@@ -15,6 +15,8 @@ MODELS = list(dict.fromkeys([MODEL, "gemini-helium", "gemini-4-hydrogen", "gemin
 E5 = os.getenv("BLOOPAI_EMBEDDING_MODEL") or "intfloat/multilingual-e5-small"
 MAX_FILE = 20 * 1024**2
 MAX_IMAGE = 6 * 1024**2
+THEMES = ("Gelap", "Terang")
+
 
 @dataclass(frozen=True)
 class Friend:
@@ -25,20 +27,42 @@ class Friend:
     dark: str
     symbol: str
 
+
 FRIENDS = {
-    "SHINI": Friend("Si Penyayang", "Curhat dan perasaan",
+    "SHINI": Friend(
+        "Si Penyayang",
+        "Curhat dan perasaan",
         "Lembut. Tangkap perasaan dari detail cerita, beri ruang untuk diam atau lanjut. Jangan mengasumsikan.",
-        "#08745e", "#70dfbf", "moon"),
-    "ARIN": Friend("Si Ceria", "Obrolan santai dan hiburan",
+        "#08745e",
+        "#5fd3b4",
+        "moon",
+    ),
+    "ARIN": Friend(
+        "Si Ceria",
+        "Obrolan santai dan hiburan",
         "Akrab dan spontan. Boleh bercanda kalau momennya tepat. Saat berat, dengarkan dengan tenang tanpa memaksa ceria.",
-        "#245fc5", "#88bcff", "headphones"),
-    "NINI": Friend("Si Pemikir", "Sudut pandang, olahraga dan game",
+        "#245fc5",
+        "#7ab2ff",
+        "headphones",
+    ),
+    "NINI": Friend(
+        "Si Pemikir",
+        "Sudut pandang, olahraga dan game",
         "Bijaksana, sportif, reflektif. Suka game dan olahraga. Saat diajak cerita, pahami dilema dan bantu melihat sisi lain tanpa menggurui.",
-        "#7546b7", "#c7a4ff", "glasses"),
-    "AMI": Friend("Si Problem Solver", "Coding dan pemecahan masalah",
+        "#7546b7",
+        "#b894f7",
+        "glasses",
+    ),
+    "AMI": Friend(
+        "Si Problem Solver",
+        "Coding dan pemecahan masalah",
         "Kreatif, teliti, praktis. Untuk kode, periksa asumsi, sebutkan cara menguji, jangan mengaku menjalankan kode. Saat curhat jangan buru-buru memberi solusi.",
-        "#bd3650", "#ff94a3", "crown"),
+        "#bd3650",
+        "#f07f92",
+        "crown",
+    ),
 }
+
 
 @dataclass(frozen=True)
 class Mode:
@@ -47,6 +71,7 @@ class Mode:
     tokens: int
     top_k: int
     instruction: str
+
 
 MODES = {
     "SHINI": Mode("Hemat", "low", 1600, 2, "Singkat dan langsung. Hemat kata."),

@@ -25,7 +25,7 @@ def _media_url(path, mime):
 
 THEMES = {
     "Terang": ("#f7f8fc", "#ffffffeb", "#182239", "#536178", "#d5dceb", "#ffffff", "#eef2f8"),
-    "Gelap": ("#0b0e18", "#202126ed", "#f0f4ff", "#bbc7da", "#3f4c62", "#202838", "#181f2e"),
+    "Gelap": ("#0b0e18", "#161d2ced", "#f0f4ff", "#b8c6dc", "#334158", "#161f30", "#111724"),
 }
 
 
@@ -37,39 +37,63 @@ def style(mode, theme, font):
     dark = theme != "Terang"
     bg, glass, fg, muted, border, surface, sidebar = THEMES[theme]
     accent = FRIENDS[mode].dark if dark else FRIENDS[mode].color
-    scale = {"Normal": "16px", "Besar": "18px", "Sangat Besar": "21px"}[font]
+    scale = {"Normal": "15px", "Besar": "17px", "Sangat Besar": "19.5px"}[font]
+    shadow = "0 14px 34px rgba(2, 6, 23, 0.42)" if dark else "0 12px 32px rgba(28, 40, 72, 0.10)"
     vars_css = (
         f":root{{"
         f"--bg:{bg};--glass:{glass};--fg:{fg};--muted:{muted};"
         f"--edge:{border};--surface:{surface};--side:{sidebar};"
         f"--accent:{accent};--base-size:{scale};"
-        f"--shadow:'0 12px 32px #1c284814';"
+        f"--shadow:{shadow};"
         f"color-scheme:{'dark' if dark else 'light'};"
         f"}}"
     )
-    if theme == "Gelap":
+    if dark:
         night = (
-            ".stApp, [data-testid=stMain] {"
+            ".stApp, [data-testid=stMain], [data-testid=stAppViewContainer] {"
             "background:radial-gradient(ellipse at 51% 88%,#1b306b,transparent 78%),"
-            "linear-gradient(160deg,#090b12,#111a35);"
+            "linear-gradient(160deg,#090b12,#111a35) !important;"
+            "color:var(--fg) !important;"
+            "}"
+            "[data-testid=stBottom], [data-testid=stBottom] > div,"
+            "[data-testid=stChatInputContainer] {"
+            "background:transparent !important;"
+            "}"
+            "[data-testid=stChatMessage],"
+            "[data-testid=stChatMessage] > div,"
+            "[data-testid=stChatMessageContent] {"
+            "background:transparent !important;"
+            "color:var(--fg) !important;"
             "}"
         )
     else:
         night = (
-            ".stApp, [data-testid=stMain] {"
+            ".stApp, [data-testid=stMain], [data-testid=stAppViewContainer] {"
             "background:radial-gradient(ellipse at 50% 0%,#e8effd,transparent 55%),"
-            "linear-gradient(180deg,#f7f8fc,#f2f5fb);"
+            "linear-gradient(180deg,#f7f8fc,#f2f5fb) !important;"
+            "color:var(--fg) !important;"
+            "}"
+            "[data-testid=stBottom], [data-testid=stBottom] > div,"
+            "[data-testid=stChatInputContainer] {"
+            "background:transparent !important;"
+            "}"
+            "[data-testid=stChatMessage],"
+            "[data-testid=stChatMessage] > div,"
+            "[data-testid=stChatMessageContent] {"
+            "background:transparent !important;"
+            "color:var(--fg) !important;"
             "}"
         )
     layout_guard = (
         ".hero{max-width:100%;overflow:visible;padding-inline:clamp(0.25rem,2vw,1rem);}"
         ".hero h1{max-width:100%;overflow-wrap:anywhere;}"
-        ".bloop-idle-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;"
-        "gap:clamp(0.5rem,2vw,1.25rem);max-width:100%;}"
-        ".mascot-idle-frame{flex:0 1 auto;max-width:min(165px,24vw);}"
         ".mascot-idle-frame img,.welcome-still,.welcome-art img,.friend-portrait{"
         "max-width:100%;height:auto;object-fit:contain;}"
         ".friends-cluster{display:flex;flex-wrap:wrap;justify-content:center;gap:0.65rem;max-width:100%;}"
+        ".record-tools{display:inline-flex;align-items:center;gap:0.45rem;flex-wrap:wrap;margin:0.25rem 0;}"
+        ".record-tools button{border:1px solid var(--edge);background:var(--surface);color:var(--fg);"
+        "border-radius:999px;padding:0.35rem 0.78rem;font-size:0.85rem;cursor:pointer;}"
+        ".record-tools [role=status]{font-size:0.82rem;color:var(--muted);}"
     )
     base_css = (ASSETS / "styles.css").read_text(encoding="utf-8")
     st.html(
@@ -194,6 +218,71 @@ def speech(content, key):
     }})();</script>""",
         unsafe_allow_javascript=True,
     )
+
+
+def voice_recorder(key="composer", lang="id-ID", on_transcript=None):
+    """Browser speech recognition that writes final transcripts into Streamlit chat input."""
+    safe_id = re.sub(r"[^a-z0-9_]", "", key.lower())
+    safe_lang = html.escape(lang, quote=True)
+    st.html(
+        f"""<div class="record-tools" id="rec-{safe_id}">
+    <button type="button" data-record aria-label="Rekam suara">🎙️ Rekam</button>
+    <button type="button" data-stop-record aria-label="Hentikan rekaman" disabled>⏹ Stop</button>
+    <span role="status"></span></div>
+    <script>(()=>{{const root=document.getElementById("rec-{safe_id}");if(!root||root.dataset.init)return;root.dataset.init="1";
+    const recBtn=root.querySelector('[data-record]');
+    const stopBtn=root.querySelector('[data-stop-record]');
+    const label=root.querySelector('[role=status]');
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){{recBtn.disabled=true;label.textContent="Browser belum mendukung rekam suara.";return;}}
+    const rec=new SR();rec.lang="{safe_lang}";rec.interimResults=true;rec.continuous=false;
+    let listening=false;let finalText="";
+    const applyToComposer=(text)=>{{
+      const doc=window.parent.document;
+      const area=doc.querySelector('[data-testid=stChatInputTextArea]');
+      if(!area)return false;
+      const setter=Object.getOwnPropertyDescriptor(window.parent.HTMLTextAreaElement.prototype,"value")?.set;
+      if(setter)setter.call(area,text);else area.value=text;
+      area.dispatchEvent(new Event("input",{{bubbles:true}}));
+      area.focus();
+      return true;
+    }};
+    recBtn.onclick=()=>{{
+      if(listening)return;
+      finalText="";listening=true;recBtn.disabled=true;stopBtn.disabled=false;
+      label.textContent="Mendengarkan…";
+      try{{rec.start();}}catch(_){{listening=false;recBtn.disabled=false;stopBtn.disabled=true;label.textContent="Mic tidak dapat dimulai.";}}
+    }};
+    stopBtn.onclick=()=>{{if(listening)rec.stop();}};
+    rec.onresult=(e)=>{{
+      let interim="";
+      for(let i=e.resultIndex;i<e.results.length;i++){{
+        const t=e.results[i][0].transcript;
+        if(e.results[i].isFinal)finalText+=t;else interim+=t;
+      }}
+      const combined=(finalText+interim).trim();
+      label.textContent=combined||"Mendengarkan…";
+      if(combined)applyToComposer(combined);
+    }};
+    rec.onerror=(e)=>{{
+      listening=false;recBtn.disabled=false;stopBtn.disabled=true;
+      label.textContent=e.error==="not-allowed"?"Izin mikrofon ditolak.":"Gagal merekam suara.";
+    }};
+    rec.onend=()=>{{
+      listening=false;recBtn.disabled=false;stopBtn.disabled=true;
+      const done=finalText.trim();
+      if(done){{applyToComposer(done);label.textContent="Tersalin ke input.";}}
+      else if(!label.textContent)label.textContent="Selesai.";
+    }};
+    }})();</script>""",
+        unsafe_allow_javascript=True,
+    )
+    audio_input = getattr(st, "audio_input", None)
+    if callable(audio_input):
+        clip = audio_input("Atau rekam audio (opsional)", key=f"{safe_id}_audio", label_visibility="collapsed")
+        if clip is not None and callable(on_transcript):
+            return on_transcript(clip)
+    return None
 
 
 def plain_markdown(text):
