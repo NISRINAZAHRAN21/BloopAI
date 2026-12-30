@@ -1,4 +1,4 @@
-/* BloopAI: true locked header/top/footer + single scroll area + visible toggle */
+/* BloopAI: sidebar locked top/footer, scrollable history, centered logo, visible toggle */
 html {
   font-size: var(--base-size, 15px) !important;
   box-sizing: border-box;
@@ -16,7 +16,7 @@ html {
   color: var(--fg, #e6edf7);
 }
 
-/* Header & tombol buka/tutup sidebar selalu aktif */
+/* Header & tombol buka/tutup sidebar */
 [data-testid="stHeader"] {
   position: fixed !important;
   top: 0 !important;
@@ -61,7 +61,7 @@ html {
   overflow: hidden !important;
 }
 
-/* Sidebar terbuka: dikunci 100dvh, tidak scroll di root */
+/* Sidebar terbuka: tinggi pas layar, scroll HANYA di area tengah */
 section[data-testid="stSidebar"] {
   position: relative !important;
   flex: 0 0 clamp(256px, 22vw, 312px) !important;
@@ -96,7 +96,7 @@ section[data-testid="stSidebar"] > div:first-child,
   overflow: hidden !important;
 }
 
-/* Header sidebar: tombol panah collapse di kanan atas */
+/* Tombol collapse di kanan atas sidebar */
 [data-testid="stSidebarHeader"] {
   flex: 0 0 auto !important;
   padding: 0.45rem 0.65rem 0.15rem !important;
@@ -168,7 +168,7 @@ button[title*="sidebar" i] {
   color: currentColor !important;
 }
 
-/* Konten sidebar: flex column penuh, tidak ada scroll kosong */
+/* Flex column penuh di dalam sidebar */
 [data-testid="stSidebarUserContent"] {
   flex: 1 1 auto !important;
   min-height: 0 !important;
@@ -192,20 +192,26 @@ button[title*="sidebar" i] {
   overflow: hidden !important;
 }
 
-/* Logo & menu atas: terkunci (tidak ikut scroll) */
+/* Logo BloopAI di tengah sidebar, tidak ter-crop */
 .st-key-sidebar_logo_wrap {
   flex: 0 0 auto !important;
-  margin: 0 0 0.25rem 0.1rem !important;
-  padding: 0.05rem 0 !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: 100% !important;
+  margin: 0 0 0.35rem 0 !important;
+  padding: 0.1rem 0 !important;
 }
 .st-key-sidebar_logo_wrap img {
-  max-height: 36px !important;
+  max-height: 38px !important;
   width: auto !important;
   max-width: 100% !important;
   object-fit: contain !important;
+  margin: 0 auto !important;
   display: block;
 }
 
+/* Menu atas tetap diam */
 .st-key-open_login,
 .st-key-side_new_chat,
 .st-key-side_academic,
@@ -213,7 +219,7 @@ button[title*="sidebar" i] {
   flex: 0 0 auto !important;
 }
 
-/* Area scroll tunggal: Studio + Cari + Semua/history */
+/* Area scroll otomatis sesuai isi (Studio + Cari + Semua/history) */
 .st-key-side_scroll_area {
   flex: 1 1 auto !important;
   min-height: 0 !important;
@@ -233,7 +239,7 @@ button[title*="sidebar" i] {
   border-radius: 999px;
 }
 
-/* Footer akun: terkunci di paling bawah */
+/* Footer akun terkunci di bawah, tidak ikut ke-scroll */
 .st-key-sidebar_footer {
   flex: 0 0 auto !important;
   margin-top: auto !important;
@@ -422,7 +428,7 @@ button, [data-testid="stLinkButton"] a { border-radius: 0.85rem !important; colo
   background: color-mix(in srgb, var(--accent, #3b82f6) 26%, var(--surface, #161f30)) !important; border: 1px solid var(--accent, #3b82f6) !important; color: var(--fg, #e6edf7) !important;
 }
 
-/* Sidebar nav: polos tanpa border, border/highlight khusus yg dipilih */
+/* Sidebar nav: rata kiri, polos tanpa border; highlight/border khusus yg aktif */
 [data-testid="stSidebar"] button,
 [data-testid="stSidebar"] [data-testid="stButton"] > button,
 [data-testid="stSidebar"] [data-testid="stBaseButton-secondary"],
