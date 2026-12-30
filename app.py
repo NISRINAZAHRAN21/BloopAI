@@ -1,29 +1,29 @@
-import html
-from uuid import uuid4
-import re
-from pathlib import Path
+import base64
 import hashlib
+import html
+from pathlib import Path
+import re
+from uuid import uuid4
 import streamlit as st
-from src.config import ASSETS, FRIENDS, MODES, KEY, MODEL, MODELS, MAX_FILE
+
 from src import chat_history as history
+from src.accounts import Account as _Account
 from src.auto_indexer import Indexer
-from src.session_ui import require_account, sign_out
-from src.vector_store import VectorStore
-from src.images import save_image, load_image
+from src.config import ASSETS, FRIENDS, KEY, MAX_FILE, MODES, MODEL, MODELS, STORAGE as _ROOT_STORAGE
+from src.friends import plan
+from src.images import load_image, save_image
 from src.loaders import EXTENSIONS, safe_url
 from src.rag_engine import answer, is_followup
-from src.friends import plan
-from src.ui import style, hero, avatar, loading, speech, plain_markdown
+from src.session_ui import require_account, sign_out
+from src.ui import avatar, hero, loading, plain_markdown, speech, style
+from src.vector_store import VectorStore
 
 st.set_page_config(
     page_title="BloopAI",
     page_icon=str(ASSETS / "logo_icon.png") if (ASSETS / "logo_icon.png").is_file() else "👻",
     layout="wide",
-    initial_sidebar_state="collapsed",
+    initial_sidebar_state="expanded",
 )
-
-from src.accounts import Account as _Account
-from src.config import STORAGE as _ROOT_STORAGE
 
 ss = st.session_state
 if ss.get("show_login") and "account" not in ss:
@@ -34,7 +34,7 @@ account = ss["account"] if not is_guest else _Account("guest", "Tamu")
 STORAGE = (_ROOT_STORAGE / "guest") if is_guest else account.root
 DATA = STORAGE / "data"
 indexer = Indexer(DATA, STORAGE)
-for d in [DATA, DATA / "uploads", STORAGE]:
+for d in (DATA, DATA / "uploads", STORAGE):
     d.mkdir(exist_ok=True, parents=True)
 
 if "database" not in ss:
@@ -67,11 +67,39 @@ for _pk in ("rail_theme_pick", "side_theme_pick"):
 profile.setdefault("font", "Normal")
 profile.setdefault("simple", False)
 profile.setdefault("animations", True)
+
 style(ss.mode, profile["theme"], profile["font"])
+
+# Pastikan sidebar & mini_rail tidak hilang karena sisa CSS dari halaman login
+st.markdown(
+    """
+    <style>
+        [data-testid="stSidebar"],
+        [data-testid="stSidebar"] > div,
+        [data-testid="stSidebarContent"],
+        .st-key-mini_rail {
+            display: flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        [data-testid="stSidebarCollapsedControl"],
+        [data-testid="collapsedControl"] {
+            display: flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            z-index: 99999 !important;
+        }
+        .main .block-container {
+            display: block !important;
+            min-height: auto !important;
+        }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 _logo_icon = ASSETS / "logo_icon.png"
 _logo_full = ASSETS / ("logo_full_light.png" if profile["theme"] == "Terang" else "logo_full_dark.png")
-# Logos are rendered explicitly in mini_rail (icon only) and expanded sidebar (full wordmark)
-# to avoid Streamlit st.logo() overlapping the collapsed icon rail.
 
 
 def save():
@@ -80,7 +108,6 @@ def save():
 
 def new_chat():
     ss.panel = "Obrolan"
-    # Reuse an existing blank chat.
     for ch in db["chats"]:
         if not ch["messages"]:
             ss.active = ch["id"]
@@ -94,7 +121,7 @@ def new_chat():
 
 
 def chat():
-    return next(c for c in db["chats"] if c["id"] == ss.active)
+    return next((c for c in db["chats"] if c["id"] == ss.active), db["chats"][0])
 
 
 def choose_mode(name):
@@ -140,7 +167,13 @@ def show_sources(items, prefix):
                 elif str(s.get("source_key", "")).startswith("file:"):
                     f = (DATA / s["source_key"][5:]).resolve()
                     if f.is_relative_to(DATA.resolve()) and f.is_file() and f.stat().st_size <= MAX_FILE:
-                        st.download_button("Buka dokumen", f.read_bytes(), file_name=f.name, key=f"{prefix}_{i}", on_click="ignore")
+                        st.download_button(
+                            "Buka dokumen",
+                            f.read_bytes(),
+                            file_name=f.name,
+                            key=f"{prefix}_{i}",
+                            on_click="ignore",
+                        )
 
 
 def render_messages(messages):
@@ -154,9 +187,11 @@ def render_messages(messages):
             for pic in m.get("images", []):
                 raw = load_image(pic["file"], STORAGE)
                 if raw:
-                    import base64
                     encoded = base64.b64encode(raw).decode("ascii")
-                    st.html(f'<img src="data:image/jpeg;base64,{encoded}" style="max-width:100%;width:300px;border-radius:16px" alt="Lampiran">')
+                    st.html(
+                        f'<img src="data:image/jpeg;base64,{encoded}" '
+                        f'style="max-width:100%;width:300px;border-radius:16px" alt="Lampiran">'
+                    )
             for doc in m.get("documents", []):
                 st.caption("📎 " + doc)
             if role == "assistant":
@@ -180,7 +215,6 @@ def render_messages(messages):
                     st.caption("Tautan pencarian hanya tersedia pada sesi pencarian. Ulangi pertanyaan untuk memeriksa sumber terbaru.")
 
 
-# Collapsed Gemini-style liquid-glass left icon rail (visible alongside the main workspace)
 def _rail_go_chat():
     new_chat()
 
@@ -191,13 +225,6 @@ def _rail_go_tasks():
 
 def _rail_toggle_academic():
     ss.docs_only = not ss.docs_only
-
-
-def _rail_cycle_theme():
-    order = ["Gelap", "Terang"]
-    cur = profile.get("theme", "Gelap")
-    profile["theme"] = order[(order.index(cur) + 1) % len(order)] if cur in order else "Gelap"
-    save()
 
 
 def _sync_pref(field, source_key):
@@ -211,13 +238,19 @@ def _sync_pref(field, source_key):
 
 
 def _render_settings_menu(prefix):
-    # Ensure widget session state stays in sync with profile before rendering
     for field in ("theme", "font", "simple", "animations"):
         k = f"{prefix}_{field}_pick"
         if k not in ss:
             ss[k] = profile[field]
     st.html('<div class="settings-section-label">Akun</div>')
-    _nm = st.text_input("Nama profil", value=profile["name"], max_chars=40, key=f"{prefix}_name_ed", label_visibility="collapsed", placeholder="Nama profil")
+    _nm = st.text_input(
+        "Nama profil",
+        value=profile["name"],
+        max_chars=40,
+        key=f"{prefix}_name_ed",
+        label_visibility="collapsed",
+        placeholder="Nama profil",
+    )
     if st.button("Simpan nama", icon=":material/person:", key=f"{prefix}_save_name", width="stretch"):
         profile["name"] = _nm.strip() or account.name
         save()
@@ -227,13 +260,41 @@ def _render_settings_menu(prefix):
             ss.show_login = True
             st.rerun()
     else:
-        st.button("Keluar dari akun", icon=":material/logout:", key=f"{prefix}_logout_btn", on_click=sign_out, width="stretch")
+        st.button(
+            "Keluar dari akun",
+            icon=":material/logout:",
+            key=f"{prefix}_logout_btn",
+            on_click=sign_out,
+            width="stretch",
+        )
 
     st.html('<div class="settings-section-label">Preferensi</div>')
-    st.selectbox("Tema", ["Gelap", "Terang"], key=f"{prefix}_theme_pick", on_change=_sync_pref, args=("theme", f"{prefix}_theme_pick"))
-    st.selectbox("Ukuran huruf", ["Normal", "Besar", "Sangat Besar"], key=f"{prefix}_font_pick", on_change=_sync_pref, args=("font", f"{prefix}_font_pick"))
-    st.toggle("Bahasa sederhana", key=f"{prefix}_simple_pick", on_change=_sync_pref, args=("simple", f"{prefix}_simple_pick"))
-    st.toggle("Animasi maskot", key=f"{prefix}_anim_pick", on_change=_sync_pref, args=("animations", f"{prefix}_anim_pick"))
+    st.selectbox(
+        "Tema",
+        ["Gelap", "Terang"],
+        key=f"{prefix}_theme_pick",
+        on_change=_sync_pref,
+        args=("theme", f"{prefix}_theme_pick"),
+    )
+    st.selectbox(
+        "Ukuran huruf",
+        ["Normal", "Besar", "Sangat Besar"],
+        key=f"{prefix}_font_pick",
+        on_change=_sync_pref,
+        args=("font", f"{prefix}_font_pick"),
+    )
+    st.toggle(
+        "Bahasa sederhana",
+        key=f"{prefix}_simple_pick",
+        on_change=_sync_pref,
+        args=("simple", f"{prefix}_simple_pick"),
+    )
+    st.toggle(
+        "Animasi maskot",
+        key=f"{prefix}_anim_pick",
+        on_change=_sync_pref,
+        args=("animations", f"{prefix}_anim_pick"),
+    )
 
     st.html('<div class="settings-section-label">Data &amp; privasi</div>')
     st.caption("1. Pilih mode Berpikir · 2. Ketik atau lampirkan gambar · 3. Baca jawaban & sumber.")
@@ -241,15 +302,17 @@ def _render_settings_menu(prefix):
         if st.button("Hapus riwayat dan gambar", icon=":material/delete:", key=f"{prefix}_wipe_btn", width="stretch"):
             db["chats"] = []
             new_chat()
-            for f in (STORAGE / "media").glob("*.jpg"):
-                f.unlink()
+            media_dir = STORAGE / "media"
+            if media_dir.exists():
+                for f in media_dir.glob("*.jpg"):
+                    f.unlink()
             save()
             st.rerun()
 
 
 with st.container(key="mini_rail"):
-    if (ASSETS / "logo_icon.png").is_file():
-        st.image(str(ASSETS / "logo_icon.png"), width=34)
+    if _logo_icon.is_file():
+        st.image(str(_logo_icon), width=34)
     st.button("", key="rail_new", icon=":material/edit_square:", help="Obrolan baru", on_click=_rail_go_chat)
     st.button("", key="rail_search", icon=":material/search:", help="Cari obrolan", on_click=lambda: ss.update(panel="Obrolan"))
     st.button("", key="rail_modes", icon=":material/grid_view:", help="Mode & Teman", on_click=lambda: ss.update(panel="Obrolan"))
@@ -259,7 +322,7 @@ with st.container(key="mini_rail"):
         with st.popover("", icon=":material/settings:", help="Pengaturan"):
             _render_settings_menu("rail")
         _rail_init = "".join(w[0].upper() for w in profile["name"].split()[:2]) or "P"
-        st.html(f'<div class="rail-avatar" title="{profile["name"]}">{_rail_init}</div>')
+        st.html(f'<div class="rail-avatar" title="{html.escape(profile["name"])}">{_rail_init}</div>')
 
 with st.sidebar:
     if _logo_full.is_file():
@@ -279,7 +342,10 @@ with st.sidebar:
     st.button("Pelajar (PDF)", icon=":material/school:", key="side_academic", width="stretch", on_click=_rail_toggle_academic)
     query = st.text_input("Cari obrolan", placeholder="Cari riwayat", label_visibility="collapsed")
     for title, pinned in [("Disematkan", True), ("Semua", False)]:
-        group = [c for c in db["chats"] if c.get("pinned", False) == pinned and query.casefold() in c["title"].casefold()]
+        group = [
+            c for c in db["chats"]
+            if c.get("pinned", False) == pinned and query.casefold() in c["title"].casefold()
+        ]
         if group:
             st.caption(title)
             for ch in group[:30]:
@@ -310,10 +376,30 @@ with st.sidebar:
         st.text_input("API key Gemini", type="password", key="api_key", placeholder="Gunakan key dari .env atau isi di sini")
         st.caption("API key .env tersedia." if KEY else "API key diperlukan untuk percakapan AI.")
         model_options = list(dict.fromkeys([*MODELS, "gemini-4-carbon", "ID model lain"]))
-        selected_model = st.selectbox("Model Gemini", model_options, index=model_options.index(ss.model) if ss.model in model_options else len(model_options) - 1, key="model_select")
-        ss.model = st.text_input("ID model", value=ss.model if ss.model not in model_options else "", key="custom_model").strip() if selected_model == "ID model lain" else selected_model
-        st.selectbox("Pencarian internet", ["Otomatis", "Selalu", "Mati"], key="search", disabled=ss.docs_only, help="Otomatis untuk fakta publik dan verifikasi bila Gemini belum yakin. Google dapat memproses pertanyaan dan konteks. Tidak digunakan saat uji akademik.")
-        docs = st.file_uploader("Tambah sumber dokumen", type=["pdf", "docx", "txt", "md", "csv"], accept_multiple_files=True, key="docs" + str(ss.file_version))
+        selected_model = st.selectbox(
+            "Model Gemini",
+            model_options,
+            index=model_options.index(ss.model) if ss.model in model_options else len(model_options) - 1,
+            key="model_select",
+        )
+        ss.model = (
+            st.text_input("ID model", value=ss.model if ss.model not in model_options else "", key="custom_model").strip()
+            if selected_model == "ID model lain"
+            else selected_model
+        )
+        st.selectbox(
+            "Pencarian internet",
+            ["Otomatis", "Selalu", "Mati"],
+            key="search",
+            disabled=ss.docs_only,
+            help="Otomatis untuk fakta publik dan verifikasi bila Gemini belum yakin. Google dapat memproses pertanyaan dan konteks. Tidak digunakan saat uji akademik.",
+        )
+        docs = st.file_uploader(
+            "Tambah sumber dokumen",
+            type=["pdf", "docx", "txt", "md", "csv"],
+            accept_multiple_files=True,
+            key="docs" + str(ss.file_version),
+        )
         if st.button("Pelajari dokumen", disabled=not docs, width="stretch"):
             try:
                 for file in docs:
@@ -396,14 +482,20 @@ def welcome():
     hero(profile["theme"], profile["animations"], profile["name"])
 
 
-current = chat()
 with st.container(key="top_chat_actions"):
     with st.popover("", icon=":material/more_vert:", help="Opsi obrolan"):
         if st.button("Lepas sematan" if current.get("pinned") else "Sematkan", icon=":material/push_pin:", key="top_pin", width="stretch"):
             current["pinned"] = not current.get("pinned", False)
             save()
             st.rerun()
-        _new_title = st.text_input("Ganti nama", value=current["title"], key="top_rename_input_" + current["id"], max_chars=100, label_visibility="collapsed", placeholder="Judul obrolan")
+        _new_title = st.text_input(
+            "Ganti nama",
+            value=current["title"],
+            key="top_rename_input_" + current["id"],
+            max_chars=100,
+            label_visibility="collapsed",
+            placeholder="Judul obrolan",
+        )
         if st.button("Ganti nama", icon=":material/edit:", key="top_rename_btn", width="stretch"):
             current["title"] = _new_title.strip() or "Obrolan"
             save()
@@ -417,11 +509,6 @@ with st.container(key="top_chat_actions"):
                 current["title"] = "Obrolan baru"
             save()
             st.rerun()
-
-# Maintain the thinking and friend choices when their widgets are hidden.
-for saved_key in ("friends",):
-    if saved_key in ss:
-        ss[saved_key] = ss[saved_key]
 
 on_tasks = ss.get("panel") == "Tugas"
 if current["messages"] and not on_tasks:
@@ -476,7 +563,13 @@ else:
                             )
                     st.caption("Teman yang menjawab")
                     friend_options = {"auto": "Otomatis", "all": "Berempat", **{n: n + " saja" for n in FRIENDS}}
-                    st.selectbox("Teman yang menjawab", list(friend_options), format_func=friend_options.get, key="friends", label_visibility="collapsed")
+                    st.selectbox(
+                        "Teman yang menjawab",
+                        list(friend_options),
+                        format_func=friend_options.get,
+                        key="friends",
+                        label_visibility="collapsed",
+                    )
         with _c_stop:
             _stop_slot = st.empty()
     if academic:
@@ -608,7 +701,6 @@ if prompt is not None or retry:
             if ss.docs_only:
                 raise RuntimeError("Sumber lokal belum siap. Coba pelajari ulang di Admin.")
             store = VectorStore()
-        # Send the newly attached image, or the last images on a follow-up.
         previous_images = m.get("images", [])
         if not previous_images and (is_followup(m["content"]) or re.search(r"\b(gambar|foto|screenshot)\b", m["content"], re.I)):
             previous_images = next((item["images"] for item in reversed(current["messages"][:-1]) if item.get("images")), [])
