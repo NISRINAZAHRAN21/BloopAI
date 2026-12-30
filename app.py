@@ -196,26 +196,8 @@ profile.setdefault("font", "Normal")
 profile.setdefault("simple", False)
 profile.setdefault("animations", True)
 
+# CSS utama (termasuk assets/styles.css dan sidebar_guard) cukup di-load SEKALI lewat style()
 style(ss.mode, profile["theme"], profile["font"])
-
-_PROJECT_DIR = Path(__file__).resolve().parent
-_CSS_CANDIDATES = (
-    _PROJECT_DIR / "assets" / "styles.css",
-    _PROJECT_DIR / "styles.css",
-)
-_STYLE_CSS_PATH = next((path for path in _CSS_CANDIDATES if path.is_file()), None)
-
-if _STYLE_CSS_PATH is not None:
-    st.markdown(
-        f"<style>\n{_STYLE_CSS_PATH.read_text(encoding='utf-8')}\n</style>",
-        unsafe_allow_html=True,
-    )
-else:
-    st.warning(
-        "File CSS tidak ditemukan. Pastikan styles.css berada di folder assets "
-        "atau di folder yang sama dengan app.py. Lokasi yang dicek: "
-        f"{_CSS_CANDIDATES[0]} dan {_CSS_CANDIDATES[1]}"
-    )
 
 st.markdown(
     """
@@ -942,7 +924,6 @@ if not _in_login_page and not on_studio:
                                 use_container_width=True,
                             ):
                                 choose_mode(_m_name)
-                                style(ss.mode, profile["theme"], profile["font"])
                                 st.rerun()
                             st.caption(_m_desc)
 

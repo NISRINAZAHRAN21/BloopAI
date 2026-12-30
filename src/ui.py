@@ -414,8 +414,7 @@ def speech(content, key, minimal=False):
     const v=window.speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith("id"));if(v)u.voice=v;
     u.onstart=()=>label.textContent="Membaca…";u.onend=()=>label.textContent="Selesai";u.onerror=()=>label.textContent="Pembacaan berhenti.";window.speechSynthesis.speak(u);}};
     root.querySelector('[data-stop]').onclick=()=>{{if(window.speechSynthesis)window.speechSynthesis.cancel();label.textContent="Berhenti";}};
-    }})();</script>""",
-        unsafe_allow_javascript=True,
+    }})();</script>"""
     )
 
 
@@ -494,8 +493,7 @@ def voice_recorder(key="composer", lang="id-ID"):
       resetBtn("Rekam suara");
       if(done)applyToComposer(done,true);
     }};
-    }})();</script>""",
-        unsafe_allow_javascript=True,
+    }})();</script>"""
     )
 
 
