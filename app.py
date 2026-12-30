@@ -44,6 +44,45 @@ STUDIO_BANNER_KEY = {
     "Video": "video",
 }
 
+STUDIO_OPTIONS = {
+    "Lagu": {
+        "primary_label": "Genre lagu",
+        "primary": ["Pop", "Lo-Fi", "Indie", "Akustik", "EDM", "R&B", "Jazz", "Dangdut / Koplo"],
+        "secondary_label": "Nuansa",
+        "secondary": ["Santai", "Galau manis", "Semangat", "Dreamy", "Sinematik"],
+        "placeholder": "Contoh: hujan sore di Jakarta, kangen rumah, beat buat nugas…",
+        "ideas": [
+            ("Hujan sore di kota", "Lagu tentang hujan sore di jalanan kota dan rasa kangen pulang."),
+            ("Jingle pembuka", "Jingle ceria dan catchy buat opening podcast atau konten harian."),
+            ("Beat malam nugas", "Instrumen santai buat fokus belajar dan ngoding tengah malam."),
+        ],
+    },
+    "Gambar": {
+        "primary_label": "Gaya gambar",
+        "primary": ["3D Clay / Glass", "Ilustrasi Anime", "Cat Air", "Minimalis", "Sinematik", "Pixel Art", "Komik"],
+        "secondary_label": "Nuansa",
+        "secondary": ["Warm pastel", "Neon malam", "Clean studio", "Retro", "Dramatis"],
+        "placeholder": "Contoh: kafe kecil saat gerimis, poster konser, meja kerja estetik…",
+        "ideas": [
+            ("Kafe gerimis", "Kafe kecil di gang sempit saat gerimis dengan lampu hangat."),
+            ("Meja belajar", "Sudut meja belajar penuh catatan, lampu meja, dan minuman hangat."),
+            ("Poster indie", "Poster konser indie minimalis dengan komposisi warna berani."),
+        ],
+    },
+    "Video": {
+        "primary_label": "Gaya video",
+        "primary": ["Sinematik", "Animasi 3D", "Reels / TikTok 9:16", "Stop-Motion", "Dokumenter", "Lo-Fi Loop"],
+        "secondary_label": "Nuansa",
+        "secondary": ["Slow-mo", "Dinamis", "Handheld", "Estetik", "Warm"],
+        "placeholder": "Contoh: teaser 15 detik, transisi sketsa ke hasil, drone senja…",
+        "ideas": [
+            ("Teaser 15 detik", "Teaser cepat 15 detik buka kado kejutan dengan transisi dramatis."),
+            ("Sketsa ke hasil", "Transisi mulus dari sketsa pensil di kertas ke hasil akhir."),
+            ("Senja di danau", "Shot drone sore hari di atas danau berkabut dengan pacing pelan."),
+        ],
+    },
+}
+
 ss = st.session_state
 _in_login_page = bool(ss.get("show_login") and "account" not in ss)
 
@@ -149,6 +188,10 @@ st.markdown(
         }
         [data-testid="stChatMessageContent"] {
             max-width: 100% !important;
+        }
+        .studio-composer-wrap {
+            max-width: 780px;
+            margin: 0 auto;
         }
     </style>
     """,
@@ -568,19 +611,40 @@ if not current["messages"] and not on_studio:
 submission = None
 if on_studio:
     kind = ss.studio_kind
-    studio_banner(STUDIO_BANNER_KEY.get(kind, "song"), animate=profile["animations"])
-    st.caption("Pembangun draf prompt & arahan kreatif sebelum dikirim ke obrolan utama.")
-    with st.form("studio_form", clear_on_submit=False):
-        topic = st.text_input(f"Topik {kind.lower()}", placeholder="Contoh: lo-fi hujan malam, poster minimalis, teaser 15 detik…")
-        style_note = st.text_input("Nuansa / gaya (opsional)", placeholder="Contoh: hangat, sinematik, akustik")
-        if st.form_submit_button(f"Kirim ke obrolan ({kind})", type="primary"):
-            base = STUDIO_PROMPTS.get(kind, "")
-            extra = f" | Gaya: {style_note.strip()}" if style_note.strip() else ""
-            ss.pending = f"{base}{topic.strip() or 'ide bebas'}{extra}"
-            ss.panel = "Obrolan"
-            ss.docs_only = False
-            ss.nav_view = "chat"
+    cfg = STUDIO_OPTIONS.get(kind, STUDIO_OPTIONS["Gambar"])
+    studio_banner(STUDIO_BANNER_KEY.get(kind, "image"), animate=profile["animations"])
+
+    st.html('<div class="studio-composer-wrap">')
+    c_opt1, c_opt2 = st.columns([1.25, 1], gap="small")
+    with c_opt1:
+        picked_primary = st.selectbox(cfg["primary_label"], cfg["primary"], key=f"studio_primary_{kind}")
+    with c_opt2:
+        picked_secondary = st.selectbox(cfg["secondary_label"], cfg["secondary"], key=f"studio_secondary_{kind}")
+
+    topic_key = f"studio_topic_{kind}"
+    ss.setdefault(topic_key, "")
+
+    idea_cols = st.columns(len(cfg["ideas"]), gap="small")
+    for idx, (chip_label, idea_text) in enumerate(cfg["ideas"]):
+        if idea_cols[idx].button(f"💡 {chip_label}", key=f"studio_idea_{kind}_{idx}", width="stretch"):
+            ss[topic_key] = idea_text
             st.rerun()
+
+    topic_val = st.text_input(
+        f"Ide / prompt {kind.lower()}",
+        key=topic_key,
+        placeholder=cfg["placeholder"],
+        label_visibility="collapsed",
+    )
+    if st.button(f"Kirim ke obrolan ({kind})", key=f"studio_send_{kind}", type="primary", width="stretch"):
+        base = STUDIO_PROMPTS.get(kind, "")
+        detail = topic_val.strip() or "ide bebas"
+        ss.pending = f"{base}{detail} | {cfg['primary_label']}: {picked_primary} | {cfg['secondary_label']}: {picked_secondary}"
+        ss.panel = "Obrolan"
+        ss.docs_only = False
+        ss.nav_view = "chat"
+        st.rerun()
+    st.html('</div>')
 else:
     if ss.error:
         st.warning(ss.error)
