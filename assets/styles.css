@@ -69,6 +69,7 @@ section[data-testid="stSidebar"] {
   min-width: 232px !important;
   max-width: 304px !important;
   height: 100dvh !important;
+  min-height: 100dvh !important;
   max-height: 100dvh !important;
   background: var(--side, #111724) !important;
   border-right: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
@@ -87,7 +88,7 @@ section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
   min-height: 0 !important;
   max-height: 100% !important;
   display: flex !important;
-  flex: 1 1 auto !important;
+  flex: 1 1 0% !important;
   flex-direction: column !important;
   overflow: hidden !important;
 }
@@ -181,6 +182,7 @@ section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"],
   font-size: 0.84rem !important;
 }
 
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div,
 section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"],
 [data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] {
   flex: 1 1 0% !important;
@@ -208,7 +210,8 @@ section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sid
 section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-side_scroll_area) {
   flex: 1 1 0% !important;
   min-height: 0 !important;
-  height: 0 !important;
+  height: auto !important;
+  max-height: calc(100dvh - 14.5rem) !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
   overscroll-behavior: contain !important;

@@ -255,6 +255,7 @@ def style(mode, theme, font):
         ".st-key-side_scroll_area [data-testid=stButton] > button[kind=secondary]{"
         "background:transparent !important;border-color:transparent !important;}"
     )
+
     base_css_path = ASSETS / "styles.css"
     base_css = base_css_path.read_text(encoding="utf-8") if base_css_path.is_file() else ""
     st.html(
