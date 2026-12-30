@@ -1,4 +1,4 @@
-/* BloopAI: responsive sidebar (anti-hilang, locked top/footer, scrollable middle) */
+/* BloopAI: locked top (Masuk/Daftar, Percakapan, Belajar) & footer (Akun), scrollable history, visible toggle */
 html {
   font-size: clamp(13px, 0.92vw, 15px) !important;
   box-sizing: border-box;
@@ -36,7 +36,7 @@ html {
   pointer-events: none !important;
 }
 
-/* Sidebar: paksa tampil & tidak ketarik ke kiri (-269px / w:1) */
+/* Sidebar: tetap tampil, tinggi pas 1 layar, dan jadi flex column */
 section[data-testid="stSidebar"] {
   background: var(--side, #111724) !important;
   border-right: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
@@ -66,50 +66,105 @@ section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
   overflow: hidden !important;
 }
 
-/* Header & tombol buka/tutup sidebar selalu bisa diklik */
+/* Header & TOMBOL BUKA/TUTUP SIDEBAR (selalu terlihat & ada kotaknya) */
 [data-testid="stHeader"] {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 3.2rem !important;
   background: transparent !important;
   pointer-events: none !important;
   z-index: 1200 !important;
 }
 
-[data-testid="stSidebarHeader"],
+[data-testid="stSidebarHeader"] {
+  flex: 0 0 auto !important;
+  padding: 0.45rem 0.55rem 0.15rem !important;
+  min-height: 2.6rem !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  background: transparent !important;
+  overflow: visible !important;
+  pointer-events: auto !important;
+  z-index: 1250 !important;
+}
+
 [data-testid="stSidebarCollapseButton"],
+[data-testid="stSidebarCollapseButton"] > button,
 [data-testid="stSidebarCollapsedControl"],
+[data-testid="stSidebarCollapsedControl"] > button,
 [data-testid="stExpandSidebarButton"],
+[data-testid="stExpandSidebarButton"] > button,
 [data-testid="stSidebarHeader"] button,
 button[aria-label*="sidebar" i],
 button[title*="sidebar" i] {
-  pointer-events: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   opacity: 1 !important;
   visibility: visible !important;
+  pointer-events: auto !important;
   color: var(--fg, #e6edf7) !important;
-  z-index: 1250 !important;
+  z-index: 1260 !important;
+}
+
+[data-testid="stSidebarCollapseButton"] > button,
+[data-testid="stSidebarHeader"] button {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  border-radius: 9px !important;
+  background: color-mix(in srgb, var(--fg, #e6edf7) 8%, var(--surface, #161f30)) !important;
+  border: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 18%, transparent) !important;
 }
 
 [data-testid="stSidebarCollapsedControl"],
 [data-testid="stExpandSidebarButton"] {
   position: fixed !important;
-  top: 0.6rem !important;
+  top: 0.55rem !important;
   left: 0.65rem !important;
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 10px !important;
+  background: var(--surface, #161f30) !important;
+  border: 1px solid var(--edge, #334158) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28) !important;
 }
 
-/* Struktur dalam sidebar: atas diam, tengah scroll, footer di paling bawah */
+[data-testid="stSidebarCollapseButton"] svg,
+[data-testid="stExpandSidebarButton"] svg,
+[data-testid="stSidebarCollapsedControl"] svg,
+[data-testid="stSidebarHeader"] svg,
+[data-testid="stSidebarHeader"] [data-testid="stIconMaterial"] {
+  width: 19px !important;
+  height: 19px !important;
+  font-size: 19px !important;
+  fill: currentColor !important;
+  color: currentColor !important;
+}
+
+/* Container isi sidebar */
 section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
-  padding: 0.25rem 0.65rem 0.4rem !important;
+  padding: 0.2rem 0.65rem 0.35rem !important;
   font-size: 0.84rem !important;
   display: flex !important;
   flex-direction: column !important;
   flex: 1 1 auto !important;
   min-height: 0 !important;
+  height: 100% !important;
   overflow: hidden !important;
 }
 
-section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] {
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"],
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div {
   display: flex !important;
   flex-direction: column !important;
   flex: 1 1 auto !important;
   min-height: 0 !important;
+  height: 100% !important;
   gap: 0.14rem !important;
   overflow: hidden !important;
 }
@@ -118,15 +173,24 @@ section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
   gap: 0.14rem !important;
 }
 
-/* Menu atas & footer akun diam di tempat */
+/* KUNCI BAGIAN ATAS: Logo, Masuk/Daftar, Percakapan, Belajar */
 section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sidebar_fixed_top),
-section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sidebar_footer),
+section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sidebar_logo_wrap),
+section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-open_login),
+section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-side_new_chat),
+section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-side_academic),
+section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-back_to_chat),
 .st-key-sidebar_fixed_top,
-.st-key-sidebar_footer {
+.st-key-sidebar_logo_wrap,
+.st-key-open_login,
+.st-key-side_new_chat,
+.st-key-side_academic,
+.st-key-back_to_chat {
   flex: 0 0 auto !important;
+  overflow: visible !important;
 }
 
-/* Area scroll khusus riwayat chat di tengah */
+/* AREA SCROLL TENGAH: HANYA riwayat chat */
 section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-side_scroll_area) {
   display: flex !important;
   flex-direction: column !important;
@@ -155,12 +219,15 @@ section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sid
   border-radius: 999px;
 }
 
-/* Footer akun menempel di dasar sidebar */
+/* KUNCI BAGIAN BAWAH: Akun */
+section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sidebar_footer),
 .st-key-sidebar_footer {
+  flex: 0 0 auto !important;
   margin-top: auto !important;
   padding: 0.45rem 0.25rem max(0.35rem, env(safe-area-inset-bottom)) !important;
   background: var(--side, #111724) !important;
   border-top: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
+  z-index: 30 !important;
 }
 
 .st-key-sidebar_logo_wrap {
