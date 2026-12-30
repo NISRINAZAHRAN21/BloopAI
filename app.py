@@ -198,11 +198,10 @@ profile.setdefault("animations", True)
 
 style(ss.mode, profile["theme"], profile["font"])
 
-# Load the sidebar stylesheet from the project's assets folder.
 _PROJECT_DIR = Path(__file__).resolve().parent
 _CSS_CANDIDATES = (
     _PROJECT_DIR / "assets" / "styles.css",
-    _PROJECT_DIR / "styles.css",  # fallback if the stylesheet is placed beside app.py
+    _PROJECT_DIR / "styles.css",
 )
 _STYLE_CSS_PATH = next((path for path in _CSS_CANDIDATES if path.is_file()), None)
 
@@ -221,33 +220,6 @@ else:
 st.markdown(
     """
     <style>
-        [data-testid="stSidebar"] .stButton button,
-        [data-testid="stSidebar"] [data-testid="stBaseButton-secondary"],
-        [data-testid="stSidebar"] [data-testid="stBaseButton-primary"] {
-            justify-content: flex-start !important;
-            text-align: left !important;
-            padding-left: 0.75rem !important;
-            padding-right: 0.75rem !important;
-        }
-        [data-testid="stSidebar"] .stButton button > div,
-        [data-testid="stSidebar"] .stButton button p {
-            justify-content: flex-start !important;
-            text-align: left !important;
-            width: 100% !important;
-        }
-        [data-testid="stSidebar"] [data-testid="stCaptionContainer"],
-        [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
-            text-align: left !important;
-        }
-        .st-key-sidebar_footer [data-testid="stHorizontalBlock"] {
-            display: flex !important;
-            flex-direction: row !important;
-            align-items: center !important;
-            justify-content: space-between !important;
-            gap: 0.45rem !important;
-            flex-wrap: nowrap !important;
-            width: 100% !important;
-        }
         .main .block-container {
             display: block !important;
             min-height: auto !important;
