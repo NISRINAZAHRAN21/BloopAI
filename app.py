@@ -198,6 +198,113 @@ profile.setdefault("animations", True)
 
 style(ss.mode, profile["theme"], profile["font"])
 
+st.markdown(
+    """
+    <style>
+        [data-testid="stSidebar"] .stButton button,
+        [data-testid="stSidebar"] [data-testid="stBaseButton-secondary"],
+        [data-testid="stSidebar"] [data-testid="stBaseButton-primary"] {
+            justify-content: flex-start !important;
+            text-align: left !important;
+            padding-left: 0.75rem !important;
+            padding-right: 0.75rem !important;
+        }
+        [data-testid="stSidebar"] .stButton button > div,
+        [data-testid="stSidebar"] .stButton button p {
+            justify-content: flex-start !important;
+            text-align: left !important;
+            width: 100% !important;
+        }
+        [data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+        [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
+            text-align: left !important;
+        }
+        .st-key-sidebar_footer [data-testid="stHorizontalBlock"] {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 0.45rem !important;
+            flex-wrap: nowrap !important;
+            width: 100% !important;
+        }
+        .main .block-container {
+            display: block !important;
+            min-height: auto !important;
+            overflow-x: clip !important;
+            max-width: 820px !important;
+            margin-inline: auto !important;
+        }
+        [data-testid="stChatMessageAvatarCustom"],
+        [data-testid="stChatMessageAvatarUser"],
+        [data-testid="stChatMessageAvatarAssistant"],
+        [data-testid="stChatMessage"] [data-testid="stImage"] {
+            display: none !important;
+        }
+        [data-testid="stChatMessage"] {
+            padding: 0.5rem 0.2rem !important;
+            gap: 0 !important;
+            background: transparent !important;
+        }
+        [data-testid="stChatMessageContent"] {
+            max-width: 100% !important;
+        }
+        .studio-composer-wrap {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+        .learn-banner {
+            max-width: 740px;
+            margin: 0 auto 0.85rem;
+            padding: 0.85rem 1.05rem;
+            border-radius: 1rem;
+            background: color-mix(in srgb, var(--accent, #3b82f6) 10%, var(--surface, #111b2e));
+            border: 1px solid color-mix(in srgb, var(--accent, #3b82f6) 28%, var(--edge, #23324d));
+        }
+        .learn-banner-title {
+            font-size: 0.92rem;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+        .learn-banner-sub {
+            font-size: 0.8rem;
+            color: var(--muted, #94a3b8);
+        }
+        .composer-staged-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            padding: 0 0.5rem 0.38rem;
+        }
+        .composer-note {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.76rem;
+            padding: 0.18rem 0.55rem;
+            border-radius: 999px;
+            background: var(--surface, #111b2e);
+            border: 1px solid var(--edge, #23324d);
+            color: var(--fg, #e6edf7);
+        }
+        .mode-menu-title {
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--muted, #94a3b8);
+            padding: 0.05rem 0.1rem 0.3rem;
+        }
+        .mode-row-avatar {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
+        }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 _logo_icon = ASSETS / "logo_icon.png"
 _logo_full = ASSETS / ("logo_full_light.png" if profile["theme"] == "Terang" else "logo_full_dark.png")
 
@@ -329,17 +436,30 @@ def render_messages(messages):
                 else ""
             )
             label_txt = f"{speaker} · {lvl}" if lvl else speaker
-
-            st.html(
-                f'<div class="chat-msg-row is-assistant" style="--sp-color:{hex_col};">'
-                f'{badge_html}'
-                f'<div class="chat-assistant-col">'
-                f'<div class="chat-speaker-tag">{html.escape(label_txt)}</div>'
-                f'</div>'
-                f'</div>'
-            )
-            with st.container(key=f"ai_bubble_{ss.active}_{i}"):
-                st.markdown(content_md)
+            row_cols = st.columns([0.065, 0.935], vertical_alignment="top", gap="small")
+            with row_cols[0]:
+                st.html(
+                    f'<div class="chat-msg-row is-assistant" style="--sp-color:{hex_col};">'
+                    f'{badge_html}'
+                    f'</div>'
+                )
+            with row_cols[1]:
+                st.html(
+                    f'<div class="chat-assistant-col" style="--sp-color:{hex_col};">'
+                    f'<div class="chat-speaker-tag">{html.escape(label_txt)}</div>'
+                    f'</div>'
+                )
+                with st.container(key=f"ai_bubble_{ss.active}_{i}"):
+                    st.markdown(content_md)
+                st.html(
+                    f'<style>'
+                    f'.st-key-ai_bubble_{ss.active}_{i}{{'
+                    f'max-width:min(820px,100%);padding:.72rem 0.98rem;'
+                    f'border-radius:6px 18px 18px 18px;'
+                    f'background:color-mix(in srgb,{hex_col} 7%,var(--surface));'
+                    f'border:1px solid color-mix(in srgb,{hex_col} 22%,var(--edge));}}'
+                    f'</style>'
+                )
                 for pic in m.get("images", []):
                     raw = load_image(pic["file"], STORAGE)
                     if raw:
@@ -716,140 +836,205 @@ if not _in_login_page and not on_studio:
         _pdf_note = f"{_pdf_count} PDF pedoman dipilih" if _pdf_count else "Semua materi lokal terindeks"
         st.html(
             f'<div class="learn-banner">'
-            f'<div class="learn-banner-title">Mode Belajar · Fokus Materi &amp; PDF</div>'
-            f'<div class="learn-banner-sub">{html.escape(_pdf_note)}</div>'
+            f'<div class="learn-banner-title">Mode Belajar · Tutor Akademik</div>'
+            f'<div class="learn-banner-sub">Jawaban diprioritaskan ke materi/PDF lokal tanpa pencarian internet bebas · {_pdf_note}</div>'
             f'</div>'
         )
-        _preset_cols = st.columns(len(LEARN_PRESETS), gap="small")
-        for idx, label in enumerate(LEARN_PRESETS):
-            if _preset_cols[idx].button(label, key=f"learn_preset_{idx}", width="stretch"):
-                ss.learn_style = label
+        _lp_cols = st.columns(len(LEARN_PRESETS), gap="small")
+        for _idx, (_lp_label, _lp_prefix) in enumerate(LEARN_PRESETS.items()):
+            if _lp_cols[_idx].button(
+                f"{'✓ ' if ss.learn_style == _lp_label else ''}{_lp_label}",
+                key=f"learn_preset_{_idx}",
+                type="primary" if ss.learn_style == _lp_label else "secondary",
+                width="stretch",
+            ):
+                ss.learn_style = _lp_label
                 st.rerun()
 
-    staged = ss.get("staged_uploads", [])
-    if staged:
-        _pills = "".join(f'<span class="composer-note">📎 {html.escape(item["name"])}</span>' for item in staged)
-        st.html(f'<div class="composer-staged-row">{_pills}</div>')
-
     with st.container(key="composer"):
-        c_up, c_mode, c_in, c_voice = st.columns([0.08, 0.24, 0.59, 0.09], vertical_alignment="center", gap="small")
-        with c_up:
-            uploaded_files = st.file_uploader(
-                "Lampiran",
-                type=sorted(set(EXTENSIONS) | IMAGE_EXTS | VIDEO_EXTS),
-                accept_multiple_files=True,
-                key=f"composer_direct_upload_{ss.file_version}",
-                label_visibility="collapsed",
+        if ss.staged_uploads:
+            chips = "".join(
+                f'<span class="composer-note">'
+                f'{"🖼️" if item.get("is_img") else ("🎬" if item.get("is_vid") else "📎")} '
+                f'{html.escape(item["name"])}</span>'
+                for item in ss.staged_uploads
             )
-        with c_mode:
+            st.html(f'<div class="composer-staged-row">{chips}</div>')
+
+        _c_file, _c_input, _c_mode, _c_voice = st.columns(
+            [0.065, 0.595, 0.25, 0.09],
+            vertical_alignment="center",
+            gap="small",
+        )
+        with _c_file:
+            with st.container(key="composer_direct_upload"):
+                all_exts = sorted(
+                    {ext.lstrip(".") for ext in (set(EXTENSIONS) | IMAGE_EXTS | VIDEO_EXTS)}
+                )
+                uploads = st.file_uploader(
+                    "+",
+                    type=all_exts,
+                    accept_multiple_files=True,
+                    label_visibility="collapsed",
+                    key=f"up_{ss.file_version}",
+                )
+                if uploads:
+                    n_docs = sum(1 for f in uploads if Path(f.name).suffix.lower() not in (IMAGE_EXTS | VIDEO_EXTS))
+                    n_imgs = sum(1 for f in uploads if Path(f.name).suffix.lower() in IMAGE_EXTS)
+                    n_vids = sum(1 for f in uploads if Path(f.name).suffix.lower() in VIDEO_EXTS)
+
+                    if n_docs > LIMIT_DOCS:
+                        st.warning(f"Maksimal {LIMIT_DOCS} dokumen sekali kirim.")
+                    elif n_imgs > LIMIT_IMAGES:
+                        st.warning(f"Maksimal {LIMIT_IMAGES} gambar sekali kirim.")
+                    elif n_vids > LIMIT_VIDEOS:
+                        st.warning(f"Maksimal {LIMIT_VIDEOS} video sekali kirim.")
+                    else:
+                        staged = []
+                        for up in uploads:
+                            try:
+                                staged.append(safe_upload(up))
+                            except ValueError as exc:
+                                st.warning(str(exc))
+                        ss.staged_uploads = staged
+
+        with _c_input:
+            prompt = st.chat_input(
+                "Tanya materi / minta latihan di Mode Belajar…" if academic else "Ketik pesan di BloopAI…",
+                key=f"chat_in_{ss.voice_version}",
+            )
+
+        with _c_mode:
             _cur_mode = ss.mode if ss.mode in MODE_META else "ARIN"
-            with st.popover(f"{_cur_mode} · {MODE_META[_cur_mode][0]}", key="modepicker", width="stretch"):
-                st.html('<div class="mode-menu-title">Pilih kedalaman jawaban</div>')
-                for m_name, (m_title, m_desc) in MODE_META.items():
-                    av = speaker_avatar_url(m_name)
-                    row_l, row_m, row_r = st.columns([0.16, 0.62, 0.22], vertical_alignment="center", gap="small")
-                    with row_l:
-                        if av:
-                            st.html(f'<img src="{av}" class="mode-row-avatar" alt="{m_name}">')
-                    with row_m:
-                        st.markdown(f"**{m_name}** · {m_title}")
-                        st.caption(m_desc)
-                    with row_r:
-                        if st.button(
-                            "Aktif" if ss.mode == m_name else "Pilih",
-                            key=f"pick_mode_{m_name}",
-                            type="primary" if ss.mode == m_name else "secondary",
-                            width="stretch",
-                        ):
-                            choose_mode(m_name)
-                            st.rerun()
-        with c_in:
-            prompt_text = st.chat_input(
-                "Tanya apa saja…" if not academic else "Tanya materi atau PDF…",
-                key="main_chat_input",
+            _cur_label, _cur_desc = MODE_META[_cur_mode]
+            _cur_hex = SPEAKER_HEX.get(_cur_mode, "#60a5fa")
+            _av_url = speaker_avatar_url(_cur_mode)
+            _pill_css = (
+                f'<style>'
+                f'.st-key-modepicker{{--mode-hex:{_cur_hex};}}'
+                f'.st-key-modepicker [data-testid="stPopoverButton"]{{'
+                f'position:relative;padding-left:2.05rem!important;'
+                f'border-color:color-mix(in srgb,{_cur_hex} 55%,var(--edge))!important;'
+                f'background:color-mix(in srgb,{_cur_hex} 14%,var(--surface))!important;}}'
+                + (
+                    f'.st-key-modepicker [data-testid="stPopoverButton"]::before{{'
+                    f'content:"";position:absolute;left:0.48rem;top:50%;transform:translateY(-50%);'
+                    f'width:20px;height:20px;border-radius:50%;'
+                    f'background:url("{_av_url}") center/contain no-repeat;}}'
+                    if _av_url
+                    else ""
+                )
+                + f'</style>'
             )
-        with c_voice:
+            st.html(_pill_css)
+            with st.container(key="modepicker"):
+                with st.popover(f"{_cur_mode} · {_cur_label}", use_container_width=True):
+                    st.html('<div class="mode-menu-title">Pilih kedalaman jawaban</div>')
+                    for _m_name, (_m_lvl, _m_desc) in MODE_META.items():
+                        _is_active = _m_name == _cur_mode
+                        _row_av, _row_btn = st.columns([0.16, 0.84], vertical_alignment="center", gap="small")
+                        _row_url = speaker_avatar_url(_m_name)
+                        with _row_av:
+                            if _row_url:
+                                st.html(
+                                    f'<img class="mode-row-avatar" src="{_row_url}" alt="{html.escape(_m_name)}">'
+                                )
+                        with _row_btn:
+                            _btn_label = f"✓ {_m_lvl}" if _is_active else _m_lvl
+                            if st.button(
+                                _btn_label,
+                                key=f"mode_pick_{_m_name}",
+                                type="primary" if _is_active else "secondary",
+                                use_container_width=True,
+                            ):
+                                choose_mode(_m_name)
+                                style(ss.mode, profile["theme"], profile["font"])
+                                st.rerun()
+                            st.caption(_m_desc)
+
+        with _c_voice:
             voice_recorder(key=f"voice_{ss.voice_version}")
 
-    if uploaded_files:
-        new_staged = list(ss.get("staged_uploads", []))
-        existing_names = {item["name"] for item in new_staged}
-        for up in uploaded_files:
-            if up.name not in existing_names:
-                try:
-                    new_staged.append(safe_upload(up))
-                    existing_names.add(up.name)
-                except ValueError as exc:
-                    st.toast(str(exc))
-        ss.staged_uploads = new_staged
-        ss.file_version += 1
-        st.rerun()
-
-    pending_prompt = ss.pending.strip()
-    user_text = (prompt_text or "").strip() or pending_prompt
-    if user_text:
+    if ss.pending and not prompt:
+        prompt = ss.pending
         ss.pending = ""
-        staged_now = list(ss.get("staged_uploads", []))
-        ss.staged_uploads = []
 
-        user_images = []
-        user_docs = []
-        for item in staged_now:
+    if prompt:
+        current = chat()
+        if not current["messages"]:
+            current["title"] = prompt[:48].strip() or "Obrolan baru"
+
+        images_meta = []
+        images_payload = []
+        docs_meta = []
+        doc_keys = []
+        for item in ss.staged_uploads:
             if item.get("is_img") and item.get("image"):
-                user_images.append({"file": item["image"], "name": item["name"]})
+                images_meta.append(item["image"])
+                raw = load_image(item["image"]["file"], STORAGE)
+                if raw:
+                    images_payload.append((item["name"], raw))
             else:
-                user_docs.append(item["name"])
+                docs_meta.append(item["name"])
+                if item.get("rel"):
+                    doc_keys.append(item["rel"])
+
+        effective_prompt = (
+            f"{LEARN_PRESETS.get(ss.learn_style, '')}{prompt}"
+            if academic and not prompt.startswith(tuple(LEARN_PRESETS.values()))
+            else prompt
+        )
 
         current["messages"].append(
             {
                 "role": "user",
-                "content": user_text,
-                "images": user_images,
-                "documents": user_docs,
+                "content": prompt,
+                "images": images_meta,
+                "documents": docs_meta,
             }
         )
-        if current["title"] == "Obrolan baru":
-            current["title"] = user_text[:48]
+        ss.staged_uploads = []
+        ss.file_version += 1
         save()
 
         with stage.container():
-            loading(profile["animations"], "Menyiapkan jawaban…")
+            loading(ss.mode, profile["animations"])
 
-        use_web = False if academic else (ss.search != "Mati")
-        force_web = False if academic else (ss.search == "Selalu")
-        speaker = ss.mode if ss.mode in MODES else "ARIN"
-
-        try:
-            reply_text, sources, web_info = answer(
-                user_text,
-                current["messages"][:-1],
-                store,
-                mode=speaker,
-                docs_only=academic,
-                allowed_files=allowed_pdf_keys if academic else None,
-                use_web=use_web,
-                force_web=force_web,
-                simple=bool(profile.get("simple", False)),
-                api_key=ss.get("api_key", "") or KEY,
-                model=ss.get("model", MODEL),
-            )
-        except Exception as exc:
-            reply_text = f"Maaf, terjadi kendala saat memproses permintaan: {exc}"
-            sources = []
-            web_info = {}
-
-        current["messages"].append(
-            {
-                "role": "assistant",
-                "speaker": speaker,
-                "content": reply_text,
-                "sources": sources,
-                "web_suggestions": web_info.get("suggestions", []),
-                "web_failed": bool(web_info.get("failed", False)),
-                "web_requested": bool(web_info.get("requested", False)),
-                "web_found": bool(web_info.get("found", False)),
-                "grounded": bool(sources),
-            }
+        reply = answer(
+            effective_prompt,
+            store=store,
+            history=current["messages"][:-1],
+            images=images_payload,
+            api_key=ss.api_key or KEY,
+            model=ss.model,
+            mode=ss.mode,
+            friends=ss.friends,
+            simple=profile["simple"],
+            docs_only=academic,
+            search="Mati" if academic else ss.search,
+            document_keys=doc_keys,
+            allowed_sources=allowed_pdf_keys if academic else None,
         )
+        stage.empty()
+        if isinstance(reply, dict):
+            msgs = reply.get("messages") or []
+            if msgs:
+                for m in msgs:
+                    m_copy = dict(m)
+                    m_copy.setdefault("role", "assistant")
+                    m_copy.setdefault("speaker", ss.mode)
+                    if reply.get("sources"):
+                        m_copy.setdefault("sources", reply["sources"])
+                    if reply.get("calculation"):
+                        m_copy.setdefault("calculation", reply["calculation"])
+                    m_copy.setdefault("web_requested", reply.get("web_requested", False))
+                    m_copy.setdefault("web_found", reply.get("web_found", False))
+                    m_copy.setdefault("web_suggestions", reply.get("web_suggestions", []))
+                    m_copy.setdefault("web_failed", reply.get("web_failed", False))
+                    current["messages"].append(m_copy)
+            else:
+                current["messages"].append({"role": "assistant", "content": str(reply), "speaker": ss.mode})
+        else:
+            current["messages"].append({"role": "assistant", "content": str(reply), "speaker": ss.mode})
         save()
         st.rerun()
