@@ -161,7 +161,7 @@ style(ss.mode, profile["theme"], profile["font"])
 st.markdown(
     """
     <style>
-        /* Sidebar dasar: flex kolom penuh agar footer akun bisa diam di bawah */
+        /* Sidebar: struktur tetap seperti semula, footer akun menempel di bawah */
         [data-testid="stSidebar"],
         [data-testid="stSidebar"] > div,
         [data-testid="stSidebarContent"] {
@@ -177,6 +177,7 @@ st.markdown(
         }
         [data-testid="stSidebarContent"] {
             flex: 1 1 auto !important;
+            min-height: 0 !important;
             overflow-y: auto !important;
             padding-bottom: 5.5rem !important;
         }
@@ -185,57 +186,14 @@ st.markdown(
             height: auto !important;
             object-fit: contain !important;
         }
-
-        /* Logo bloopAI di tengah sidebar */
-        .st-key-sidebar_logo_wrap {
-            display: flex !important;
-            justify-content: center !important;
-            align-items: center !important;
-            width: 100% !important;
-            margin-bottom: 0.35rem !important;
-        }
-        .st-key-sidebar_logo_wrap [data-testid="stImage"],
-        .st-key-sidebar_logo_wrap [data-testid="stImage"] > div {
-            display: flex !important;
-            justify-content: center !important;
-            width: 100% !important;
-        }
-
-        /* Semua tombol & item menu di sidebar rata kiri seperti Gemini */
-        [data-testid="stSidebar"] .stButton button,
-        [data-testid="stSidebar"] [data-testid="stBaseButton-secondary"],
-        [data-testid="stSidebar"] [data-testid="stBaseButton-primary"] {
-            justify-content: flex-start !important;
-            text-align: left !important;
-            padding-left: 0.75rem !important;
-            padding-right: 0.75rem !important;
-        }
-        [data-testid="stSidebar"] .stButton button > div,
-        [data-testid="stSidebar"] .stButton button p {
-            justify-content: flex-start !important;
-            text-align: left !important;
-            width: 100% !important;
-        }
-        [data-testid="stSidebar"] [data-testid="stCaptionContainer"],
-        [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
-            text-align: left !important;
-        }
-
-        /* Footer akun tetap di paling bawah, tidak ikut ter-scroll */
         .st-key-sidebar_footer {
-            position: fixed !important;
+            position: sticky !important;
             bottom: 0 !important;
-            left: 0 !important;
-            width: 18rem !important;
-            max-width: 100% !important;
-            z-index: 9999 !important;
-            padding: 0.65rem 0.85rem 0.75rem !important;
+            margin-top: auto !important;
+            z-index: 20 !important;
+            padding: 0.6rem 0.25rem 0.45rem !important;
             background: var(--side, #111724) !important;
             border-top: 1px solid var(--edge, #334158) !important;
-            box-sizing: border-box !important;
-        }
-        [data-testid="stSidebar"][aria-expanded="false"] .st-key-sidebar_footer {
-            display: none !important;
         }
 
         [data-testid="stSidebarCollapsedControl"],
@@ -253,46 +211,37 @@ st.markdown(
             display: none !important;
         }
 
-        /* Area utama tetap rapi di tengah; saat sidebar ditutup otomatis geser ke tengah penuh */
+        /* Halaman utama: kompensasi lebar mini_rail kiri saat sidebar ditutup agar tetap di tengah optik */
         .main .block-container {
             display: block !important;
             min-height: auto !important;
             overflow-x: clip !important;
             max-width: 860px !important;
-            margin-left: auto !important;
-            margin-right: auto !important;
-            transition: max-width .22s ease, padding .22s ease, margin .22s ease;
-        }
-        [data-testid="stSidebar"][aria-expanded="false"] ~ [data-testid="stAppViewContainer"] [data-testid="stMain"],
-        body:has([data-testid="stSidebar"][aria-expanded="false"]) [data-testid="stMain"] {
-            margin-left: 0 !important;
-            width: 100% !important;
-            display: flex !important;
-            justify-content: center !important;
+            margin-inline: auto !important;
         }
         [data-testid="stSidebar"][aria-expanded="false"] ~ .stApp .main .block-container,
         section[data-testid="stSidebar"][aria-expanded="false"] + div .main .block-container,
         body:has([data-testid="stSidebar"][aria-expanded="false"]) .main .block-container {
-            width: 100% !important;
-            max-width: 860px !important;
-            margin-left: auto !important;
+            max-width: 920px !important;
+            margin-left: calc(50% - 460px + 36px) !important;
             margin-right: auto !important;
-            padding-left: 1.25rem !important;
-            padding-right: 1.25rem !important;
         }
-        body:has([data-testid="stSidebar"][aria-expanded="false"]) .st-key-composer,
-        body:has([data-testid="stSidebar"][aria-expanded="false"]) .studio-chat-stage,
-        body:has([data-testid="stSidebar"][aria-expanded="false"]) .studio-composer-wrap,
-        body:has([data-testid="stSidebar"][aria-expanded="false"]) .composer-note {
-            max-width: 820px !important;
-            margin-left: auto !important;
-            margin-right: auto !important;
+        @media (max-width: 1060px) {
+            [data-testid="stSidebar"][aria-expanded="false"] ~ .stApp .main .block-container,
+            section[data-testid="stSidebar"][aria-expanded="false"] + div .main .block-container,
+            body:has([data-testid="stSidebar"][aria-expanded="false"]) .main .block-container {
+                max-width: calc(100vw - 96px) !important;
+                margin-left: 78px !important;
+                margin-right: 18px !important;
+            }
         }
         @media (max-width: 768px) {
+            [data-testid="stSidebar"][aria-expanded="false"] ~ .stApp .main .block-container,
+            section[data-testid="stSidebar"][aria-expanded="false"] + div .main .block-container,
             body:has([data-testid="stSidebar"][aria-expanded="false"]) .main .block-container {
                 max-width: 100% !important;
-                padding-left: 0.75rem !important;
-                padding-right: 0.75rem !important;
+                margin-left: auto !important;
+                margin-right: auto !important;
             }
         }
 
@@ -654,6 +603,14 @@ with st.sidebar:
             ss.show_login = False
             st.rerun()
     else:
+        if is_guest:
+            st.button(
+                "Masuk / Daftar",
+                key="open_login",
+                icon=":material/login:",
+                width="stretch",
+                on_click=lambda: ss.update(show_login=True),
+            )
         st.button(
             "Percakapan baru",
             icon=":material/edit_square:",
@@ -687,7 +644,7 @@ with st.sidebar:
             group = [
                 c for c in db["chats"]
                 if c.get("pinned", False) == pinned
-                and (c.get("messages") or c["id"] == ss.active)
+                and bool(c.get("messages"))
                 and query.casefold() in c["title"].casefold()
             ]
             if group:
@@ -706,9 +663,6 @@ with st.sidebar:
                         ss.docs_only = False
                         ss.nav_view = "chat"
                         st.rerun()
-
-        if is_guest:
-            st.button("Masuk / Daftar", key="open_login", icon=":material/login:", width="stretch", on_click=lambda: ss.update(show_login=True))
 
         with st.container(key="sidebar_footer"):
             _fc1, _fc2 = st.columns([4.4, 1], vertical_alignment="center")
