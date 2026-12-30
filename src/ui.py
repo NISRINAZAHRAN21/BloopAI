@@ -9,28 +9,34 @@ from .config import ASSETS, FRIENDS
 from .calendar_id import greeting
 
 
+STUDIO_DIRS = {
+    "song": "lagu",
+    "image": "gambar",
+    "video": "video",
+}
+
 STUDIO_META = {
     "song": {
         "title": "Studio Lagu",
         "badge": "🎵 Hiasan Panggung",
         "subtitle": "Formasi band mini buat pemanis sebelum kirim ide lagu.",
         "cast": (
-            ("SHINI", "Biola", "🎻", "pos-left-back"),
-            ("ARIN", "Drum", "🥁", "pos-mid-left"),
-            ("NINI", "Synth", "🎹", "pos-mid-right"),
-            ("AMI", "Mic", "🎤", "pos-right-front"),
+            ("SHINI", "Biola", "lagu_shini_biola.png", "pos-left-back"),
+            ("ARIN", "Drum", "lagu_arin_drum.png", "pos-mid-left"),
+            ("NINI", "Synth", "lagu_nini_synth.png", "pos-mid-right"),
+            ("AMI", "Mic", "lagu_ami_mic.png", "pos-right-front"),
         ),
         "frames": (),
     },
     "image": {
         "title": "Studio Gambar",
         "badge": "🎨 Pojok Karya",
-        "subtitle": "Karakter tersebar di meja kerja masing-masing sebagai hiasan.",
+        "subtitle": "Karakter tersebar di sudut karya masing-masing sebagai hiasan.",
         "cast": (
-            ("SHINI", "Kanvas", "🖼️", "pos-left-back"),
-            ("NINI", "Sketsa", "📄", "pos-mid-left"),
-            ("AMI", "Monitor", "🖥️", "pos-mid-right"),
-            ("ARIN", "Tablet", "✏️", "pos-right-front"),
+            ("SHINI", "Kanvas", "gambar_shini_kanvas.png", "pos-left-back"),
+            ("NINI", "Sketsa", "gambar_nini_sketsa.png", "pos-mid-left"),
+            ("AMI", "Monitor", "gambar_ami_monitor.png", "pos-mid-right"),
+            ("ARIN", "Tablet", "gambar_arin_tablet.png", "pos-right-front"),
         ),
         "frames": (),
     },
@@ -39,10 +45,10 @@ STUDIO_META = {
         "badge": "🎬 Set Syuting",
         "subtitle": "Suasana set kecil dengan properti syuting di tiap sudut.",
         "cast": (
-            ("SHINI", "Clapper", "🎬", "pos-left-back"),
-            ("NINI", "Lampu", "💡", "pos-mid-left"),
-            ("AMI", "Naskah", "📋", "pos-mid-right"),
-            ("ARIN", "Kamera", "📹", "pos-right-front"),
+            ("SHINI", "Clapper", "video_shini_clapper.png", "pos-left-back"),
+            ("NINI", "Lampu", "video_nini_lampu.png", "pos-mid-left"),
+            ("AMI", "Naskah", "video_ami_naskah.png", "pos-mid-right"),
+            ("ARIN", "Kamera", "video_arin_kamera.png", "pos-right-front"),
         ),
         "frames": (
             ("Opening", "00:00 · Shot lebar"),
@@ -170,16 +176,25 @@ def style(mode, theme, font):
         "background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--edge) 85%,transparent),transparent);}"
         ".studio-deco{position:relative;display:flex;flex-direction:column;align-items:center;"
         "background:transparent;border:none;padding:0;}"
-        ".studio-deco-wrap{position:relative;display:flex;align-items:flex-end;justify-content:center;}"
+        ".studio-art-frame{position:relative;width:118px;height:108px;display:flex;align-items:flex-end;"
+        "justify-content:center;background:transparent;transform-origin:center bottom;will-change:transform;}"
+        ".studio-art-frame img{display:block;width:100%;height:100%;object-fit:contain;"
+        "filter:drop-shadow(0 10px 18px rgba(0,0,0,.28));pointer-events:none;user-select:none;}"
+        ".studio-deco.pos-right-front .studio-art-frame{width:132px;height:118px;}"
         ".studio-deco .bounce-frame{width:76px;height:76px;}"
-        ".studio-prop{position:absolute;right:-10px;bottom:4px;font-size:1.45rem;"
-        "line-height:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35));transform:rotate(-8deg);pointer-events:none;}"
         ".studio-deco-label{margin-top:.2rem;font-size:.7rem;color:var(--muted);font-weight:600;white-space:nowrap;}"
         ".studio-deco.pos-left-back{transform:translateY(-10px) rotate(-5deg);}"
         ".studio-deco.pos-mid-left{transform:translateY(3px) rotate(-2deg);}"
         ".studio-deco.pos-mid-right{transform:translateY(-5px) rotate(3deg);}"
-        ".studio-deco.pos-right-front{transform:translateY(7px) scale(1.08) rotate(4deg);z-index:2;}"
-        ".studio-hero-video .studio-prop{font-size:1.25rem;right:-8px;bottom:6px;}"
+        ".studio-deco.pos-right-front{transform:translateY(7px) scale(1.06) rotate(4deg);z-index:2;}"
+        ".studio-motion-shini{animation:studio-float-shini 5.4s ease-in-out infinite;}"
+        ".studio-motion-arin{animation:studio-float-arin 4.7s ease-in-out -1.2s infinite;}"
+        ".studio-motion-nini{animation:studio-float-nini 6.1s ease-in-out -2.8s infinite;}"
+        ".studio-motion-ami{animation:studio-float-ami 4.2s ease-in-out -0.7s infinite;}"
+        "@keyframes studio-float-shini{0%,100%{transform:translateY(0) scale(1,1);}30%{transform:translateY(-6px) scale(1.015,.985);}65%{transform:translateY(-2px) scale(.99,1.018);}}"
+        "@keyframes studio-float-arin{0%,100%{transform:translateY(0) scale(1,1);}25%{transform:translateY(-7px) scale(1.022,.978);}55%{transform:translateY(0) scale(.985,1.02);}}"
+        "@keyframes studio-float-nini{0%,100%{transform:translateY(0) scale(1,1);}35%{transform:translateY(-5px) scale(1.014,.986);}70%{transform:translateY(-8px) scale(.992,1.014);}}"
+        "@keyframes studio-float-ami{0%,100%{transform:translateY(0) scale(1,1);}20%{transform:translateY(-8px) scale(1.024,.976);}50%{transform:translateY(-2px) scale(.988,1.02);}}"
         ".studio-storyboard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin-top:.15rem;}"
         ".studio-shot{position:relative;overflow:hidden;padding:.5rem .65rem;border-radius:.85rem;"
         "border:1px solid var(--edge);background:color-mix(in srgb,var(--bg) 52%,var(--surface));}"
@@ -192,6 +207,7 @@ def style(mode, theme, font):
         "@keyframes studio-playhead{0%{width:0;opacity:.35;}50%{width:100%;opacity:1;}100%{width:100%;opacity:0;}}"
         "@media (max-width:680px){"
         ".studio-stage{flex-wrap:wrap;justify-content:center;gap:.85rem;}"
+        ".studio-art-frame,.studio-deco.pos-right-front .studio-art-frame{width:92px;height:86px;}"
         ".studio-deco .bounce-frame{width:62px;height:62px;}"
         "}"
     )
@@ -271,25 +287,31 @@ def hero(theme="Gelap", animate=True, name=""):
 
 def studio_banner(kind, animate=True):
     meta = STUDIO_META.get(kind, STUDIO_META["song"])
+    folder = STUDIO_DIRS.get(kind, kind)
     decorations = []
-    for n, role, prop, pos_cls in meta["cast"]:
-        idle_path = ASSETS / "idle" / f"{n.lower()}_idle.png"
-        avatar_path = avatar(n)
-        src_path = idle_path if (animate and idle_path.is_file()) else (Path(avatar_path) if avatar_path else None)
-        if src_path and src_path.is_file():
-            mime = "image/png" if src_path.suffix.lower() == ".png" else "image/webp"
-            url = _media_url(src_path, mime)
-            key = n.lower()
-            anim_cls = f"bounce-frame jump-{key}" if animate else "bounce-frame"
-            decorations.append(
-                f'<div class="studio-deco {pos_cls}">'
-                f'<div class="studio-deco-wrap">'
-                f'<div class="{anim_cls}"><img src="{url}" alt="{html.escape(n)}"></div>'
-                f'<span class="studio-prop" aria-hidden="true">{html.escape(prop)}</span>'
-                f'</div>'
-                f'<span class="studio-deco-label">{html.escape(n.title())} · {html.escape(role)}</span>'
-                f'</div>'
-            )
+    for name, role, filename, pos_cls in meta["cast"]:
+        studio_path = ASSETS / "studio" / folder / filename
+        idle_path = ASSETS / "idle" / f"{name.lower()}_idle.png"
+        avatar_path = avatar(name)
+        key = name.lower()
+        if studio_path.is_file():
+            src_path = studio_path
+            frame_cls = f"studio-art-frame studio-motion-{key}" if animate else "studio-art-frame"
+        else:
+            src_path = idle_path if (animate and idle_path.is_file()) else (Path(avatar_path) if avatar_path else None)
+            frame_cls = f"bounce-frame jump-{key}" if animate else "bounce-frame"
+        if not src_path or not src_path.is_file():
+            continue
+        mime = "image/png" if src_path.suffix.lower() == ".png" else "image/webp"
+        url = _media_url(src_path, mime)
+        mask = f"-webkit-mask-image:url(&quot;{url}&quot;);mask-image:url(&quot;{url}&quot;)"
+        sheen = f'<div class="glass-sheen" style="{mask}"></div>' if animate and studio_path.is_file() else ""
+        decorations.append(
+            f'<div class="studio-deco {pos_cls}">'
+            f'<div class="{frame_cls}"><img src="{url}" alt="{html.escape(name)} - {html.escape(role)}">{sheen}</div>'
+            f'<span class="studio-deco-label">{html.escape(name.title())} · {html.escape(role)}</span>'
+            f'</div>'
+        )
     shots_html = ""
     if meta["frames"]:
         shots = "".join(
