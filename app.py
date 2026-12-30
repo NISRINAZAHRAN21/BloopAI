@@ -137,6 +137,7 @@ ss.setdefault(
 )
 ss.setdefault("search", "Otomatis")
 ss.setdefault("academic_pdf", [])
+ss.setdefault("staged_uploads", [])
 if ss.get("friends") not in FRIENDS:
     ss.friends = ss.get("mode", "ARIN") if ss.get("mode") in FRIENDS else "ARIN"
 
@@ -211,6 +212,23 @@ st.markdown(
             max-width: 780px;
             margin: 0 auto;
         }
+        .composer-staged-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            padding: 0 0.5rem 0.45rem;
+        }
+        .composer-note {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.78rem;
+            padding: 0.22rem 0.6rem;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid var(--edge);
+            color: var(--fg);
+        }
     </style>
     """,
     unsafe_allow_html=True,
@@ -267,7 +285,12 @@ def safe_upload(upload):
     path = DATA / "uploads" / (name + "_" + digest + ext)
     if not path.exists():
         path.write_bytes(data)
-    return path.relative_to(DATA).as_posix()
+    rel = path.relative_to(DATA).as_posix()
+    is_img = ext in {".png", ".jpg", ".jpeg", ".webp", ".gif"}
+    saved_img = None
+    if is_img:
+        saved_img = save_image(data, STORAGE, ext=ext)
+    return {"name": upload.name, "rel": rel, "ext": ext, "is_img": is_img, "image": saved_img}
 
 
 def show_sources(items, prefix):
@@ -688,7 +711,6 @@ if not current["messages"] and not on_studio:
     with stage.container():
         welcome()
 
-submission = None
 if on_studio:
     kind = ss.studio_kind
     cfg = STUDIO_OPTIONS.get(kind, STUDIO_OPTIONS["Gambar"])
@@ -726,7 +748,18 @@ if on_studio:
 
 if not _in_login_page and not on_studio:
     with st.container(key="composer"):
-        _c_mode, _c_input = st.columns([0.22, 0.78], vertical_alignment="center", gap="small")
+        if ss.staged_uploads:
+            chips = "".join(
+                f'<span class="composer-note">📎 {html.escape(item["name"])}</span>'
+                for item in ss.staged_uploads
+            )
+            st.html(f'<div class="composer-staged-row">{chips}</div>')
+
+        _c_mode, _c_input, _c_voice, _c_file = st.columns(
+            [0.24, 0.58, 0.09, 0.09],
+            vertical_alignment="center",
+            gap="small",
+        )
         with _c_mode:
             _cur_mode = ss.mode if ss.mode in MODE_META else "ARIN"
             _cur_label = MODE_META[_cur_mode][0]
@@ -739,6 +772,25 @@ if not _in_login_page and not on_studio:
                     st.caption(_m_desc)
         with _c_input:
             prompt = st.chat_input("Ketik pesan di BloopAI…", key=f"chat_in_{ss.voice_version}")
+        with _c_voice:
+            voice_recorder(key=f"voice_{ss.voice_version}")
+        with _c_file:
+            with st.popover("📎", help="Lampirkan file / gambar"):
+                uploads = st.file_uploader(
+                    "Upload",
+                    type=sorted(ext.lstrip(".") for ext in EXTENSIONS),
+                    accept_multiple_files=True,
+                    label_visibility="collapsed",
+                    key=f"up_{ss.file_version}",
+                )
+                if uploads:
+                    staged = []
+                    for up in uploads:
+                        try:
+                            staged.append(safe_upload(up))
+                        except ValueError as exc:
+                            st.warning(str(exc))
+                    ss.staged_uploads = staged
 
     if ss.pending and not prompt:
         prompt = ss.pending
@@ -748,7 +800,25 @@ if not _in_login_page and not on_studio:
         current = chat()
         if not current["messages"]:
             current["title"] = prompt[:48].strip() or "Obrolan baru"
-        current["messages"].append({"role": "user", "content": prompt})
+
+        images_meta = []
+        docs_meta = []
+        for item in ss.staged_uploads:
+            if item.get("is_img") and item.get("image"):
+                images_meta.append(item["image"])
+            else:
+                docs_meta.append(item["name"])
+
+        current["messages"].append(
+            {
+                "role": "user",
+                "content": prompt,
+                "images": images_meta,
+                "documents": docs_meta,
+            }
+        )
+        ss.staged_uploads = []
+        ss.file_version += 1
         save()
 
         with stage.container():

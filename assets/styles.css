@@ -6,6 +6,27 @@ html { font-size: var(--base-size, 15px) !important; }
 }
 [data-testid="stHeader"] { background: transparent !important; }
 
+/* Centering konsisten saat sidebar di-collapse / mini_rail aktif */
+[data-testid="stAppViewContainer"] {
+  display: flex !important;
+  flex-direction: row !important;
+  width: 100vw !important;
+  overflow-x: hidden !important;
+}
+[data-testid="stAppViewContainer"]:has(.st-key-mini_rail) [data-testid="stMain"] {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: calc(100% - 60px) !important;
+  margin-left: 60px !important;
+  padding-left: 0 !important;
+}
+@media (max-width: 768px) {
+  [data-testid="stAppViewContainer"]:has(.st-key-mini_rail) [data-testid="stMain"] {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+}
+
 /* --- Sidebar Permanen Bergaya Gemini (Anti-Crop, Compact, Sticky Footer) --- */
 [data-testid="stSidebar"] {
   background: var(--side) !important;
@@ -151,7 +172,7 @@ html { font-size: var(--base-size, 15px) !important; }
   z-index: 150 !important;
 }
 
-/* Main Container Responsif & Centering Mulus Saat Sidebar Ditutup */
+/* Main Container Responsif & Centering */
 [data-testid="stMain"] {
   transition: padding-left 0.2s ease !important;
 }
@@ -206,8 +227,6 @@ html { font-size: var(--base-size, 15px) !important; }
 .portrait-ami { left: 63%; top: 35%; transform: rotate(11deg); }
 
 /* --- Inputs, Popovers, Menus & Adaptive Hover/Active Contrast --- */
-.st-key-composer { background: var(--glass); border: 1px solid var(--edge); border-radius: 1.55rem; padding: .9rem 1rem .8rem; box-shadow: var(--shadow); backdrop-filter: blur(20px); }
-.st-key-composer [data-testid="stChatInput"] { background: transparent; }
 [data-testid="stChatInput"] textarea,
 [data-testid="stTextInput"] input,
 [data-testid="stTextArea"] textarea,
@@ -435,8 +454,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent) !import
   border-color: var(--accent) !important; color: var(--fg) !important;
 }
 .st-key-mini_rail_bottom {
-  position: fixed !important; left: 0 !important; bottom: 0.9rem !important; width: 60px !important;
-  z-index: 96 !important; display: flex !important; flex-direction: column !important; align-items: center !important; gap: 0.55rem !important; background: transparent !important;
+  position: fixed !important; left: 0 !important; bottom: 1.15rem !important; width: 60px !important;
+  z-index: 96 !important; display: flex !important; flex-direction: column !important; align-items: center !important; gap: 0.45rem !important; background: transparent !important;
 }
 .st-key-mini_rail_bottom > div { display: flex !important; justify-content: center !important; width: 100% !important; }
 .rail-avatar {
@@ -445,7 +464,6 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent) !import
   color: var(--fg); font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; justify-content: center;
   border: 1.5px solid var(--edge); user-select: none; margin: 0 auto;
 }
-[data-testid="stAppViewContainer"]:has(.st-key-mini_rail) [data-testid="stMain"] { padding-left: 60px; }
 [data-testid="stAppViewContainer"]:not(:has(.st-key-mini_rail)) [data-testid="stSidebarCollapsedControl"] { display: none !important; }
 
 /* Hover-over-logo "Buka sidebar" trigger */
@@ -507,12 +525,20 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent) !import
 .st-key-sidebar_footer [data-testid="stPopoverButton"] { width: 34px !important; min-width: 34px !important; height: 34px !important; min-height: 34px !important; padding: 0 !important; border-radius: 50% !important; background: transparent !important; border: 1px solid transparent !important; color: var(--fg) !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
 .st-key-sidebar_footer [data-testid="stPopoverButton"]:hover { background: color-mix(in srgb, var(--accent) 16%, var(--surface)) !important; border-color: var(--edge) !important; color: var(--fg) !important; }
 
-/* Compact Gemini-style Settings Popover */
+/* Compact Gemini-style Settings Popover & Left-Aligned Popover Items */
 .settings-section-label { font-size: 0.68rem; font-weight: 600; color: var(--muted); margin: 0.45rem 0 0.18rem; }
 .settings-section-label:first-child { margin-top: 0.05rem; }
-[data-testid="stPopoverBody"] { min-width: 222px !important; max-width: 250px !important; padding: 0.6rem 0.72rem !important; border-radius: 0.95rem !important; background: var(--surface) !important; color: var(--fg) !important; border: 1px solid var(--edge) !important; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28) !important; }
+[data-testid="stPopoverBody"] { min-width: 222px !important; max-width: 260px !important; padding: 0.6rem 0.72rem !important; border-radius: 0.95rem !important; background: var(--surface) !important; color: var(--fg) !important; border: 1px solid var(--edge) !important; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28) !important; }
 [data-testid="stPopoverBody"] [data-testid="stVerticalBlock"] { gap: 0.35rem !important; }
-[data-testid="stPopoverBody"] [data-testid="stButton"] button { min-height: 1.95rem !important; height: 1.95rem !important; padding: 0.1rem 0.55rem !important; font-size: 0.82rem !important; border-radius: 0.55rem !important; justify-content: flex-start !important; }
+[data-testid="stPopoverBody"] [data-testid="stButton"] button,
+[data-testid="stPopoverBody"] [data-testid="stBaseButton-secondary"] {
+  min-height: 1.95rem !important; height: 1.95rem !important; padding: 0.1rem 0.55rem !important; font-size: 0.82rem !important;
+  border-radius: 0.55rem !important; justify-content: flex-start !important; text-align: left !important;
+}
+[data-testid="stPopoverBody"] [data-testid="stButton"] button > div,
+[data-testid="stPopoverBody"] [data-testid="stButton"] button p {
+  justify-content: flex-start !important; text-align: left !important; width: 100% !important;
+}
 [data-testid="stPopoverBody"] [data-testid="stTextInput"] input { min-height: 1.9rem !important; height: 1.9rem !important; font-size: 0.82rem !important; padding: 0.2rem 0.55rem !important; }
 [data-testid="stPopoverBody"] [data-testid="stSelectbox"] label p { font-size: 0.76rem !important; margin-bottom: 0.1rem !important; }
 [data-testid="stPopoverBody"] [data-testid="stToggle"] label p { font-size: 0.81rem !important; }
@@ -520,9 +546,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent) !import
 [data-testid="stPopoverBody"] [data-testid="stCheckbox"] label p { font-size: 0.76rem !important; }
 [data-testid="stPopoverBody"] label, [data-testid="stPopoverBody"] p, [data-testid="stPopoverBody"] span { color: var(--fg); }
 
-/* Single-Row Gemini Pill Composer */
+/* Single-Row Gemini Pill Composer (Mode Kiri, Input Tengah, Voice & Upload Kanan) */
 .st-key-composer { background: color-mix(in srgb, var(--surface) 92%, var(--glass)) !important; border: 1px solid var(--edge) !important; border-radius: 999px !important; padding: 0.28rem 0.5rem 0.28rem 0.6rem !important; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16) !important; max-width: 780px !important; margin: 0 auto !important; }
-.st-key-composer [data-testid="stHorizontalBlock"] { align-items: center !important; gap: 0.3rem !important; }
+.st-key-composer [data-testid="stHorizontalBlock"] { align-items: center !important; justify-content: flex-start !important; gap: 0.3rem !important; }
 .st-key-composer [data-testid="stChatInput"],
 .st-key-composer [data-testid="stChatInput"] > div,
 .st-key-composer [data-testid="stChatInput"] [data-baseweb="textarea"],
