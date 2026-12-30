@@ -151,7 +151,6 @@ ss.setdefault(
 ss.setdefault("search", "Otomatis")
 ss.setdefault("academic_pdf", [])
 ss.setdefault("staged_uploads", [])
-ss.setdefault("sidebar_open", True)
 ss.setdefault("learn_style", "Konsep bertahap")
 if ss.get("friends") not in FRIENDS:
     ss.friends = ss.get("mode", "ARIN") if ss.get("mode") in FRIENDS else "ARIN"
@@ -176,79 +175,76 @@ profile.setdefault("animations", True)
 
 style(ss.mode, profile["theme"], profile["font"])
 
-_sidebar_state_attr = "open" if ss.sidebar_open else "closed"
-
 st.markdown(
-    f"""
+    """
     <style>
-        body {{ --bloop-sidebar-state: {_sidebar_state_attr}; }}
         [data-testid="stSidebar"] .stButton button,
         [data-testid="stSidebar"] [data-testid="stBaseButton-secondary"],
-        [data-testid="stSidebar"] [data-testid="stBaseButton-primary"] {{
+        [data-testid="stSidebar"] [data-testid="stBaseButton-primary"] {
             justify-content: flex-start !important;
             text-align: left !important;
             padding-left: 0.75rem !important;
             padding-right: 0.75rem !important;
-        }}
+        }
         [data-testid="stSidebar"] .stButton button > div,
-        [data-testid="stSidebar"] .stButton button p {{
+        [data-testid="stSidebar"] .stButton button p {
             justify-content: flex-start !important;
             text-align: left !important;
             width: 100% !important;
-        }}
+        }
         [data-testid="stSidebar"] [data-testid="stCaptionContainer"],
-        [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {{
+        [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
             text-align: left !important;
-        }}
-        .main .block-container {{
+        }
+        .main .block-container {
             display: block !important;
             min-height: auto !important;
             overflow-x: clip !important;
             max-width: 820px !important;
             margin-inline: auto !important;
-        }}
+        }
         [data-testid="stChatMessageAvatarCustom"],
         [data-testid="stChatMessageAvatarUser"],
         [data-testid="stChatMessageAvatarAssistant"],
-        [data-testid="stChatMessage"] [data-testid="stImage"] {{
+        [data-testid="stChatMessage"] [data-testid="stImage"] {
             display: none !important;
-        }}
-        [data-testid="stChatMessage"] {{
+        }
+        [data-testid="stChatMessage"] {
             padding: 0.5rem 0.2rem !important;
             gap: 0 !important;
             background: transparent !important;
-        }}
-        [data-testid="stChatMessageContent"] {{
+        }
+        [data-testid="stChatMessageContent"] {
             max-width: 100% !important;
-        }}
-        .studio-composer-wrap {{
+        }
+        .studio-composer-wrap {
             max-width: 760px;
             margin: 0 auto;
-        }}
-        .learn-banner {{
+        }
+        .learn-banner {
             max-width: 740px;
             margin: 0 auto 0.85rem;
             padding: 0.85rem 1.05rem;
             border-radius: 1rem;
             background: color-mix(in srgb, var(--accent) 10%, var(--surface));
             border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--edge));
-        }}
-        .learn-banner-title {{
+        }
+        .learn-banner-title {
             font-size: 0.92rem;
             font-weight: 600;
             margin-bottom: 0.2rem;
-        }}
-        .learn-banner-sub {{
+        }
+        .learn-banner-sub {
             font-size: 0.8rem;
             color: var(--muted);
-        }}
-        .composer-staged-row {{
+        }
+        .composer-staged-row {
             display: flex;
             flex-wrap: wrap;
             gap: 0.35rem;
             padding: 0 0.5rem 0.38rem;
-        }}
-        .composer-note {{
+        }
+        .composer-note {
             display: inline-flex;
             align-items: center;
             gap: 0.35rem;
@@ -258,61 +254,57 @@ st.markdown(
             background: var(--surface);
             border: 1px solid var(--edge);
             color: var(--fg);
-        }}
-        .mode-menu-title {{
+        }
+        .mode-menu-title {
             font-size: 0.76rem;
             font-weight: 600;
             color: var(--muted);
             padding: 0.05rem 0.1rem 0.3rem;
-        }}
-        .mode-row-avatar {{
+        }
+        .mode-row-avatar {
             width: 24px;
             height: 24px;
             object-fit: contain;
             display: block;
             margin: 0 auto;
-        }}
+        }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-# Sinkronkan status sidebar ke body + auto-tutup/buka tanpa pita beda shade
+# Bridge klik manual saja (tanpa auto-click saat rerun)
 components.html(
-    f"""
+    """
     <script>
-    (function() {{
+    (function() {
       const doc = window.parent.document;
-      const desiredOpen = {"true" if ss.sidebar_open else "false"};
+      if (doc.__bloopSidebarWired) return;
+      doc.__bloopSidebarWired = true;
 
-      function applyState(isOpen) {{
-        doc.body.setAttribute('data-bloop-sidebar', isOpen ? 'open' : 'closed');
-        const sb = doc.querySelector('[data-testid="stSidebar"], section[data-testid="stSidebar"]');
-        if (sb && sb.getAttribute('aria-expanded') !== String(isOpen)) {{
-          const btn = isOpen
-            ? (doc.querySelector('[data-testid="stSidebarCollapsedControl"] button') ||
-               doc.querySelector('[data-testid="stExpandSidebarButton"] button') ||
-               doc.querySelector('[data-testid="stSidebarCollapsedControl"]') ||
-               doc.querySelector('[data-testid="stExpandSidebarButton"]'))
-            : (doc.querySelector('[data-testid="stSidebarCollapseButton"] button') ||
-               doc.querySelector('[data-testid="stSidebarCollapseButton"]'));
-          if (btn) btn.click();
-        }}
-      }}
+      function findExpandToggle() {
+        const selectors = [
+          '[data-testid="stSidebarCollapsedControl"] button',
+          '[data-testid="stExpandSidebarButton"] button',
+          '[data-testid="stSidebarCollapsedControl"]',
+          '[data-testid="stExpandSidebarButton"]'
+        ];
+        for (const s of selectors) {
+          const el = doc.querySelector(s);
+          if (el) return el;
+        }
+        return null;
+      }
 
-      applyState(desiredOpen);
-
-      if (!doc.__bloopSidebarObserver) {{
-        const obs = new MutationObserver(function() {{
-          const sb = doc.querySelector('[data-testid="stSidebar"], section[data-testid="stSidebar"]');
-          if (!sb) return;
-          const expanded = sb.getAttribute('aria-expanded') === 'true';
-          doc.body.setAttribute('data-bloop-sidebar', expanded ? 'open' : 'closed');
-        }});
-        obs.observe(doc.body, {{ attributes: true, subtree: true, attributeFilter: ['aria-expanded'] }});
-        doc.__bloopSidebarObserver = obs;
-      }}
-    }})();
+      doc.addEventListener('click', function(ev) {
+        const railBtn = ev.target.closest('.st-key-rail_expand button');
+        if (!railBtn) return;
+        setTimeout(function() {
+          const target = findExpandToggle();
+          if (target) target.click();
+        }, 0);
+      }, true);
+    })();
     </script>
     """,
     height=0,
@@ -357,10 +349,6 @@ def _open_studio(kind):
     ss.panel = "Studio"
     ss.docs_only = False
     ss.nav_view = f"studio_{kind}"
-
-
-def _set_sidebar(open_state: bool):
-    ss.sidebar_open = bool(open_state)
 
 
 def safe_upload(upload):
@@ -564,7 +552,6 @@ def _render_settings_menu(prefix):
     if is_guest:
         if st.button("Masuk / Daftar", icon=":material/login:", key=f"{prefix}_login_btn", width="stretch"):
             ss.show_login = True
-            ss.sidebar_open = True
             st.rerun()
     else:
         st.button(
@@ -667,7 +654,6 @@ with st.sidebar:
         st.caption("Halaman akun lokal")
         if st.button("Kembali ke obrolan", icon=":material/arrow_back:", key="back_to_chat", width="stretch"):
             ss.show_login = False
-            ss.sidebar_open = True
             st.rerun()
     else:
         if is_guest:
@@ -676,7 +662,7 @@ with st.sidebar:
                 key="open_login",
                 icon=":material/login:",
                 width="stretch",
-                on_click=lambda: ss.update(show_login=True, sidebar_open=True),
+                on_click=lambda: ss.update(show_login=True),
             )
         st.button(
             "Percakapan baru",
@@ -748,14 +734,7 @@ with st.sidebar:
                     _render_settings_menu("side")
 
 with st.container(key="mini_rail"):
-    st.button(
-        "",
-        key="rail_expand",
-        icon=":material/menu:",
-        help="Buka sidebar",
-        on_click=_set_sidebar,
-        args=(True,),
-    )
+    st.button("", key="rail_expand", icon=":material/menu:", help="Buka sidebar")
     if _logo_icon.is_file():
         st.html(
             f'<div class="rail-logo-wrap">'
@@ -812,7 +791,7 @@ with st.container(key="top_chat_actions"):
             st.rerun()
 
 on_studio = ss.panel == "Studio"
-if current["messages"] and not on_studio:
+if current["messages"] and not on_studio and not _in_login_page:
     render_messages(current["messages"])
 stage = st.empty()
 if not current["messages"] and not on_studio and not _in_login_page:
