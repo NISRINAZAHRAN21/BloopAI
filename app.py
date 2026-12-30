@@ -56,6 +56,8 @@ if "database" not in ss:
 
 ss.setdefault("voice_version", 0)
 ss.setdefault("panel", "Obrolan")
+ss.setdefault("search", "Otomatis")
+ss.setdefault("academic_pdf", [])
 
 voice_text = st.query_params.get("voice_text", "").strip()
 if voice_text:
@@ -246,6 +248,22 @@ def _sync_pref(field, source_key):
     save()
 
 
+def _sync_search_pref(source_key):
+    ss.search = ss[source_key]
+    for p in ("rail", "side"):
+        k = f"{p}_search_pick"
+        if k in ss and k != source_key:
+            ss[k] = ss.search
+
+
+def _sync_academic_pdf_pref(source_key):
+    ss.academic_pdf = list(ss[source_key])
+    for p in ("rail", "side"):
+        k = f"{p}_academic_pdf_pick"
+        if k in ss and k != source_key:
+            ss[k] = list(ss.academic_pdf)
+
+
 def _render_settings_menu(prefix):
     for field in ("theme", "font", "simple", "animations"):
         k = f"{prefix}_{field}_pick"
@@ -306,11 +324,16 @@ def _render_settings_menu(prefix):
     )
 
     st.html('<div class="settings-section-label">Sumber &amp; pencarian</div>')
+    _search_key = f"{prefix}_search_pick"
+    if _search_key not in ss:
+        ss[_search_key] = ss.get("search", "Otomatis")
     st.selectbox(
         "Pencarian internet",
         ["Otomatis", "Selalu", "Mati"],
-        key="search",
+        key=_search_key,
         disabled=ss.docs_only,
+        on_change=_sync_search_pref,
+        args=(_search_key,),
     )
     _pdf_inv = {
         key: label
@@ -318,12 +341,19 @@ def _render_settings_menu(prefix):
         if key.startswith("file:") and key.lower().endswith(".pdf")
     }
     if _pdf_inv:
+        _pdf_key = f"{prefix}_academic_pdf_pick"
+        if _pdf_key not in ss:
+            _default_pdfs = list(ss.get("academic_pdf", []))
+            if not _default_pdfs and len(_pdf_inv) == 1:
+                _default_pdfs = list(_pdf_inv)
+            ss[_pdf_key] = [k for k in _default_pdfs if k in _pdf_inv]
         st.multiselect(
             "PDF pedoman akademik",
             list(_pdf_inv),
-            default=list(_pdf_inv) if len(_pdf_inv) == 1 else [],
             format_func=lambda key: _pdf_inv[key],
-            key="academic_pdf",
+            key=_pdf_key,
+            on_change=_sync_academic_pdf_pref,
+            args=(_pdf_key,),
         )
 
     st.html('<div class="settings-section-label">Data &amp; privasi</div>')
@@ -375,7 +405,9 @@ with st.sidebar:
         for title, pinned in [("Disematkan", True), ("Semua", False)]:
             group = [
                 c for c in db["chats"]
-                if c.get("pinned", False) == pinned and query.casefold() in c["title"].casefold()
+                if c.get("pinned", False) == pinned
+                and (c.get("messages") or c["id"] == ss.active)
+                and query.casefold() in c["title"].casefold()
             ]
             if group:
                 st.caption(title)
