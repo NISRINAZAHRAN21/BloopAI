@@ -32,7 +32,7 @@ def _inject_login_styles() -> None:
                 display: none !important;
             }
 
-            /* Sidebar & tombol buka/tutup tetap tampil dan bisa diklik */
+            /* Sidebar & tombol buka/tutup tetap tampil, responsif, dan bisa diklik */
             [data-testid="stSidebar"],
             [data-testid="stSidebar"] > div,
             [data-testid="stSidebarContent"],
@@ -47,13 +47,6 @@ def _inject_login_styles() -> None:
                 z-index: 100000 !important;
             }
 
-            [data-testid="stSidebar"] {
-                width: 280px !important;
-                min-width: 280px !important;
-                max-width: 320px !important;
-                overflow: visible !important;
-            }
-
             /* Sembunyikan mini_rail di halaman login agar tidak tumpang tindih */
             .st-key-mini_rail {
                 display: none !important;
@@ -64,18 +57,18 @@ def _inject_login_styles() -> None:
             }
 
             .block-container {
-                max-width: 100% !important;
+                max-width: min(920px, 94vw) !important;
                 min-height: 100dvh;
                 display: flex;
                 flex-direction: column;
                 justify-content: center;
-                padding: clamp(1rem, 3.5vh, 2.25rem) clamp(1rem, 4vw, 2.5rem) !important;
+                padding: clamp(1.5rem, 4vh, 2.75rem) clamp(0.9rem, 3.5vw, 2.25rem) !important;
                 overflow-x: clip !important;
             }
 
             .bloop-auth-shell {
                 width: 100%;
-                max-width: 460px;
+                max-width: min(460px, 100%);
                 margin: 0 auto 0.65rem auto;
                 display: flex;
                 flex-direction: column;
@@ -89,43 +82,37 @@ def _inject_login_styles() -> None:
                 justify-content: center;
                 padding: 0.45rem 1rem;
                 border-radius: 999px;
-                background: rgba(255, 255, 255, 0.06);
-                border: 1px solid rgba(255, 255, 255, 0.14);
-                box-shadow: 0 10px 30px rgba(2, 6, 23, 0.25);
+                background: var(--glass);
+                border: 1px solid var(--edge);
+                box-shadow: var(--shadow);
             }
 
             .bloop-brand-top img {
-                max-height: clamp(32px, 5vw, 42px);
+                max-height: clamp(30px, 4.5vw, 40px);
                 width: auto;
-                max-width: min(220px, 65vw);
+                max-width: min(210px, 60vw);
                 object-fit: contain;
                 display: block;
             }
 
             .bloop-brand-title {
-                font-size: clamp(1.15rem, 3vw, 1.45rem);
+                font-size: clamp(1.1rem, 2.6vw, 1.4rem);
                 font-weight: 700;
                 letter-spacing: 0.02em;
-                color: #f8fafc;
+                color: var(--fg);
             }
 
             .st-key-access {
                 width: 100%;
-                max-width: 460px;
+                max-width: min(460px, 100%);
                 margin: 0.35rem auto 0 auto !important;
-                padding: clamp(1.15rem, 3.5vw, 1.85rem) !important;
+                padding: clamp(1rem, 3vw, 1.75rem) !important;
                 border-radius: 24px !important;
-                background: linear-gradient(
-                    160deg,
-                    rgba(30, 41, 59, 0.76) 0%,
-                    rgba(15, 23, 42, 0.66) 100%
-                ) !important;
+                background: color-mix(in srgb, var(--surface) 78%, var(--glass)) !important;
                 backdrop-filter: blur(18px) saturate(150%);
                 -webkit-backdrop-filter: blur(18px) saturate(150%);
-                border: 1px solid rgba(255, 255, 255, 0.18) !important;
-                box-shadow:
-                    0 24px 60px rgba(2, 6, 23, 0.5),
-                    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+                border: 1px solid var(--edge) !important;
+                box-shadow: var(--shadow);
             }
 
             .st-key-access [data-testid="stForm"] {
@@ -134,49 +121,82 @@ def _inject_login_styles() -> None:
                 background: transparent !important;
             }
 
+            /* Segmented control Masuk / Daftar selaras tema (tidak putih polos) */
+            .st-key-access [data-testid="stSegmentedControl"] button,
+            .st-key-access [data-baseweb="button-group"] button {
+                background: var(--glass) !important;
+                color: var(--fg) !important;
+                border: 1px solid var(--edge) !important;
+                border-radius: 12px !important;
+                font-weight: 600 !important;
+                transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
+            }
+            .st-key-access [data-testid="stSegmentedControl"] button:hover,
+            .st-key-access [data-baseweb="button-group"] button:hover {
+                background: color-mix(in srgb, var(--accent) 16%, var(--surface)) !important;
+                border-color: var(--accent) !important;
+                color: var(--fg) !important;
+            }
+            .st-key-access [data-testid="stSegmentedControl"] button[aria-pressed="true"],
+            .st-key-access [data-testid="stSegmentedControl"] button[aria-checked="true"],
+            .st-key-access [data-baseweb="button-group"] button[aria-pressed="true"],
+            .st-key-access [data-baseweb="button-group"] button[aria-checked="true"] {
+                background: color-mix(in srgb, var(--accent) 28%, var(--surface)) !important;
+                border: 1.5px solid var(--accent) !important;
+                color: var(--fg) !important;
+                box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent) !important;
+            }
+
             .st-key-access [data-baseweb="input"] > div,
             .st-key-access input {
                 border-radius: 14px !important;
-                font-size: 16px !important;
+                font-size: clamp(0.92rem, 1.1vw, 1rem) !important;
+                background: var(--surface) !important;
+                color: var(--fg) !important;
+                border-color: var(--edge) !important;
                 transition: border-color 0.2s ease, box-shadow 0.2s ease;
             }
 
             .st-key-access input:focus {
-                box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.25) !important;
+                border-color: var(--accent) !important;
+                box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent) !important;
             }
 
             .st-key-access button[kind="primary"] {
                 border-radius: 14px !important;
-                min-height: 46px;
+                min-height: 44px;
                 font-weight: 600;
                 letter-spacing: 0.01em;
-                background: linear-gradient(135deg, #93c5fd 0%, #c4b5fd 55%, #f9a8d4 100%) !important;
-                color: #0f172a !important;
-                border: none !important;
-                box-shadow: 0 10px 24px rgba(147, 197, 253, 0.24);
+                background: color-mix(in srgb, var(--accent) 30%, var(--surface)) !important;
+                color: var(--fg) !important;
+                border: 1.5px solid var(--accent) !important;
+                box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 22%, transparent);
             }
 
-            .st-key-access button[kind="primary"]:hover {
-                filter: brightness(1.05);
+            .st-key-access button[kind="primary"]:hover,
+            .st-key-access button[kind="primary"]:active {
+                background: color-mix(in srgb, var(--accent) 42%, var(--surface)) !important;
+                border-color: var(--accent) !important;
+                color: var(--fg) !important;
                 transform: translateY(-1px);
             }
 
             .bloop-auth-note {
                 text-align: center;
                 font-size: 0.8rem;
-                color: rgba(226, 232, 240, 0.72);
+                color: var(--muted);
                 margin-top: 0.75rem;
                 margin-bottom: 0;
             }
 
-            @media (max-width: 480px) {
+            @media (max-width: 640px) {
                 .block-container {
                     justify-content: flex-start;
-                    padding-top: 1rem !important;
+                    padding: 1.1rem 0.75rem 2rem !important;
                 }
 
                 .st-key-access {
-                    border-radius: 20px !important;
+                    border-radius: 18px !important;
                 }
             }
         </style>
@@ -227,11 +247,12 @@ def require_account():
                 if signup
                 else ""
             )
-            username = st.text_input(
-                "Nama pengguna",
-                key="login_username",
-                max_chars=32,
-                autocomplete="username",
+            email = st.text_input(
+                "Email",
+                placeholder="nama@email.com",
+                key="login_email",
+                max_chars=120,
+                autocomplete="email",
             )
             password = st.text_input(
                 "Kata sandi",
@@ -259,9 +280,9 @@ def require_account():
                     if signup and confirm != password:
                         raise ValueError("Kedua kata sandi belum sama.")
                     ss.account = (
-                        accounts.register(username, display, password)
+                        accounts.register(email, display, password)
                         if signup
-                        else accounts.login(username, password)
+                        else accounts.login(email, password)
                     )
                     ss.show_login = False
                     st.rerun()
