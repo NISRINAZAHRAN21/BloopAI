@@ -209,6 +209,29 @@ st.markdown(
             max-width: 820px !important;
             margin-inline: auto !important;
         }
+        [data-testid="stSidebar"] [data-testid="stSidebarContent"] {
+            display: flex !important;
+            flex-direction: column !important;
+            height: 100dvh !important;
+            max-height: 100dvh !important;
+            overflow: hidden !important;
+        }
+        .st-key-sidebar_fixed_top {
+            flex: 0 0 auto !important;
+        }
+        .st-key-side_scroll_area {
+            flex: 1 1 auto !important;
+            min-height: 0 !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            padding-right: 0.15rem;
+        }
+        .st-key-sidebar_footer {
+            flex: 0 0 auto !important;
+            margin-top: auto !important;
+            padding-top: 0.45rem;
+            border-top: 1px solid var(--edge, #23324d);
+        }
         [data-testid="stChatMessageAvatarCustom"],
         [data-testid="stChatMessageAvatarUser"],
         [data-testid="stChatMessageAvatarAssistant"],
@@ -423,17 +446,8 @@ def render_messages(messages):
                     f'<div class="chat-speaker-tag">{html.escape(label_txt)}</div>'
                     f'</div>'
                 )
-                with st.container(key=f"ai_bubble_{ss.active}_{i}"):
+                with st.container(key=f"ai_bubble_{ss.active}_{i}", border=True):
                     st.markdown(content_md)
-                st.html(
-                    f'<style>'
-                    f'.st-key-ai_bubble_{ss.active}_{i}{{'
-                    f'max-width:min(820px,100%);padding:.72rem 0.98rem;'
-                    f'border-radius:6px 18px 18px 18px;'
-                    f'background:color-mix(in srgb,{hex_col} 7%,var(--surface));'
-                    f'border:1px solid color-mix(in srgb,{hex_col} 22%,var(--edge));}}'
-                    f'</style>'
-                )
                 for pic in m.get("images", []):
                     raw = load_image(pic["file"], STORAGE)
                     if raw:
@@ -651,9 +665,6 @@ with st.sidebar:
                 width="stretch",
                 on_click=_rail_toggle_academic,
             )
-
-    if not _in_login_page:
-        with st.container(key="side_scroll_area"):
             st.caption("Studio")
             for kind, ic in (("Lagu", ":material/music_note:"), ("Gambar", ":material/image:"), ("Video", ":material/movie:")):
                 st.button(
@@ -666,7 +677,14 @@ with st.sidebar:
                     args=(kind,),
                 )
 
-            query = st.text_input("Cari obrolan", placeholder="Cari obrolan…", label_visibility="collapsed", key="side_search_input")
+    if not _in_login_page:
+        with st.container(key="side_scroll_area"):
+            query = st.text_input(
+                "Cari obrolan",
+                placeholder="Cari obrolan…",
+                label_visibility="collapsed",
+                key="side_search_input",
+            )
             for title, pinned in [("Disematkan", True), ("Semua", False)]:
                 group = [
                     c for c in db["chats"]
@@ -904,7 +922,7 @@ if not _in_login_page and not on_studio:
             )
             st.html(_pill_css)
             with st.container(key="modepicker"):
-                with st.popover(f"{_cur_mode} · {_cur_label}", use_container_width=True):
+                with st.popover(f"{_cur_mode} · {_cur_label}", width="stretch"):
                     st.html('<div class="mode-menu-title">Pilih kedalaman jawaban</div>')
                     for _m_name, (_m_lvl, _m_desc) in MODE_META.items():
                         _is_active = _m_name == _cur_mode
@@ -921,7 +939,7 @@ if not _in_login_page and not on_studio:
                                 _btn_label,
                                 key=f"mode_pick_{_m_name}",
                                 type="primary" if _is_active else "secondary",
-                                use_container_width=True,
+                                width="stretch",
                             ):
                                 choose_mode(_m_name)
                                 st.rerun()
