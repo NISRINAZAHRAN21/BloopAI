@@ -308,7 +308,7 @@ button, [data-testid="stLinkButton"] a { border-radius: .9rem !important; color:
 }
 button:focus-visible, a:focus-visible { outline: 3px solid var(--accent) !important; outline-offset: 2px; }
 
-/* Tombol navigasi sidebar: bersih saat idle, nyala saat hover/aktif saja */
+/* Tombol navigasi sidebar */
 [data-testid="stSidebar"] button,
 [data-testid="stSidebar"] [data-testid="stButton"] > button {
   background: transparent !important;
@@ -421,23 +421,12 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent) !import
 
 /* --- Collapsed Gemini-style Left Icon Rail --- */
 .st-key-mini_rail {
-  position: fixed !important;
-  left: 0 !important;
-  top: 0 !important;
-  bottom: 0 !important;
-  height: 100vh !important;
-  height: 100dvh !important;
-  width: 60px !important;
-  z-index: 95 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  gap: 0.4rem !important;
+  position: fixed !important; left: 0 !important; top: 0 !important; bottom: 0 !important;
+  height: 100vh !important; height: 100dvh !important; width: 60px !important; z-index: 95 !important;
+  display: flex !important; flex-direction: column !important; align-items: center !important; gap: 0.4rem !important;
   padding: 0.85rem 0.35rem 6.5rem !important;
   background: color-mix(in srgb, var(--side) 92%, transparent) !important;
-  border-right: 1px solid var(--edge) !important;
-  backdrop-filter: blur(18px) !important;
-  -webkit-backdrop-filter: blur(18px) !important;
+  border-right: 1px solid var(--edge) !important; backdrop-filter: blur(18px) !important; -webkit-backdrop-filter: blur(18px) !important;
 }
 .st-key-mini_rail [data-testid="stImage"] { display: flex !important; justify-content: center !important; margin-bottom: 0.35rem !important; }
 .st-key-mini_rail [data-testid="stImage"] img { width: 34px !important; height: 34px !important; object-fit: contain !important; border-radius: 10px !important; border: none !important; box-shadow: none !important; }
@@ -525,19 +514,28 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent) !import
 .st-key-sidebar_footer [data-testid="stPopoverButton"] { width: 34px !important; min-width: 34px !important; height: 34px !important; min-height: 34px !important; padding: 0 !important; border-radius: 50% !important; background: transparent !important; border: 1px solid transparent !important; color: var(--fg) !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
 .st-key-sidebar_footer [data-testid="stPopoverButton"]:hover { background: color-mix(in srgb, var(--accent) 16%, var(--surface)) !important; border-color: var(--edge) !important; color: var(--fg) !important; }
 
-/* Compact Gemini-style Settings Popover & Left-Aligned Popover Items */
+/* Popover Settings & Mode Menu */
 .settings-section-label { font-size: 0.68rem; font-weight: 600; color: var(--muted); margin: 0.45rem 0 0.18rem; }
 .settings-section-label:first-child { margin-top: 0.05rem; }
-[data-testid="stPopoverBody"] { min-width: 222px !important; max-width: 260px !important; padding: 0.6rem 0.72rem !important; border-radius: 0.95rem !important; background: var(--surface) !important; color: var(--fg) !important; border: 1px solid var(--edge) !important; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28) !important; }
-[data-testid="stPopoverBody"] [data-testid="stVerticalBlock"] { gap: 0.35rem !important; }
+[data-testid="stPopoverBody"] {
+  min-width: 240px !important;
+  max-width: 320px !important;
+  padding: 0.68rem 0.78rem !important;
+  border-radius: 1.15rem !important;
+  background: var(--surface) !important;
+  color: var(--fg) !important;
+  border: 1px solid var(--edge) !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34) !important;
+}
+[data-testid="stPopoverBody"] [data-testid="stVerticalBlock"] { gap: 0.38rem !important; }
 [data-testid="stPopoverBody"] [data-testid="stButton"] button,
 [data-testid="stPopoverBody"] [data-testid="stBaseButton-secondary"] {
-  min-height: 1.95rem !important; height: 1.95rem !important; padding: 0.1rem 0.55rem !important; font-size: 0.82rem !important;
-  border-radius: 0.55rem !important; justify-content: flex-start !important; text-align: left !important;
-}
-[data-testid="stPopoverBody"] [data-testid="stButton"] button > div,
-[data-testid="stPopoverBody"] [data-testid="stButton"] button p {
-  justify-content: flex-start !important; text-align: left !important; width: 100% !important;
+  min-height: 2.35rem !important;
+  padding: 0.25rem 0.75rem !important;
+  font-size: 0.88rem !important;
+  border-radius: 0.8rem !important;
+  justify-content: center !important;
+  text-align: center !important;
 }
 [data-testid="stPopoverBody"] [data-testid="stTextInput"] input { min-height: 1.9rem !important; height: 1.9rem !important; font-size: 0.82rem !important; padding: 0.2rem 0.55rem !important; }
 [data-testid="stPopoverBody"] [data-testid="stSelectbox"] label p { font-size: 0.76rem !important; margin-bottom: 0.1rem !important; }
@@ -546,21 +544,65 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent) !import
 [data-testid="stPopoverBody"] [data-testid="stCheckbox"] label p { font-size: 0.76rem !important; }
 [data-testid="stPopoverBody"] label, [data-testid="stPopoverBody"] p, [data-testid="stPopoverBody"] span { color: var(--fg); }
 
-/* Single-Row Gemini Pill Composer (Mode Kiri, Input Tengah, Voice & Upload Kanan) */
-.st-key-composer { background: color-mix(in srgb, var(--surface) 92%, var(--glass)) !important; border: 1px solid var(--edge) !important; border-radius: 999px !important; padding: 0.28rem 0.5rem 0.28rem 0.6rem !important; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16) !important; max-width: 780px !important; margin: 0 auto !important; }
-.st-key-composer [data-testid="stHorizontalBlock"] { align-items: center !important; justify-content: flex-start !important; gap: 0.3rem !important; }
+/* Single-Row Gemini Pill Composer: [+] kiri | input tengah | [Mode ^] + [Mic] kanan */
+.st-key-composer {
+  background: color-mix(in srgb, var(--surface) 92%, var(--glass)) !important;
+  border: 1px solid var(--edge) !important;
+  border-radius: 999px !important;
+  padding: 0.3rem 0.55rem 0.3rem 0.65rem !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18) !important;
+  max-width: 780px !important;
+  margin: 0 auto !important;
+}
+.st-key-composer [data-testid="stHorizontalBlock"] {
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 0.35rem !important;
+}
+.st-key-composer [data-testid="stPopoverButton"] {
+  border-radius: 999px !important;
+  min-height: 2.3rem !important;
+  height: 2.3rem !important;
+  padding: 0 0.78rem !important;
+  white-space: nowrap !important;
+}
+.st-key-composer .st-key-modepicker [data-testid="stPopoverButton"] {
+  background: color-mix(in srgb, var(--fg) 10%, var(--surface)) !important;
+  border: 1px solid var(--edge) !important;
+  border-radius: 999px !important;
+  color: var(--fg) !important;
+  font-size: 0.88rem !important;
+  font-weight: 600 !important;
+}
+.st-key-composer .st-key-modepicker [data-testid="stPopoverButton"]:hover {
+  background: color-mix(in srgb, var(--accent) 18%, var(--surface)) !important;
+  border-color: var(--accent) !important;
+}
 .st-key-composer [data-testid="stChatInput"],
 .st-key-composer [data-testid="stChatInput"] > div,
 .st-key-composer [data-testid="stChatInput"] [data-baseweb="textarea"],
-.st-key-composer [data-testid="stChatInput"] [data-baseweb="base-input"] { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; }
-.st-key-composer [data-testid="stChatInput"] textarea { background: transparent !important; color: var(--fg) !important; padding: 0.45rem 0 !important; }
-.st-key-composer .st-key-modepicker [data-testid="stPopoverButton"] { background: transparent !important; border: 1px solid transparent !important; border-radius: 999px !important; min-height: 2.2rem !important; height: 2.2rem !important; padding: 0 0.65rem !important; color: var(--fg) !important; font-size: 0.86rem !important; font-weight: 600 !important; box-shadow: none !important; white-space: nowrap !important; }
-.st-key-composer .st-key-modepicker [data-testid="stPopoverButton"]:hover { background: color-mix(in srgb, var(--accent) 14%, transparent) !important; border-color: var(--edge) !important; color: var(--accent) !important; }
-.st-key-composer [data-testid="stChatInputSubmitButton"] { background: var(--accent) !important; color: var(--fg) !important; border: none !important; border-radius: 50% !important; transition: opacity 0.16s ease, transform 0.16s ease !important; }
-.st-key-composer [data-testid="stChatInputSubmitButton"] svg { fill: currentColor !important; color: currentColor !important; }
-.st-key-composer:has([data-testid="stChatInput"] textarea:placeholder-shown) [data-testid="stChatInputSubmitButton"] { opacity: 0.45 !important; }
+.st-key-composer [data-testid="stChatInput"] [data-baseweb="base-input"] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+.st-key-composer [data-testid="stChatInput"] textarea {
+  background: transparent !important;
+  color: var(--fg) !important;
+  padding: 0.45rem 0.25rem !important;
+}
+.st-key-composer [data-testid="stChatInputSubmitButton"] {
+  background: var(--accent) !important;
+  color: var(--fg) !important;
+  border: none !important;
+  border-radius: 50% !important;
+}
+.st-key-composer:has([data-testid="stChatInput"] textarea:placeholder-shown) [data-testid="stChatInputSubmitButton"] {
+  opacity: 0.45 !important;
+}
 
-/* Sidebar expander & multiselect: kontras bersih, tidak melebar/crop */
+/* Sidebar expander & multiselect */
 [data-testid="stSidebar"] [data-testid="stExpander"],
 [data-testid="stSidebar"] [data-testid="stExpander"] > details,
 [data-testid="stSidebar"] [data-testid="stExpander"] details > div,
@@ -583,11 +625,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent) !import
   color: var(--muted) !important;
 }
 
-/* Form submit: kontras jelas & proporsional */
+/* Form submit */
 .tasks-page-title,
-[data-testid="stForm"] {
-  max-width: 720px;
-}
+[data-testid="stForm"] { max-width: 720px; }
 [data-testid="stForm"] [data-testid="stFormSubmitButton"] button,
 [data-testid="stFormSubmitButton"] button {
   background: var(--accent) !important;
@@ -597,9 +637,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent) !import
   opacity: 1 !important;
 }
 [data-testid="stForm"] [data-testid="stFormSubmitButton"] button p,
-[data-testid="stForm"] [data-testid="stFormSubmitButton"] button span {
-  color: #ffffff !important;
-}
+[data-testid="stForm"] [data-testid="stFormSubmitButton"] button span { color: #ffffff !important; }
 
 /* Mascot idle & bounce animations */
 .bloop-idle-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; justify-items: center; gap: clamp(8px, 1.2vw, 16px); width: min(100%, 740px); margin: 0 auto; padding: 0.25rem 0 0.5rem; background: transparent; }

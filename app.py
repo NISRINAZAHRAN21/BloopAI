@@ -164,7 +164,6 @@ style(ss.mode, profile["theme"], profile["font"])
 st.markdown(
     """
     <style>
-        /* Override non-sidebar saja; layout sidebar diatur penuh oleh assets/styles.css */
         [data-testid="stSidebar"] .stButton button,
         [data-testid="stSidebar"] [data-testid="stBaseButton-secondary"],
         [data-testid="stSidebar"] [data-testid="stBaseButton-primary"] {
@@ -229,6 +228,20 @@ st.markdown(
             border: 1px solid var(--edge);
             color: var(--fg);
         }
+        .mode-menu-title {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--muted);
+            padding: 0.1rem 0.15rem 0.45rem;
+        }
+        .mode-row-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
+        }
     </style>
     """,
     unsafe_allow_html=True,
@@ -287,9 +300,7 @@ def safe_upload(upload):
         path.write_bytes(data)
     rel = path.relative_to(DATA).as_posix()
     is_img = ext in {".png", ".jpg", ".jpeg", ".webp", ".gif"}
-    saved_img = None
-    if is_img:
-        saved_img = save_image(data, STORAGE, ext=ext)
+    saved_img = save_image(data, STORAGE, ext=ext) if is_img else None
     return {"name": upload.name, "rel": rel, "ext": ext, "is_img": is_img, "image": saved_img}
 
 
@@ -755,27 +766,14 @@ if not _in_login_page and not on_studio:
             )
             st.html(f'<div class="composer-staged-row">{chips}</div>')
 
-        _c_mode, _c_input, _c_voice, _c_file = st.columns(
-            [0.24, 0.58, 0.09, 0.09],
+        # Urutan ala Gemini: [+] kiri | input tengah | [Mode ^] + [Mic] kanan
+        _c_file, _c_input, _c_mode, _c_voice = st.columns(
+            [0.075, 0.625, 0.21, 0.09],
             vertical_alignment="center",
             gap="small",
         )
-        with _c_mode:
-            _cur_mode = ss.mode if ss.mode in MODE_META else "ARIN"
-            _cur_label = MODE_META[_cur_mode][0]
-            with st.popover(f"{_cur_mode} · {_cur_label}", use_container_width=True):
-                for _m_name, (_m_lvl, _m_desc) in MODE_META.items():
-                    if st.button(f"{_m_name} — {_m_lvl}", key=f"mode_pick_{_m_name}", use_container_width=True):
-                        choose_mode(_m_name)
-                        style(ss.mode, profile["theme"], profile["font"])
-                        st.rerun()
-                    st.caption(_m_desc)
-        with _c_input:
-            prompt = st.chat_input("Ketik pesan di BloopAI…", key=f"chat_in_{ss.voice_version}")
-        with _c_voice:
-            voice_recorder(key=f"voice_{ss.voice_version}")
         with _c_file:
-            with st.popover("📎", help="Lampirkan file / gambar"):
+            with st.popover("+", help="Lampirkan file / gambar"):
                 uploads = st.file_uploader(
                     "Upload",
                     type=sorted(ext.lstrip(".") for ext in EXTENSIONS),
@@ -791,6 +789,34 @@ if not _in_login_page and not on_studio:
                         except ValueError as exc:
                             st.warning(str(exc))
                     ss.staged_uploads = staged
+        with _c_input:
+            prompt = st.chat_input("Ketik pesan di BloopAI…", key=f"chat_in_{ss.voice_version}")
+        with _c_mode:
+            _cur_mode = ss.mode if ss.mode in MODE_META else "ARIN"
+            _cur_label = MODE_META[_cur_mode][0]
+            with st.container(key="modepicker"):
+                with st.popover(f"{_cur_label} ^", use_container_width=True):
+                    st.html('<div class="mode-menu-title">Tingkat kedalaman &amp; limit</div>')
+                    for _m_name, (_m_lvl, _m_desc) in MODE_META.items():
+                        _is_active = _m_name == _cur_mode
+                        _row_av, _row_btn = st.columns([0.24, 0.76], vertical_alignment="center", gap="small")
+                        _av_url = speaker_avatar_url(_m_name)
+                        with _row_av:
+                            if _av_url:
+                                st.html(f'<img class="mode-row-avatar" src="{_av_url}" alt="{html.escape(_m_name)}">')
+                        with _row_btn:
+                            _btn_label = f"✓ {_m_lvl} · Aktif" if _is_active else _m_lvl
+                            if st.button(
+                                _btn_label,
+                                key=f"mode_pick_{_m_name}",
+                                type="primary" if _is_active else "secondary",
+                                use_container_width=True,
+                            ):
+                                choose_mode(_m_name)
+                                style(ss.mode, profile["theme"], profile["font"])
+                                st.rerun()
+        with _c_voice:
+            voice_recorder(key=f"voice_{ss.voice_version}")
 
     if ss.pending and not prompt:
         prompt = ss.pending
