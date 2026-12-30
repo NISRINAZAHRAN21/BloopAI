@@ -253,6 +253,45 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+# Bridge klik langsung di parent document supaya tombol rail_expand buka/tutup sidebar berkali-kali
+components.html(
+    """
+    <script>
+    (function() {
+      const doc = window.parent.document;
+      if (doc.__bloopSidebarWired) return;
+      doc.__bloopSidebarWired = true;
+
+      function findSidebarToggle() {
+        const selectors = [
+          '[data-testid="stSidebarCollapsedControl"] button',
+          '[data-testid="stExpandSidebarButton"] button',
+          '[data-testid="stSidebarCollapsedControl"]',
+          '[data-testid="stExpandSidebarButton"]',
+          'button[aria-label*="sidebar" i]',
+          'button[title*="sidebar" i]'
+        ];
+        for (const s of selectors) {
+          const el = doc.querySelector(s);
+          if (el) return el;
+        }
+        return null;
+      }
+
+      doc.addEventListener('click', function(ev) {
+        const railBtn = ev.target.closest('.st-key-rail_expand button');
+        if (!railBtn) return;
+        setTimeout(function() {
+          const target = findSidebarToggle();
+          if (target) target.click();
+        }, 0);
+      }, true);
+    })();
+    </script>
+    """,
+    height=0,
+)
+
 _logo_icon = ASSETS / "logo_icon.png"
 _logo_full = ASSETS / ("logo_full_light.png" if profile["theme"] == "Terang" else "logo_full_dark.png")
 
@@ -661,7 +700,7 @@ with st.sidebar:
                         st.rerun()
 
         with st.container(key="sidebar_footer"):
-            _fc1, _fc2 = st.columns([4.4, 1], vertical_alignment="center")
+            _fc1, _fc2 = st.columns([5.2, 1], vertical_alignment="center")
             _initials = "".join(w[0].upper() for w in profile["name"].split()[:2]) or "P"
             with _fc1:
                 st.html(
@@ -680,15 +719,14 @@ if _in_login_page:
     require_account()
 
 with st.container(key="mini_rail"):
-    st.button(
-        "",
-        key="rail_expand",
-        icon=":material/menu:",
-        help="Buka sidebar",
-        on_click=lambda: ss.update(_trigger_rail_expand=True),
-    )
+    st.button("", key="rail_expand", icon=":material/menu:", help="Buka sidebar")
     if _logo_icon.is_file():
-        st.image(str(_logo_icon), width=32)
+        st.html(
+            f'<div style="display:flex;justify-content:center;align-items:center;width:100%;margin:.15rem 0;">'
+            f'<img src="data:image/png;base64,{base64.b64encode(_logo_icon.read_bytes()).decode("ascii")}" '
+            f'style="width:32px;height:32px;object-fit:contain;pointer-events:none;" alt="BloopAI">'
+            f'</div>'
+        )
     st.button("", key="rail_new", icon=":material/edit_square:", help="Obrolan baru", on_click=_rail_go_chat)
     st.button("", key="rail_academic", icon=":material/school:", help="Belajar (PDF)", on_click=_rail_toggle_academic)
     st.button("", key="rail_song", icon=":material/music_note:", help="Studio Lagu", on_click=_open_studio, args=("Lagu",))
@@ -699,33 +737,6 @@ with st.container(key="mini_rail"):
             _render_settings_menu("rail")
         _rail_init = "".join(w[0].upper() for w in profile["name"].split()[:2]) or "P"
         st.html(f'<div class="rail-avatar" title="{html.escape(profile["name"])}">{_rail_init}</div>')
-
-if ss.pop("_trigger_rail_expand", False):
-    components.html(
-        """
-        <script>
-        (function() {
-          const doc = window.parent.document;
-          const candidates = [
-            '[data-testid="stSidebarCollapsedControl"] button',
-            '[data-testid="stExpandSidebarButton"] button',
-            '[data-testid="stSidebarCollapsedControl"]',
-            '[data-testid="stExpandSidebarButton"]',
-            'button[aria-label*="sidebar" i]',
-            'button[title*="sidebar" i]'
-          ];
-          for (const sel of candidates) {
-            const el = doc.querySelector(sel);
-            if (el) {
-              el.click();
-              break;
-            }
-          }
-        })();
-        </script>
-        """,
-        height=0,
-    )
 
 
 @st.fragment(run_every=60)

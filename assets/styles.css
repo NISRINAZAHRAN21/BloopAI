@@ -1,11 +1,11 @@
-/* BloopAI: solid navy seam, crisp left-aligned footer, reliable sidebar toggle. */
+/* BloopAI: solid navy seam, centered toggles, no fullscreen button on logos, aligned footer. */
 html { font-size: var(--base-size, 15px) !important; }
 
 [data-testid="stAppViewContainer"],
 [data-testid="stMain"],
 .stApp {
   color: var(--fg);
-  background: var(--bg) !important;
+  background: var(--bg, #091120) !important;
 }
 
 [data-testid="stHeader"] {
@@ -26,14 +26,24 @@ html { font-size: var(--base-size, 15px) !important; }
   visibility: hidden !important;
 }
 
-/* Shell utama: tanpa celah gradasi antar-panel */
+/* Matikan tombol fullscreen bawaan di st.image (tapi logonya tetap tampil) */
+[data-testid="stImage"] button,
+[data-testid="stImage"] [data-testid="stFullScreenFrame"] button,
+[data-testid="stImage"] [data-testid="StyledFullScreenButton"],
+[data-testid="stElementToolbar"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Shell utama */
 [data-testid="stAppViewContainer"] {
   display: flex !important;
   flex-direction: row !important;
   width: 100vw !important;
   min-width: 100vw !important;
   overflow-x: hidden !important;
-  background: var(--bg) !important;
+  background: var(--bg, #091120) !important;
 }
 
 /* Saat sidebar tertutup: hilang total dari flow */
@@ -57,16 +67,17 @@ section[data-testid="stSidebar"][aria-expanded="false"],
   width: 100% !important;
   margin-left: 0 !important;
   padding-left: 0 !important;
-  background: radial-gradient(ellipse at 54% 9%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 52%), var(--bg) !important;
+  background: var(--bg, #091120) !important;
+  box-shadow: none !important;
 }
 
-/* Saat sidebar tertutup dan mini_rail tampil */
+/* Saat sidebar tertutup & mini_rail aktif */
 [data-testid="stAppViewContainer"]:has(.st-key-mini_rail):not(:has([data-testid="stSidebar"][aria-expanded="true"])) [data-testid="stMain"] {
   margin-left: 60px !important;
   width: calc(100vw - 60px) !important;
 }
 
-/* Saat sidebar terbuka: paksa sembunyikan mini_rail agar tidak ada garis/blentong di tepi */
+/* Saat sidebar terbuka: sembunyikan mini_rail total agar tidak ada pita beda shade */
 [data-testid="stAppViewContainer"]:has([data-testid="stSidebar"][aria-expanded="true"]) .st-key-mini_rail,
 [data-testid="stAppViewContainer"]:has([data-testid="stSidebar"][aria-expanded="true"]) .st-key-mini_rail_bottom {
   display: none !important;
@@ -114,21 +125,32 @@ section[data-testid="stSidebar"][aria-expanded="false"],
 [data-testid="stHeader"] [data-testid="stLogo"],
 [data-testid="stSidebarHeader"] [data-testid="stLogo"] { display: none !important; }
 
-/* Tombol << di dalam sidebar: proporsional, tidak mepet tepi */
+/* Tombol << di dalam sidebar: pas di tengah kotak */
 [data-testid="stSidebarCollapseButton"],
 [data-testid="stSidebarCollapseButton"] button {
   opacity: 1 !important;
   visibility: visible !important;
   pointer-events: auto !important;
-  width: 34px !important;
-  height: 34px !important;
-  min-width: 34px !important;
-  min-height: 34px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
   border-radius: 10px !important;
   padding: 0 !important;
-  margin-right: 0.15rem !important;
+  margin: 0 !important;
   background: color-mix(in srgb, var(--fg) 8%, transparent) !important;
   border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent) !important;
+}
+[data-testid="stSidebarCollapseButton"] button > *,
+[data-testid="stSidebarCollapseButton"] button span,
+[data-testid="stSidebarCollapseButton"] button svg {
+  margin: 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
 
 [data-testid="stSidebarUserContent"] {
@@ -307,20 +329,24 @@ button, [data-testid="stLinkButton"] a { border-radius: .85rem !important; color
 .chat-avatar-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .chat-speaker-tag { font-size: 0.72rem; font-weight: 600; color: var(--sp-color, var(--muted)); margin-bottom: 0.18rem; }
 
-/* Mini Rail */
+/* Mini Rail: sejajar tengah presisi */
 .st-key-mini_rail {
   position: fixed !important; left: 0 !important; top: 0 !important; bottom: 0 !important;
   height: 100dvh !important; width: 60px !important; z-index: 95 !important;
   display: flex !important; flex-direction: column !important; align-items: center !important; gap: 0.38rem !important;
-  padding: 0.75rem 0.35rem 6.5rem !important;
+  padding: 0.75rem 0 6.5rem !important;
   background: var(--side, #0b1426) !important;
   border-right: 1px solid color-mix(in srgb, var(--fg) 10%, transparent) !important;
   box-shadow: none !important;
 }
-.st-key-mini_rail [data-testid="stImage"] { display: flex !important; justify-content: center !important; margin-bottom: 0.25rem !important; }
+.st-key-mini_rail [data-testid="stImage"] {
+  display: flex !important; justify-content: center !important; align-items: center !important;
+  width: 100% !important; margin: 0.15rem 0 !important;
+}
 .st-key-mini_rail [data-testid="stImage"] img { width: 32px !important; height: 32px !important; object-fit: contain !important; }
 .st-key-mini_rail [data-testid="stButton"] button,
 .st-key-mini_rail [data-testid="stPopoverButton"] {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
   width: 38px !important; min-width: 38px !important; height: 38px !important; min-height: 38px !important;
   padding: 0 !important; border-radius: 50% !important; background: transparent !important; border: 1px solid transparent !important;
   margin: 0 auto !important;
@@ -336,21 +362,17 @@ button, [data-testid="stLinkButton"] a { border-radius: .85rem !important; color
   width: 100% !important; display: flex !important; justify-content: center !important; align-items: center !important;
 }
 .rail-avatar {
-  width: 34px; height: 34px; border-radius: 50%;
-  background: var(--accent); color: #ffffff; font-size: 0.8rem; font-weight: 700;
-  display: flex; align-items: center; justify-content: center; margin: 0 !important; flex-shrink: 0;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--accent); color: #ffffff; font-size: 0.82rem; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; margin: 0 !important; flex-shrink: 0;
 }
 
-/* Sembunyikan tombol collapse bawaan yang terpisah dari rail */
+/* Tombol collapse bawaan tetap ada di DOM agar bisa diklik script, tapi tidak ganggu */
 [data-testid="stSidebarCollapsedControl"],
 [data-testid="stExpandSidebarButton"] {
-  position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 60px !important;
-  height: 52px !important;
-  opacity: 0 !important;
-  z-index: 125 !important;
+  position: fixed !important; top: 0 !important; left: 0 !important;
+  width: 60px !important; height: 52px !important;
+  opacity: 0 !important; z-index: 90 !important; pointer-events: none !important;
 }
 
 /* Hide extra popover chevrons */
@@ -359,48 +381,29 @@ button, [data-testid="stLinkButton"] a { border-radius: .85rem !important; color
 .st-key-sidebar_footer [data-testid="stPopoverButton"] svg:not(:first-child),
 .st-key-mini_rail [data-testid="stPopoverButton"] svg:not(:first-child) { display: none !important; }
 
-/* Sidebar Footer: rata kiri penuh tanpa gutter column */
+/* Sidebar Footer: rata kiri penuh */
 .st-key-sidebar_footer {
-  margin-top: auto !important;
-  position: sticky !important;
-  bottom: 0 !important;
-  z-index: 20 !important;
-  padding: 0.55rem 0.2rem 0.25rem !important;
-  background: var(--side, #0b1426) !important;
-  border-top: 1px solid color-mix(in srgb, var(--fg) 10%, transparent);
-  flex-shrink: 0 !important;
+  margin-top: auto !important; position: sticky !important; bottom: 0 !important; z-index: 20 !important;
+  padding: 0.55rem 0.15rem 0.25rem !important; background: var(--side, #0b1426) !important;
+  border-top: 1px solid color-mix(in srgb, var(--fg) 10%, transparent); flex-shrink: 0 !important;
 }
 .st-key-sidebar_footer [data-testid="stHorizontalBlock"] {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 0.4rem !important;
-  flex-wrap: nowrap !important;
+  display: flex !important; align-items: center !important; justify-content: space-between !important;
+  gap: 0.45rem !important; flex-wrap: nowrap !important;
 }
-.st-key-sidebar_footer [data-testid="stColumn"] {
-  padding: 0 !important;
-  margin: 0 !important;
-  min-width: 0 !important;
-}
+.st-key-sidebar_footer [data-testid="stColumn"] { padding: 0 !important; margin: 0 !important; min-width: 0 !important; }
 .sidebar-profile-row {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 0.55rem !important;
-  width: 100% !important;
-  min-width: 0 !important;
+  display: flex !important; align-items: center !important; justify-content: flex-start !important;
+  gap: 0.55rem !important; width: 100% !important; min-width: 0 !important;
 }
 .sidebar-profile-meta {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
-  min-width: 0 !important;
-  line-height: 1.18 !important;
-  text-align: left !important;
+  display: flex !important; flex-direction: column !important; align-items: flex-start !important;
+  min-width: 0 !important; line-height: 1.18 !important; text-align: left !important;
 }
 .sidebar-profile-name { font-size: 0.82rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
 .sidebar-profile-sub { font-size: 0.7rem; color: var(--muted); text-align: left; }
 .st-key-sidebar_footer [data-testid="stPopoverButton"] {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
   width: 32px !important; min-width: 32px !important; height: 32px !important; min-height: 32px !important;
   padding: 0 !important; border-radius: 50% !important; background: transparent !important; border: 1px solid transparent !important;
 }
