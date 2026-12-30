@@ -9,6 +9,20 @@
   },
   "chats": [
     {
+      "id": "57f36ce7558c4b72b1255eb85ea899fc",
+      "title": "Buatkan lirik, struktur verse/chorus, tempo, dan",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Buatkan lirik, struktur verse/chorus, tempo, dan prompt musik untuk lagu tentang: Instrumen santai buat fokus belajar dan ngoding tengah malam. (Pop, Santai)",
+          "images": [],
+          "documents": []
+        }
+      ],
+      "pinned": false,
+      "date": "2026-12-30T22:16:49.972993"
+    },
+    {
       "id": "760f7f41132545f6823f018c197d06c5",
       "title": "Obrolan baru",
       "messages": [],
@@ -19,6 +33,12 @@
       "id": "268e22090d83423db4c3952696e012ca",
       "title": "Buatkan prompt gambar detail (gaya visual, penca",
       "messages": [
+        {
+          "role": "user",
+          "content": "Buatkan prompt gambar detail (gaya visual, pencahayaan, komposisi, rasio) untuk: Sudut meja belajar penuh catatan, lampu meja, dan minuman hangat. (3D Clay / Glass, Warm pastel)",
+          "images": [],
+          "documents": []
+        },
         {
           "role": "user",
           "content": "Buatkan prompt gambar detail (gaya visual, pencahayaan, komposisi, rasio) untuk: Sudut meja belajar penuh catatan, lampu meja, dan minuman hangat. (3D Clay / Glass, Warm pastel)",

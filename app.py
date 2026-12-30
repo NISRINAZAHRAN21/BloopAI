@@ -122,6 +122,11 @@ indexer = Indexer(DATA, STORAGE)
 for d in (DATA, DATA / "uploads", STORAGE):
     d.mkdir(exist_ok=True, parents=True)
 
+if "vector_store" not in ss or ss.get("store_root") != str(STORAGE):
+    ss.vector_store = VectorStore(STORAGE)
+    ss.store_root = str(STORAGE)
+store = ss.vector_store
+
 if "database" not in ss:
     ss.database = history.load(STORAGE, account.name)
     start = next((ch for ch in ss.database["chats"] if not ch["messages"]), None)
@@ -195,22 +200,14 @@ st.markdown(
         [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
             text-align: left !important;
         }
-        .st-key-sidebar_footer > div,
-        .st-key-sidebar_footer [data-testid="stVerticalBlock"] {
+        .st-key-sidebar_footer [data-testid="stHorizontalBlock"] {
             display: flex !important;
             flex-direction: row !important;
             align-items: center !important;
             justify-content: space-between !important;
             gap: 0.45rem !important;
+            flex-wrap: nowrap !important;
             width: 100% !important;
-        }
-        .st-key-sidebar_footer [data-testid="stElementContainer"]:first-child {
-            flex: 1 1 auto !important;
-            min-width: 0 !important;
-        }
-        .st-key-sidebar_footer [data-testid="stElementContainer"]:last-child {
-            flex: 0 0 auto !important;
-            width: auto !important;
         }
         .main .block-container {
             display: block !important;
@@ -618,6 +615,7 @@ def _render_settings_menu(prefix):
 
 academic = bool(ss.docs_only)
 academic_sources = list(ss.get("academic_pdf", [])) if academic else []
+allowed_pdf_keys = [k[5:] for k in academic_sources if k.startswith("file:")]
 
 _account_email = getattr(account, "email", "") or profile.get("email", "")
 _sub_label = _account_email or ("Mode tamu" if is_guest else "Akun lokal")
@@ -700,17 +698,19 @@ with st.sidebar:
 
         with st.container(key="sidebar_footer"):
             _initials = "".join(w[0].upper() for w in profile["name"].split()[:2]) or "P"
-            st.html(
-                f'<div class="sidebar-footer-bar">'
-                f'<div class="sidebar-profile-row">'
-                f'<div class="rail-avatar">{_initials}</div>'
-                f'<div class="sidebar-profile-meta">'
-                f'<div class="sidebar-profile-name">{html.escape(profile["name"])}</div>'
-                f'<div class="sidebar-profile-sub">{html.escape(_sub_label)}</div>'
-                f'</div></div></div>'
-            )
-            with st.popover("", icon=":material/settings:", help="Pengaturan"):
-                _render_settings_menu("side")
+            _f_left, _f_right = st.columns([0.82, 0.18], vertical_alignment="center", gap="small")
+            with _f_left:
+                st.html(
+                    f'<div class="sidebar-profile-row">'
+                    f'<div class="rail-avatar">{_initials}</div>'
+                    f'<div class="sidebar-profile-meta">'
+                    f'<div class="sidebar-profile-name">{html.escape(profile["name"])}</div>'
+                    f'<div class="sidebar-profile-sub">{html.escape(_sub_label)}</div>'
+                    f'</div></div>'
+                )
+            with _f_right:
+                with st.popover("", icon=":material/settings:", help="Pengaturan"):
+                    _render_settings_menu("side")
 
 with st.container(key="mini_rail"):
     if _logo_icon.is_file():
@@ -946,12 +946,19 @@ if not _in_login_page and not on_studio:
             current["title"] = prompt[:48].strip() or "Obrolan baru"
 
         images_meta = []
+        images_payload = []
         docs_meta = []
+        doc_keys = []
         for item in ss.staged_uploads:
             if item.get("is_img") and item.get("image"):
                 images_meta.append(item["image"])
+                raw = load_image(item["image"]["file"], STORAGE)
+                if raw:
+                    images_payload.append((item["name"], raw))
             else:
                 docs_meta.append(item["name"])
+                if item.get("rel"):
+                    doc_keys.append(item["rel"])
 
         effective_prompt = (
             f"{LEARN_PRESETS.get(ss.learn_style, '')}{prompt}"
@@ -976,20 +983,38 @@ if not _in_login_page and not on_studio:
 
         reply = answer(
             effective_prompt,
+            store=store,
             history=current["messages"][:-1],
-            mode=ss.mode,
-            docs_only=academic,
-            academic_sources=academic_sources,
-            storage=STORAGE,
-            data_dir=DATA,
-            model=ss.model,
+            images=images_payload,
             api_key=ss.api_key or KEY,
+            model=ss.model,
+            mode=ss.mode,
+            friends=ss.friends,
             simple=profile["simple"],
-            is_followup_fn=is_followup,
+            docs_only=academic,
+            search="Mati" if academic else ss.search,
+            document_keys=doc_keys,
+            allowed_sources=allowed_pdf_keys if academic else None,
         )
         stage.empty()
         if isinstance(reply, dict):
-            current["messages"].append(reply)
+            msgs = reply.get("messages") or []
+            if msgs:
+                for m in msgs:
+                    m_copy = dict(m)
+                    m_copy.setdefault("role", "assistant")
+                    m_copy.setdefault("speaker", ss.mode)
+                    if reply.get("sources"):
+                        m_copy.setdefault("sources", reply["sources"])
+                    if reply.get("calculation"):
+                        m_copy.setdefault("calculation", reply["calculation"])
+                    m_copy.setdefault("web_requested", reply.get("web_requested", False))
+                    m_copy.setdefault("web_found", reply.get("web_found", False))
+                    m_copy.setdefault("web_suggestions", reply.get("web_suggestions", []))
+                    m_copy.setdefault("web_failed", reply.get("web_failed", False))
+                    current["messages"].append(m_copy)
+            else:
+                current["messages"].append({"role": "assistant", "content": str(reply), "speaker": ss.mode})
         else:
             current["messages"].append({"role": "assistant", "content": str(reply), "speaker": ss.mode})
         save()
