@@ -6,7 +6,7 @@ html { font-size: var(--base-size, 15px) !important; }
 }
 [data-testid="stHeader"] { background: transparent !important; }
 
-/* --- Sidebar Permanen Bergaya Gemini (Sejajar, Anti-Scroll Header, Sticky Footer) --- */
+/* --- Sidebar Permanen Bergaya Gemini (Anti-Crop, Compact, Sticky Footer) --- */
 [data-testid="stSidebar"] {
   background: var(--side) !important;
   border-right: 1px solid var(--edge) !important;
@@ -15,7 +15,6 @@ html { font-size: var(--base-size, 15px) !important; }
   min-width: 248px !important;
   max-width: 320px !important;
   height: 100dvh !important;
-  max-height: 100dvh !important;
   overflow: hidden !important;
   z-index: 120 !important;
 }
@@ -23,37 +22,59 @@ html { font-size: var(--base-size, 15px) !important; }
 [data-testid="stSidebarContent"] {
   background: transparent !important;
   height: 100% !important;
-  max-height: 100% !important;
   display: flex !important;
   flex-direction: column !important;
   overflow: hidden !important;
 }
-
-/* Header sidebar: sejajar kiri-kanan untuk logo & tombol <<, tidak ikut ke-scroll */
 [data-testid="stSidebarHeader"] {
-  padding: 0.55rem 0.75rem 0.35rem 0.85rem !important;
-  min-height: 3.1rem !important;
+  padding: 0.5rem 0.75rem 0.25rem !important;
+  min-height: 3rem !important;
   display: flex !important;
   align-items: center !important;
-  justify-content: space-between !important;
-  gap: 0.5rem !important;
+  justify-content: flex-end !important;
   flex-shrink: 0 !important;
   background: transparent !important;
-  border-bottom: 1px solid color-mix(in srgb, var(--edge) 45%, transparent) !important;
+  border-bottom: none !important;
 }
 [data-testid="stHeader"] [data-testid="stLogo"],
 [data-testid="stSidebarHeader"] [data-testid="stLogo"] {
   display: none !important;
 }
+[data-testid="stSidebarUserContent"] {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: 0.2rem 0.65rem 0.4rem !important;
+  display: flex !important;
+  flex-direction: column !important;
+  font-size: 0.84rem !important;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--fg) 22%, transparent) transparent;
+}
+[data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] {
+  flex: 1 1 auto !important;
+  min-height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.25rem !important;
+}
+[data-testid="stSidebarUserContent"] p,
+[data-testid="stSidebarUserContent"] span,
+[data-testid="stSidebarUserContent"] label {
+  font-size: 0.83rem !important;
+}
 
-/* Logo bloopAI sejajar dengan baris << */
+/* Logo sidebar tanpa margin negatif agar tidak ke-crop */
 .st-key-sidebar_logo_wrap {
-  position: relative !important;
-  margin: -2.65rem 3.1rem 0.4rem 0.15rem !important;
+  margin: 0 0 0.45rem 0 !important;
   padding: 0 !important;
   pointer-events: none !important;
   overflow: visible !important;
-  z-index: 130 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  z-index: 10 !important;
 }
 .st-key-sidebar_logo_wrap [data-testid="stImage"] {
   display: flex !important;
@@ -64,11 +85,11 @@ html { font-size: var(--base-size, 15px) !important; }
 .st-key-sidebar_logo_wrap img {
   max-height: 34px !important;
   width: auto !important;
-  max-width: 100% !important;
+  max-width: 140px !important;
   object-fit: contain !important;
 }
 
-/* Perbaiki posisi & centering ikon panah << di dalam tombol */
+/* Tombol Tutup sidebar (<<) */
 [data-testid="stSidebarCollapseButton"] {
   position: relative !important;
   z-index: 140 !important;
@@ -128,29 +149,6 @@ html { font-size: var(--base-size, 15px) !important; }
   box-shadow: var(--shadow) !important;
   pointer-events: none !important;
   z-index: 150 !important;
-}
-
-/* Konten sidebar: area scroll hanya di tengah, footer akun tetap di bawah */
-[data-testid="stSidebarUserContent"] {
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  padding: 0.25rem 0.65rem 0.45rem !important;
-  font-size: 0.84rem !important;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--fg) 22%, transparent) transparent;
-}
-[data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] {
-  min-height: 100% !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 0.26rem !important;
-}
-[data-testid="stSidebarUserContent"] p,
-[data-testid="stSidebarUserContent"] span,
-[data-testid="stSidebarUserContent"] label {
-  font-size: 0.83rem !important;
 }
 
 /* Main Container Responsif & Centering Mulus Saat Sidebar Ditutup */
@@ -291,7 +289,7 @@ button, [data-testid="stLinkButton"] a { border-radius: .9rem !important; color:
 }
 button:focus-visible, a:focus-visible { outline: 3px solid var(--accent) !important; outline-offset: 2px; }
 
-/* Tombol navigasi sidebar: tidak ter-crop & rata kiri, bersih saat idle */
+/* Tombol navigasi sidebar: bersih saat idle, nyala saat hover/aktif saja */
 [data-testid="stSidebar"] button,
 [data-testid="stSidebar"] [data-testid="stButton"] > button {
   background: transparent !important;
@@ -491,14 +489,14 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent) !import
 
 /* Sidebar Footer (Sticky di bawah, tidak ikut ke-scroll) */
 .st-key-sidebar_footer {
+  margin-top: auto !important;
   position: sticky !important;
   bottom: 0 !important;
   z-index: 20 !important;
-  margin-top: auto !important;
   padding: 0.55rem 0.2rem 0.25rem !important;
   background: color-mix(in srgb, var(--side) 96%, transparent) !important;
-  backdrop-filter: blur(12px) !important;
-  border-top: 1px solid color-mix(in srgb, var(--edge) 70%, transparent) !important;
+  backdrop-filter: blur(12px);
+  border-top: 1px solid color-mix(in srgb, var(--edge) 70%, transparent);
   flex-shrink: 0 !important;
 }
 .sidebar-profile-row { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }

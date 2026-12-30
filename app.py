@@ -3,7 +3,6 @@ import hashlib
 import html
 from pathlib import Path
 import re
-from uuid import uuid4
 import streamlit as st
 
 from src import chat_history as history
@@ -132,7 +131,10 @@ if "database" not in ss:
 ss.setdefault("voice_version", 0)
 ss.setdefault("panel", "Obrolan")
 ss.setdefault("studio_kind", "Gambar")
-ss.setdefault("nav_view", "learn" if ss.get("docs_only") else ("studio_" + ss.get("studio_kind", "Gambar") if ss.get("panel") == "Studio" else "chat"))
+ss.setdefault(
+    "nav_view",
+    "learn" if ss.get("docs_only") else ("studio_" + ss.get("studio_kind", "Gambar") if ss.get("panel") == "Studio" else "chat"),
+)
 ss.setdefault("search", "Otomatis")
 ss.setdefault("academic_pdf", [])
 if ss.get("friends") not in FRIENDS:
@@ -161,48 +163,7 @@ style(ss.mode, profile["theme"], profile["font"])
 st.markdown(
     """
     <style>
-        /* Sidebar: kolom scrollable untuk menu & riwayat, footer akun fixed di bawah */
-        [data-testid="stSidebar"],
-        [data-testid="stSidebar"] > div,
-        [data-testid="stSidebarContent"] {
-            display: flex !important;
-            flex-direction: column !important;
-            visibility: visible !important;
-            opacity: 1 !important;
-        }
-        [data-testid="stSidebar"] > div {
-            height: 100vh !important;
-            max-height: 100vh !important;
-            overflow: hidden !important;
-        }
-        [data-testid="stSidebarContent"] {
-            flex: 1 1 auto !important;
-            min-height: 0 !important;
-            overflow-y: auto !important;
-            padding-bottom: 5.5rem !important;
-        }
-        [data-testid="stSidebar"] img {
-            max-width: 100% !important;
-            height: auto !important;
-            object-fit: contain !important;
-        }
-
-        /* Logo di tengah sidebar */
-        .st-key-sidebar_logo_wrap {
-            display: flex !important;
-            justify-content: center !important;
-            align-items: center !important;
-            width: 100% !important;
-            margin-bottom: 0.35rem !important;
-        }
-        .st-key-sidebar_logo_wrap [data-testid="stImage"],
-        .st-key-sidebar_logo_wrap [data-testid="stImage"] > div {
-            display: flex !important;
-            justify-content: center !important;
-            width: 100% !important;
-        }
-
-        /* Tombol & caption di sidebar rata kiri */
+        /* Override non-sidebar saja; layout sidebar diatur penuh oleh assets/styles.css */
         [data-testid="stSidebar"] .stButton button,
         [data-testid="stSidebar"] [data-testid="stBaseButton-secondary"],
         [data-testid="stSidebar"] [data-testid="stBaseButton-primary"] {
@@ -221,40 +182,10 @@ st.markdown(
         [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
             text-align: left !important;
         }
-
-        /* Footer akun tetap di bawah saat riwayat di-scroll */
-        .st-key-sidebar_footer {
-            position: fixed !important;
-            bottom: 0 !important;
-            left: 0 !important;
-            width: var(--sidebar-width, 21rem) !important;
-            max-width: 100% !important;
-            z-index: 9999 !important;
-            padding: 0.6rem 0.85rem 0.7rem !important;
-            background: var(--side, #111724) !important;
-            border-top: 1px solid var(--edge, #334158) !important;
-            box-sizing: border-box !important;
-        }
-        [data-testid="stSidebar"][aria-expanded="false"] .st-key-sidebar_footer {
-            display: none !important;
-        }
-
-        [data-testid="stSidebarCollapsedControl"],
-        [data-testid="collapsedControl"],
-        [data-testid="stSidebarCollapseButton"],
-        [data-testid="stSidebarCollapseButton"] button {
-            display: flex !important;
-            visibility: visible !important;
-            opacity: 1 !important;
-            pointer-events: auto !important;
-            z-index: 100000 !important;
-        }
         [data-testid="stSidebar"][aria-expanded="true"] ~ .stApp .st-key-mini_rail,
         section[data-testid="stSidebar"][aria-expanded="true"] + div .st-key-mini_rail {
             display: none !important;
         }
-
-        /* Halaman utama: kompensasi lebar mini_rail kiri saat sidebar ditutup agar tetap di tengah optik */
         .main .block-container {
             display: block !important;
             min-height: auto !important;
@@ -262,32 +193,6 @@ st.markdown(
             max-width: 860px !important;
             margin-inline: auto !important;
         }
-        [data-testid="stSidebar"][aria-expanded="false"] ~ .stApp .main .block-container,
-        section[data-testid="stSidebar"][aria-expanded="false"] + div .main .block-container,
-        body:has([data-testid="stSidebar"][aria-expanded="false"]) .main .block-container {
-            max-width: 920px !important;
-            margin-left: calc(50% - 460px + 36px) !important;
-            margin-right: auto !important;
-        }
-        @media (max-width: 1060px) {
-            [data-testid="stSidebar"][aria-expanded="false"] ~ .stApp .main .block-container,
-            section[data-testid="stSidebar"][aria-expanded="false"] + div .main .block-container,
-            body:has([data-testid="stSidebar"][aria-expanded="false"]) .main .block-container {
-                max-width: calc(100vw - 96px) !important;
-                margin-left: 78px !important;
-                margin-right: 18px !important;
-            }
-        }
-        @media (max-width: 768px) {
-            [data-testid="stSidebar"][aria-expanded="false"] ~ .stApp .main .block-container,
-            section[data-testid="stSidebar"][aria-expanded="false"] + div .main .block-container,
-            body:has([data-testid="stSidebar"][aria-expanded="false"]) .main .block-container {
-                max-width: 100% !important;
-                margin-left: auto !important;
-                margin-right: auto !important;
-            }
-        }
-
         [data-testid="stChatMessageAvatarCustom"],
         [data-testid="stChatMessageAvatarUser"],
         [data-testid="stChatMessageAvatarAssistant"],
@@ -815,157 +720,58 @@ if on_studio:
         base = STUDIO_PROMPTS.get(kind, "")
         detail = topic_val.strip() or "ide bebas"
         new_chat(force_fresh=True)
-        ss.pending = f"{base}{detail} | {cfg['primary_label']}: {picked_primary} | {cfg['secondary_label']}: {picked_secondary}"
+        ss.pending = f"{base}{detail} ({picked_primary}, {picked_secondary})"
         st.rerun()
-    st.html('</div>')
-else:
-    if ss.error:
-        st.warning(ss.error)
-        if current["messages"] and current["messages"][-1]["role"] == "user":
-            if st.button("Coba jawab lagi", icon=":material/refresh:"):
-                ss.pending_retry = True
+    st.html("</div>")
+
+if not _in_login_page and not on_studio:
     with st.container(key="composer"):
-        _c_in, _c_mode, _c_mic = st.columns([5.8, 1.25, 0.55], vertical_alignment="center", gap="small")
-        with _c_in:
-            if academic:
-                submission = st.chat_input("Tanyakan isi pedoman akademik…", key="academic_message", max_chars=20000)
-            else:
-                submission = st.chat_input(
-                    "Tanya BloopAI",
-                    key="message",
-                    accept_file="multiple",
-                    file_type=["png", "jpg", "jpeg", "webp", "pdf", "docx", "txt", "md", "csv"],
-                    max_chars=20000,
-                    max_upload_size=20,
-                )
+        _c_mode, _c_input = st.columns([0.22, 0.78], vertical_alignment="center", gap="small")
         with _c_mode:
-            cur_lvl = MODE_META.get(ss.mode, ("Biasa", ""))[0]
-            with st.container(key="modepicker"):
-                with st.popover(f"{cur_lvl}", width="stretch", help="Pilih tingkat kedalaman & limit"):
-                    st.caption("Tingkat kedalaman & limit")
-                    for n, mode in MODES.items():
-                        _is_active = ss.mode == n
-                        lvl, note = MODE_META.get(n, (mode.label, ""))
-                        a, b = st.columns([1, 4], vertical_alignment="center")
-                        with a:
-                            st.image(avatar(n), width=46)
-                        with b:
-                            st.button(
-                                f"{lvl}" + (" · Aktif" if _is_active else ""),
-                                help=f"{n} — {note}",
-                                width="stretch",
-                                key="mode_" + n,
-                                type="primary" if _is_active else "secondary",
-                                icon=":material/check_circle:" if _is_active else None,
-                                on_click=choose_mode,
-                                args=(n,),
-                            )
-        with _c_mic:
-            with st.container(key="mic_inline_slot"):
-                voice_recorder(key=f"composer_{ss.voice_version}", lang="id-ID")
-    if academic:
-        st.html('<div class="composer-note">Jawaban wajib merujuk pada PDF terpilih.</div>')
-    else:
-        st.html('<div class="composer-note">Tanpa login bisa langsung chat. Untuk unggah gambar, klik Masuk / Daftar di sidebar. Jawaban AI bisa keliru.</div>')
+            _cur_mode = ss.mode if ss.mode in MODE_META else "ARIN"
+            _cur_label = MODE_META[_cur_mode][0]
+            with st.popover(f"{_cur_mode} · {_cur_label}", use_container_width=True):
+                for _m_name, (_m_lvl, _m_desc) in MODE_META.items():
+                    if st.button(f"{_m_name} — {_m_lvl}", key=f"mode_pick_{_m_name}", use_container_width=True):
+                        choose_mode(_m_name)
+                        style(ss.mode, profile["theme"], profile["font"])
+                        st.rerun()
+                    st.caption(_m_desc)
+        with _c_input:
+            prompt = st.chat_input("Ketik pesan di BloopAI…", key=f"chat_in_{ss.voice_version}")
 
-    if not current["messages"]:
-        with st.expander("Ide obrolan"):
-            suggestions = st.columns(3)
-            for c, label, prompt in zip(
-                suggestions,
-                ["Cerita sehari-hari", "Bantu belajar", "Ajak semua teman"],
-                ["Aku mau ngobrol santai.", "Bantu aku membuat jadwal belajar.", "Halo, kalian semua! Kenalan yuk!"],
-            ):
-                with c:
-                    if st.button(label, width="stretch"):
-                        ss.pending = prompt
+    if ss.pending and not prompt:
+        prompt = ss.pending
+        ss.pending = ""
 
-prompt = None
-uploaded = []
-if submission is not None:
-    if isinstance(submission, str):
-        prompt = submission
-    else:
-        prompt = submission.text
-        uploaded = submission.files
-elif ss.pending:
-    prompt = ss.pending
-    ss.pending = ""
-
-retry = ss.pop("pending_retry", False)
-if prompt is not None or retry:
-    ss.error = ""
-    if not retry:
-        images = []
-        documents = []
-        errors = []
-        for f in uploaded:
-            try:
-                if Path(f.name).suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
-                    if is_guest:
-                        errors.append("Silakan Masuk / Daftar dulu untuk mengunggah gambar.")
-                    else:
-                        images.append({"name": f.name, "file": save_image(f.getvalue(), STORAGE)})
-                else:
-                    documents.append(safe_upload(f))
-            except Exception:
-                errors.append(f"{f.name} tidak dapat dibaca.")
-        if errors:
-            st.warning(" ".join(errors))
-        prompt = prompt.strip() or ("Tolong jelaskan lampiran ini." if images or documents else "")
-        if not prompt:
-            st.stop()
-        current["messages"].append({"role": "user", "content": prompt, "images": images, "documents": documents})
-        if current["title"] == "Obrolan baru":
-            current["title"] = prompt[:45] + ("…" if len(prompt) > 45 else "")
+    if prompt:
+        current = chat()
+        if not current["messages"]:
+            current["title"] = prompt[:48].strip() or "Obrolan baru"
+        current["messages"].append({"role": "user", "content": prompt})
         save()
-    m = current["messages"][-1]
-    try:
-        if ss.docs_only and not academic_sources:
-            raise RuntimeError("Pilih PDF pedoman akademik terlebih dahulu.")
-        question = m["content"]
-        if m.get("documents"):
-            question += "\nLampiran dokumen: " + ", ".join(m["documents"])
-        speakers = plan(question, ss.friends, current["messages"][:-1]).speakers
-        stage.empty()
+
         with stage.container():
-            if not retry:
-                render_messages([m])
-            loading(speakers, profile["animations"])
-        try:
-            store, state = indexer.sync()
-            if ss.docs_only and any(k in state.get("errors", {}) for k in academic_sources):
-                raise RuntimeError("PDF terpilih belum berhasil dipelajari.")
-        except Exception:
-            if ss.docs_only:
-                raise RuntimeError("Sumber lokal belum siap. Coba pelajari ulang di Admin.")
-            store = VectorStore()
-        previous_images = m.get("images", [])
-        if not previous_images and (is_followup(m["content"]) or re.search(r"\b(gambar|foto|screenshot)\b", m["content"], re.I)):
-            previous_images = next((item["images"] for item in reversed(current["messages"][:-1]) if item.get("images")), [])
-        pictures = [] if ss.docs_only else [(pic["name"], load_image(pic["file"], STORAGE)) for pic in previous_images[-3:]]
-        result = answer(
-            question,
-            store=store,
+            loading(ss.mode, profile["animations"], prompt)
+
+        reply = answer(
+            prompt,
             history=current["messages"][:-1],
-            images=pictures,
-            api_key=ss.api_key.strip() or KEY,
-            model=ss.model or MODEL,
             mode=ss.mode,
-            friends=ss.friends,
+            search_mode="Mati" if academic else ss.search,
+            docs_only=academic,
+            academic_sources=academic_sources,
+            storage=STORAGE,
+            data_dir=DATA,
+            model=ss.model,
+            api_key=ss.api_key or KEY,
             simple=profile["simple"],
-            docs_only=ss.docs_only,
-            search=ss.search,
-            document_keys=m.get("documents", []),
-            allowed_sources=set(academic_sources) if ss.docs_only else None,
+            is_followup_fn=is_followup,
         )
-        replies = result["messages"]
-        for field in ("sources", "calculation", "web_requested", "web_found", "web_suggestions", "web_failed"):
-            if field in result:
-                replies[-1][field] = result[field]
-        current["messages"].extend(replies)
+        stage.empty()
+        if isinstance(reply, dict):
+            current["messages"].append(reply)
+        else:
+            current["messages"].append({"role": "assistant", "content": str(reply), "speaker": ss.mode})
         save()
-        st.rerun()
-    except Exception as ex:
-        ss.error = str(ex) or "Terjadi kesalahan saat memproses jawaban."
         st.rerun()
