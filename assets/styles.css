@@ -47,7 +47,10 @@ section[data-testid="stSidebar"] {
   min-width: 232px !important;
   max-width: 304px !important;
   height: 100vh !important;
+  height: 100dvh !important;
   max-height: 100vh !important;
+  max-height: 100dvh !important;
+  min-height: 0 !important;
   display: flex !important;
   flex-direction: column !important;
   overflow: hidden !important;
@@ -71,6 +74,9 @@ section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
 
 /* Header & tombol buka/tutup sidebar */
 [data-testid="stHeader"] {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
   position: fixed !important;
   top: 0 !important;
   left: 0 !important;
@@ -99,6 +105,12 @@ section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
 
 [data-testid="stSidebarCollapseButton"],
 [data-testid="stSidebarCollapseButton"] > button,
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="stSidebarCollapsedControl"] > button,
+[data-testid="collapsedControl"],
+[data-testid="collapsedControl"] > button,
+[data-testid="stExpandSidebarButton"],
+[data-testid="stExpandSidebarButton"] > button,
 [data-testid="stSidebarHeader"] button,
 button[aria-label*="sidebar" i],
 button[title*="sidebar" i] {
@@ -124,6 +136,7 @@ button[title*="sidebar" i] {
 }
 
 [data-testid="stSidebarCollapsedControl"],
+[data-testid="collapsedControl"],
 [data-testid="stExpandSidebarButton"] {
   position: fixed !important;
   top: 0.55rem !important;
@@ -146,6 +159,7 @@ button[title*="sidebar" i] {
 [data-testid="stSidebarCollapseButton"] svg,
 [data-testid="stExpandSidebarButton"] svg,
 [data-testid="stSidebarCollapsedControl"] svg,
+[data-testid="collapsedControl"] svg,
 [data-testid="stSidebarHeader"] svg,
 [data-testid="stSidebarHeader"] [data-testid="stIconMaterial"] {
   width: 19px !important;
@@ -163,8 +177,8 @@ section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
   flex-direction: column !important;
   flex: 1 1 0% !important;
   min-height: 0 !important;
-  height: 100% !important;
-  max-height: 100% !important;
+  height: auto !important;
+  max-height: none !important;
   overflow: hidden !important;
 }
 
@@ -174,8 +188,8 @@ section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div {
   flex-direction: column !important;
   flex: 1 1 0% !important;
   min-height: 0 !important;
-  height: 100% !important;
-  max-height: 100% !important;
+  height: auto !important;
+  max-height: none !important;
   gap: 0.14rem !important;
   overflow: hidden !important;
 }
@@ -207,6 +221,7 @@ section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sid
   flex-direction: column !important;
   flex: 1 1 0% !important;
   min-height: 0 !important;
+  max-height: none !important;
   overflow: hidden !important;
 }
 
@@ -236,6 +251,7 @@ section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sid
 section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sidebar_footer),
 .st-key-sidebar_footer {
   flex: 0 0 auto !important;
+  min-height: min-content !important;
   margin-top: auto !important;
   padding: 0.45rem 0.25rem max(0.35rem, env(safe-area-inset-bottom)) !important;
   background: var(--side, #111724) !important;

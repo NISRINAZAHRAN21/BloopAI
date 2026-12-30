@@ -196,7 +196,7 @@ profile.setdefault("font", "Normal")
 profile.setdefault("simple", False)
 profile.setdefault("animations", True)
 
-# CSS utama (termasuk assets/styles.css dan sidebar_guard) cukup di-load SEKALI lewat style()
+# CSS utama, termasuk assets/styles.css, cukup di-load lewat style()
 style(ss.mode, profile["theme"], profile["font"])
 
 st.markdown(
@@ -210,112 +210,7 @@ st.markdown(
             margin-inline: auto !important;
         }
 
-        /* 1. Rantai flexbox sidebar agar footer akun TIDAK PERNAH ke-crop saat zoom in */
-        [data-testid="stSidebar"] {
-            height: 100dvh !important;
-            max-height: 100dvh !important;
-            overflow: hidden !important;
-        }
-        [data-testid="stSidebar"] > div:first-child,
-        [data-testid="stSidebarContent"] {
-            display: flex !important;
-            flex-direction: column !important;
-            height: 100% !important;
-            max-height: 100% !important;
-            min-height: 0 !important;
-            overflow: hidden !important;
-        }
-        [data-testid="stSidebarHeader"] {
-            flex: 0 0 auto !important;
-            min-height: 2.6rem !important;
-            display: flex !important;
-            justify-content: flex-end !important;
-            align-items: center !important;
-            padding: 0.25rem 0.5rem 0 !important;
-            background: var(--side, #111724) !important;
-            z-index: 999998 !important;
-        }
-        [data-testid="stSidebarUserContent"] {
-            flex: 1 1 auto !important;
-            min-height: 0 !important;
-            display: flex !important;
-            flex-direction: column !important;
-            overflow: hidden !important;
-            padding: 0 0.75rem 0.5rem 0.75rem !important;
-        }
-        [data-testid="stSidebarUserContent"] > div {
-            flex: 1 1 auto !important;
-            min-height: 0 !important;
-            display: flex !important;
-            flex-direction: column !important;
-            overflow: hidden !important;
-        }
-        .st-key-sidebar_fixed_top {
-            flex: 0 0 auto !important;
-        }
-        .st-key-side_scroll_area {
-            flex: 1 1 auto !important;
-            min-height: 0 !important;
-            overflow-y: auto !important;
-            overflow-x: hidden !important;
-            padding-right: 0.15rem !important;
-        }
-        .st-key-sidebar_footer {
-            flex: 0 0 auto !important;
-            margin-top: auto !important;
-            padding-top: 0.45rem !important;
-            padding-bottom: 0.25rem !important;
-            border-top: 1px solid var(--edge, #23324d) !important;
-            background: var(--side, #111724) !important;
-        }
-
-        /* 2. Paksa tombol close/open sidebar selalu muncul & bisa diklik */
-        [data-testid="stHeader"] {
-            display: flex !important;
-            visibility: visible !important;
-            opacity: 1 !important;
-            position: fixed !important;
-            top: 0 !important;
-            left: 0 !important;
-            right: 0 !important;
-            height: 3.2rem !important;
-            background: transparent !important;
-            pointer-events: none !important;
-            z-index: 999990 !important;
-        }
-        [data-testid="stSidebarCollapseButton"],
-        [data-testid="stSidebarCollapseButton"] button,
-        [data-testid="stSidebarCollapsedControl"],
-        [data-testid="stSidebarCollapsedControl"] button,
-        [data-testid="collapsedControl"],
-        [data-testid="collapsedControl"] button,
-        [data-testid="stExpandSidebarButton"],
-        [data-testid="stExpandSidebarButton"] button,
-        [data-testid="stSidebarHeader"] button {
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            visibility: visible !important;
-            opacity: 1 !important;
-            pointer-events: auto !important;
-            z-index: 999999 !important;
-            color: var(--fg, #f0f4ff) !important;
-        }
-        [data-testid="stSidebarCollapsedControl"],
-        [data-testid="collapsedControl"],
-        [data-testid="stExpandSidebarButton"] {
-            position: fixed !important;
-            top: 0.55rem !important;
-            left: 0.65rem !important;
-            width: 36px !important;
-            height: 36px !important;
-            border-radius: 10px !important;
-            background: var(--surface, #161f30) !important;
-            border: 1px solid var(--edge, #334158) !important;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28) !important;
-        }
-
-        /* 3. Styling chat & studio yang sudah ada */
+        /* Chat & studio styling */
         [data-testid="stChatMessageAvatarCustom"],
         [data-testid="stChatMessageAvatarUser"],
         [data-testid="stChatMessageAvatarAssistant"],

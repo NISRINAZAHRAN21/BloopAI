@@ -19,7 +19,7 @@ def _load_logo_data_uri() -> str | None:
 
 
 def _inject_login_styles() -> None:
-    """Responsive glassmorphism card while keeping sidebar toggle clickable."""
+    """Responsive glassmorphism styling for the account flow."""
     st.markdown(
         """
         <style>
@@ -28,61 +28,6 @@ def _inject_login_styles() -> None:
             [data-testid="stStatusWidget"],
             #MainMenu,
             footer {
-                display: none !important;
-            }
-
-            /* Header transparan agar tombol sidebar tetap bisa diklik */
-            [data-testid="stHeader"] {
-                display: flex !important;
-                visibility: visible !important;
-                opacity: 1 !important;
-                position: fixed !important;
-                top: 0 !important;
-                left: 0 !important;
-                right: 0 !important;
-                height: 3.2rem !important;
-                background: transparent !important;
-                pointer-events: none !important;
-                z-index: 100000 !important;
-            }
-
-            [data-testid="stHeader"] > * {
-                pointer-events: auto !important;
-            }
-
-            /* Sidebar & tombol buka/tutup tetap tampil, responsif, dan bisa diklik */
-            [data-testid="stSidebar"],
-            [data-testid="stSidebar"] > div,
-            [data-testid="stSidebarContent"],
-            [data-testid="stSidebarCollapsedControl"],
-            [data-testid="collapsedControl"],
-            [data-testid="stExpandSidebarButton"],
-            [data-testid="stSidebarCollapseButton"],
-            [data-testid="stSidebarCollapseButton"] button {
-                display: flex !important;
-                visibility: visible !important;
-                opacity: 1 !important;
-                pointer-events: auto !important;
-                z-index: 100001 !important;
-            }
-
-            [data-testid="stSidebarCollapsedControl"],
-            [data-testid="collapsedControl"],
-            [data-testid="stExpandSidebarButton"] {
-                position: fixed !important;
-                top: 0.55rem !important;
-                left: 0.65rem !important;
-                width: 36px !important;
-                height: 36px !important;
-                border-radius: 10px !important;
-                background: var(--surface) !important;
-                border: 1px solid var(--edge) !important;
-                box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28) !important;
-            }
-
-            /* Sembunyikan mini_rail di halaman login agar tidak tumpang tindih */
-            .st-key-mini_rail,
-            .st-key-mini_rail_bottom {
                 display: none !important;
             }
 

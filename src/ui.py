@@ -239,34 +239,10 @@ def style(mode, theme, font):
         "color:var(--fg);box-shadow:var(--shadow);line-height:1.6;}"
         "[data-testid=stChatMessage]{display:none !important;}"
     )
-    sidebar_guard = (
-        "[data-testid=stHeader]{"
-        "position:fixed !important;top:0 !important;left:0 !important;right:0 !important;"
-        "height:3.2rem !important;background:transparent !important;pointer-events:none !important;z-index:1200 !important;overflow:visible !important;}"
-        "[data-testid=stSidebarHeader]{"
-        "position:sticky !important;top:0 !important;z-index:1300 !important;"
-        "display:flex !important;justify-content:flex-end !important;align-items:center !important;"
-        "padding:0.45rem 0.55rem 0.1rem !important;background:var(--side) !important;pointer-events:auto !important;}"
-        "[data-testid=stSidebarCollapseButton],[data-testid=stSidebarCollapseButton] > button,"
-        "[data-testid=stSidebarCollapsedControl],[data-testid=stSidebarCollapsedControl] > button,"
-        "[data-testid=stExpandSidebarButton],[data-testid=stExpandSidebarButton] > button,"
-        "[data-testid=stSidebarHeader] button,"
-        "button[aria-label*='sidebar' i],button[title*='sidebar' i]{"
-        "display:inline-flex !important;align-items:center !important;justify-content:center !important;"
-        "opacity:1 !important;visibility:visible !important;pointer-events:auto !important;z-index:1350 !important;}"
-        "[data-testid=stSidebarCollapsedControl],[data-testid=stExpandSidebarButton]{"
-        "position:fixed !important;top:0.55rem !important;left:0.65rem !important;"
-        "width:36px !important;height:36px !important;border-radius:10px !important;"
-        "background:var(--surface) !important;border:1px solid var(--edge) !important;}"
-        "[data-testid=stSidebar] [data-testid=stButton] > button[kind=secondary],"
-        ".st-key-side_scroll_area [data-testid=stButton] > button[kind=secondary]{"
-        "background:transparent !important;border-color:transparent !important;}"
-    )
-
     base_css_path = ASSETS / "styles.css"
     base_css = base_css_path.read_text(encoding="utf-8") if base_css_path.is_file() else ""
     st.html(
-        f'<style id="bloop-theme-style">{vars_css}{night}{gemini_bar}{fix_contrast}{chat_bubbles}{base_css}{sidebar_guard}</style>'
+        f'<style id="bloop-theme-style">{vars_css}{night}{gemini_bar}{fix_contrast}{chat_bubbles}{base_css}</style>'
     )
 
 
