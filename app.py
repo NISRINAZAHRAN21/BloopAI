@@ -196,7 +196,7 @@ st.markdown(
             display: block !important;
             min-height: auto !important;
             overflow-x: clip !important;
-            max-width: 860px !important;
+            max-width: 820px !important;
             margin-inline: auto !important;
         }
         [data-testid="stChatMessageAvatarCustom"],
@@ -206,7 +206,7 @@ st.markdown(
             display: none !important;
         }
         [data-testid="stChatMessage"] {
-            padding: 0.65rem 0.25rem !important;
+            padding: 0.5rem 0.2rem !important;
             gap: 0 !important;
             background: transparent !important;
         }
@@ -214,35 +214,35 @@ st.markdown(
             max-width: 100% !important;
         }
         .studio-composer-wrap {
-            max-width: 780px;
+            max-width: 760px;
             margin: 0 auto;
         }
         .composer-staged-row {
             display: flex;
             flex-wrap: wrap;
             gap: 0.35rem;
-            padding: 0 0.5rem 0.45rem;
+            padding: 0 0.5rem 0.38rem;
         }
         .composer-note {
             display: inline-flex;
             align-items: center;
             gap: 0.35rem;
-            font-size: 0.78rem;
-            padding: 0.22rem 0.6rem;
+            font-size: 0.76rem;
+            padding: 0.18rem 0.55rem;
             border-radius: 999px;
             background: var(--surface);
             border: 1px solid var(--edge);
             color: var(--fg);
         }
         .mode-menu-title {
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 600;
             color: var(--muted);
-            padding: 0.05rem 0.1rem 0.35rem;
+            padding: 0.05rem 0.1rem 0.3rem;
         }
         .mode-row-avatar {
-            width: 30px;
-            height: 30px;
+            width: 24px;
+            height: 24px;
             object-fit: contain;
             display: block;
             margin: 0 auto;
@@ -361,7 +361,7 @@ def render_messages(messages):
                     st.html(
                         f'<div class="chat-msg-row is-user">'
                         f'<img src="data:image/jpeg;base64,{encoded}" '
-                        f'style="max-width:100%;width:280px;border-radius:16px" alt="Lampiran">'
+                        f'style="max-width:100%;width:240px;border-radius:14px" alt="Lampiran">'
                         f'</div>'
                     )
             for doc in m.get("documents", []):
@@ -383,7 +383,7 @@ def render_messages(messages):
                 else ""
             )
             label_txt = f"{speaker} · {lvl}" if lvl else speaker
-            row_cols = st.columns([0.08, 0.92], vertical_alignment="top", gap="small")
+            row_cols = st.columns([0.065, 0.935], vertical_alignment="top", gap="small")
             with row_cols[0]:
                 st.html(
                     f'<div class="chat-msg-row is-assistant" style="--sp-color:{hex_col};">'
@@ -401,11 +401,10 @@ def render_messages(messages):
                 st.html(
                     f'<style>'
                     f'.st-key-ai_bubble_{ss.active}_{i}{{'
-                    f'max-width:min(860px,100%);padding:.82rem 1.08rem;'
-                    f'border-radius:6px 20px 20px 20px;'
-                    f'background:color-mix(in srgb,{hex_col} 9%,var(--glass));'
-                    f'border:1px solid color-mix(in srgb,{hex_col} 30%,var(--edge));'
-                    f'box-shadow:var(--shadow);}}'
+                    f'max-width:min(820px,100%);padding:.72rem 0.98rem;'
+                    f'border-radius:6px 18px 18px 18px;'
+                    f'background:color-mix(in srgb,{hex_col} 7%,var(--surface));'
+                    f'border:1px solid color-mix(in srgb,{hex_col} 22%,var(--edge));}}'
                     f'</style>'
                 )
                 for pic in m.get("images", []):
@@ -414,7 +413,7 @@ def render_messages(messages):
                         encoded = base64.b64encode(raw).decode("ascii")
                         st.html(
                             f'<img src="data:image/jpeg;base64,{encoded}" '
-                            f'style="max-width:100%;width:300px;border-radius:16px;margin-top:.35rem" alt="Lampiran">'
+                            f'style="max-width:100%;width:260px;border-radius:14px;margin-top:.35rem" alt="Lampiran">'
                         )
                 for doc in m.get("documents", []):
                     st.caption("📎 " + doc)
@@ -681,7 +680,7 @@ if _in_login_page:
 
 with st.container(key="mini_rail"):
     if _logo_icon.is_file():
-        st.image(str(_logo_icon), width=34)
+        st.image(str(_logo_icon), width=32)
     st.button("", key="rail_new", icon=":material/edit_square:", help="Obrolan baru", on_click=_rail_go_chat)
     st.button("", key="rail_academic", icon=":material/school:", help="Belajar (PDF)", on_click=_rail_toggle_academic)
     st.button("", key="rail_song", icon=":material/music_note:", help="Studio Lagu", on_click=_open_studio, args=("Lagu",))
@@ -783,7 +782,7 @@ if not _in_login_page and not on_studio:
             st.html(f'<div class="composer-staged-row">{chips}</div>')
 
         _c_file, _c_input, _c_mode, _c_voice = st.columns(
-            [0.065, 0.565, 0.28, 0.09],
+            [0.065, 0.595, 0.25, 0.09],
             vertical_alignment="center",
             gap="small",
         )
@@ -825,20 +824,12 @@ if not _in_login_page and not on_studio:
         with _c_mode:
             _cur_mode = ss.mode if ss.mode in MODE_META else "ARIN"
             _cur_label, _cur_desc = MODE_META[_cur_mode]
-            _cur_av = speaker_avatar_url(_cur_mode)
             with st.container(key="modepicker"):
-                _av_html = (
-                    f'<img class="mode-closed-avatar" src="{_cur_av}" '
-                    f'alt="{html.escape(_cur_mode)}" title="{html.escape(_cur_label)}">'
-                    if _cur_av
-                    else ""
-                )
-                st.html(f'<div class="mode-pill-inline">{_av_html}')
-                with st.popover(f"{_cur_label} ▾", use_container_width=True):
+                with st.popover(f"{_cur_mode} · {_cur_label} ▾", use_container_width=True):
                     st.html('<div class="mode-menu-title">Pilih kedalaman jawaban</div>')
                     for _m_name, (_m_lvl, _m_desc) in MODE_META.items():
                         _is_active = _m_name == _cur_mode
-                        _row_av, _row_btn = st.columns([0.18, 0.82], vertical_alignment="center", gap="small")
+                        _row_av, _row_btn = st.columns([0.16, 0.84], vertical_alignment="center", gap="small")
                         _av_url = speaker_avatar_url(_m_name)
                         with _row_av:
                             if _av_url:
@@ -857,7 +848,6 @@ if not _in_login_page and not on_studio:
                                 style(ss.mode, profile["theme"], profile["font"])
                                 st.rerun()
                             st.caption(_m_desc)
-                st.html("</div>")
 
         with _c_voice:
             voice_recorder(key=f"voice_{ss.voice_version}")
