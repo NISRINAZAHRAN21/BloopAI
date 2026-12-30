@@ -1,4 +1,4 @@
-/* BloopAI: sidebar & mini-rail aman, tidak hilang total */
+/* BloopAI: sticky non-scrolling header actions & account footer, scrollable chat list, visible auth sidebar. */
 html { font-size: var(--base-size, 15px) !important; }
 
 [data-testid="stAppViewContainer"],
@@ -45,7 +45,7 @@ html { font-size: var(--base-size, 15px) !important; }
   background: var(--bg, #091120) !important;
 }
 
-/* Sidebar terbuka (default) */
+/* Sidebar terbuka */
 section[data-testid="stSidebar"],
 [data-testid="stSidebar"] {
   background: var(--side, #0b1426) !important;
@@ -55,12 +55,14 @@ section[data-testid="stSidebar"],
   min-width: 256px !important;
   max-width: 312px !important;
   height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
   z-index: 120 !important;
   box-shadow: none !important;
   transform: none !important;
 }
 
-/* Saat sidebar tertutup: sembunyikan sidebar saja, JANGAN matikan tombol expand */
+/* Saat sidebar tertutup */
 section[data-testid="stSidebar"][aria-expanded="false"],
 [data-testid="stSidebar"][aria-expanded="false"] {
   display: none !important;
@@ -75,6 +77,7 @@ section[data-testid="stSidebar"] > div,
 [data-testid="stSidebarContent"] {
   background: var(--side, #0b1426) !important;
   height: 100% !important;
+  max-height: 100dvh !important;
   display: flex !important;
   flex-direction: column !important;
   overflow: hidden !important;
@@ -82,20 +85,26 @@ section[data-testid="stSidebar"] > div,
 }
 
 [data-testid="stSidebarHeader"] {
+  position: relative !important;
   padding: 0.55rem 0.7rem 0.25rem !important;
-  min-height: 2.9rem !important;
+  min-height: 3rem !important;
   display: flex !important;
   align-items: center !important;
   justify-content: flex-end !important;
   flex-shrink: 0 !important;
   background: var(--side, #0b1426) !important;
+  z-index: 150 !important;
 }
 [data-testid="stHeader"] [data-testid="stLogo"],
 [data-testid="stSidebarHeader"] [data-testid="stLogo"] { display: none !important; }
 
 /* Tombol << di dalam sidebar */
 [data-testid="stSidebarCollapseButton"],
-[data-testid="stSidebarCollapseButton"] button {
+[data-testid="stSidebarCollapseButton"] > button,
+[data-testid="stSidebarHeader"] button[kind="headerNoPadding"],
+[data-testid="stSidebarHeader"] [data-testid="baseButton-headerNoPadding"] {
+  position: relative !important;
+  z-index: 160 !important;
   opacity: 1 !important;
   visibility: visible !important;
   pointer-events: auto !important;
@@ -112,12 +121,22 @@ section[data-testid="stSidebar"] > div,
   background: color-mix(in srgb, var(--fg, #e6edf7) 8%, transparent) !important;
   border: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 14%, transparent) !important;
 }
+[data-testid="stSidebarCollapseButton"] button > *,
+[data-testid="stSidebarCollapseButton"] button span,
+[data-testid="stSidebarCollapseButton"] button svg {
+  margin: 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
 
+/* Sidebar body: terkunci dari scroll global agar bagian atas & footer tetap diam */
 [data-testid="stSidebarUserContent"] {
   flex: 1 1 auto !important;
   min-height: 0 !important;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
   padding: 0.2rem 0.65rem 0.45rem !important;
   display: flex !important;
   flex-direction: column !important;
@@ -126,13 +145,37 @@ section[data-testid="stSidebar"] > div,
 }
 [data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] {
   flex: 1 1 auto !important;
-  min-height: 100% !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  overflow: hidden !important;
   display: flex !important;
   flex-direction: column !important;
-  gap: 0.25rem !important;
+  gap: 0.22rem !important;
 }
-.st-key-sidebar_logo_wrap { margin: 0 0 0.45rem 0 !important; }
+.st-key-sidebar_logo_wrap { margin: 0 0 0.35rem 0 !important; flex-shrink: 0 !important; }
 .st-key-sidebar_logo_wrap img { max-height: 32px !important; width: auto !important; object-fit: contain !important; }
+
+/* Bagian yang dikunci (tidak boleh di-scroll): Masuk, Percakapan baru, Belajar, Akun */
+.st-key-open_login,
+.st-key-side_new_chat,
+.st-key-side_academic,
+.st-key-back_to_chat,
+.st-key-sidebar_footer {
+  flex-shrink: 0 !important;
+  overflow: hidden !important;
+  touch-action: none !important;
+  overscroll-behavior: contain !important;
+}
+
+/* Area yang boleh di-scroll di dalam sidebar: Studio, Cari obrolan, dan daftar chat */
+.st-key-side_scroll_area {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain !important;
+  padding-right: 2px;
+}
 
 /* Main area */
 [data-testid="stMain"] {
@@ -145,182 +188,122 @@ section[data-testid="stSidebar"] > div,
   box-shadow: none !important;
 }
 
-/* Mini-rail: hanya tampil saat sidebar tertutup */
+/* Mini-rail: no-scroll, hanya tampil saat sidebar tertutup */
 .st-key-mini_rail,
 .st-key-mini_rail_bottom {
   display: none !important;
 }
 
 [data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) .st-key-mini_rail {
-  position: fixed !important;
-  left: 0 !important;
-  top: 0 !important;
-  bottom: 0 !important;
-  height: 100dvh !important;
-  width: 60px !important;
-  z-index: 130 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  gap: 0.42rem !important;
+  position: fixed !important; left: 0 !important; top: 0 !important; bottom: 0 !important;
+  height: 100dvh !important; width: 60px !important; z-index: 130 !important;
+  display: flex !important; flex-direction: column !important; align-items: center !important; gap: 0.42rem !important;
   padding: 0.75rem 0 6.5rem !important;
+  overflow: hidden !important;
   background: var(--side, #0b1426) !important;
   border-right: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
   box-shadow: none !important;
 }
-
 [data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) .st-key-mini_rail > div,
 [data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) .st-key-mini_rail [data-testid="stVerticalBlock"],
 [data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) .st-key-mini_rail [data-testid="stElementContainer"] {
-  width: 100% !important;
-  display: flex !important;
-  justify-content: center !important;
-  align-items: center !important;
+  width: 100% !important; display: flex !important; justify-content: center !important; align-items: center !important;
 }
-
 [data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) .st-key-mini_rail_bottom {
-  position: fixed !important;
-  left: 0 !important;
-  bottom: 1rem !important;
-  width: 60px !important;
-  z-index: 131 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 0.45rem !important;
+  position: fixed !important; left: 0 !important; bottom: 1rem !important; width: 60px !important;
+  z-index: 131 !important; display: flex !important; flex-direction: column !important;
+  align-items: center !important; justify-content: center !important; gap: 0.45rem !important;
 }
-
 [data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) .st-key-mini_rail_bottom > div,
 [data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) .st-key-mini_rail_bottom [data-testid="stVerticalBlock"],
 [data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) .st-key-mini_rail_bottom [data-testid="stElementContainer"] {
-  width: 100% !important;
-  display: flex !important;
-  justify-content: center !important;
-  align-items: center !important;
+  width: 100% !important; display: flex !important; justify-content: center !important; align-items: center !important;
 }
-
 [data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) [data-testid="stMain"] {
-  margin-left: 60px !important;
-  width: calc(100vw - 60px) !important;
+  margin-left: 60px !important; width: calc(100vw - 60px) !important;
 }
-
 @media (max-width: 768px) {
   [data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) [data-testid="stMain"] {
-    margin-left: 0 !important;
-    width: 100vw !important;
+    margin-left: 0 !important; width: 100vw !important;
   }
 }
 
-.rail-logo-wrap {
-  display: flex !important;
-  justify-content: center !important;
-  align-items: center !important;
-  width: 100% !important;
-  margin: 0.1rem 0 !important;
-}
-.rail-logo-wrap img {
-  width: 32px !important;
-  height: 32px !important;
-  object-fit: contain !important;
-  pointer-events: none !important;
-}
+.rail-logo-wrap { display: flex !important; justify-content: center !important; align-items: center !important; width: 100% !important; margin: 0.1rem 0 !important; }
+.rail-logo-wrap img { width: 32px !important; height: 32px !important; object-fit: contain !important; pointer-events: none !important; }
 
 .st-key-mini_rail [data-testid="stButton"] button,
 .st-key-mini_rail [data-testid="stPopoverButton"] {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 38px !important;
-  min-width: 38px !important;
-  height: 38px !important;
-  min-height: 38px !important;
-  padding: 0 !important;
-  border-radius: 50% !important;
-  background: transparent !important;
-  border: 1px solid transparent !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  width: 38px !important; min-width: 38px !important; height: 38px !important; min-height: 38px !important;
+  padding: 0 !important; border-radius: 50% !important; background: transparent !important; border: 1px solid transparent !important;
   margin: 0 auto !important;
 }
 
 .rail-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--accent, #3b82f6);
-  color: #ffffff;
-  font-size: 0.82rem;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto !important;
-  flex-shrink: 0;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--accent, #3b82f6); color: #ffffff; font-size: 0.8rem; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
 
-/* Tombol expand bawaan Streamlit: terlihat & bisa diklik kalau sidebar tertutup */
+/* Tombol expand bawaan Streamlit saat sidebar tertutup */
 [data-testid="stSidebarCollapsedControl"],
 [data-testid="stExpandSidebarButton"] {
-  position: fixed !important;
-  top: 0.75rem !important;
-  left: 11px !important;
-  width: 38px !important;
-  height: 38px !important;
-  z-index: 160 !important;
-  opacity: 0.01 !important;
-  cursor: pointer !important;
+  position: fixed !important; top: 0.75rem !important; left: 11px !important;
+  width: 38px !important; height: 38px !important; z-index: 160 !important; opacity: 0.01 !important; cursor: pointer !important;
 }
 
-/* Hide extra popover chevrons */
+/* Sembunyikan chevron/panah ekstra pada tombol popover akun & mini-rail */
 .st-key-sidebar_footer [data-testid="stPopoverButton"] [data-testid="stPopoverChevron"],
 .st-key-mini_rail [data-testid="stPopoverButton"] [data-testid="stPopoverChevron"],
-.st-key-sidebar_footer [data-testid="stPopoverButton"] svg:not(:first-child),
-.st-key-mini_rail [data-testid="stPopoverButton"] svg:not(:first-child) { display: none !important; }
+.st-key-sidebar_footer [data-testid="stPopoverButton"] svg:last-child,
+.st-key-mini_rail [data-testid="stPopoverButton"] svg:last-child {
+  display: none !important;
+}
 
-/* Sidebar Footer: rata kiri penuh */
+/* Sidebar Footer: selalu di bawah, TIDAK bisa di-scroll, rata kiri penuh */
 .st-key-sidebar_footer {
   margin-top: auto !important;
   position: sticky !important;
   bottom: 0 !important;
-  z-index: 20 !important;
-  padding: 0.55rem 0.15rem 0.25rem !important;
+  z-index: 30 !important;
+  padding: 0.55rem 0.25rem 0.25rem !important;
   background: var(--side, #0b1426) !important;
   border-top: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent);
-  flex-shrink: 0 !important;
 }
-.st-key-sidebar_footer [data-testid="stHorizontalBlock"] {
+.sidebar-footer-bar {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  gap: 0.45rem !important;
-  flex-wrap: nowrap !important;
+  gap: 0.55rem !important;
+  width: 100% !important;
+  overflow: hidden !important;
 }
-.st-key-sidebar_footer [data-testid="stColumn"] { padding: 0 !important; margin: 0 !important; min-width: 0 !important; }
 .sidebar-profile-row {
   display: flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
-  gap: 0.55rem !important;
-  width: 100% !important;
+  gap: 0.6rem !important;
   min-width: 0 !important;
+  flex: 1 1 auto !important;
 }
 .sidebar-profile-meta {
   display: flex !important;
   flex-direction: column !important;
   align-items: flex-start !important;
   min-width: 0 !important;
-  line-height: 1.18 !important;
+  line-height: 1.2 !important;
   text-align: left !important;
 }
-.sidebar-profile-name { font-size: 0.82rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
-.sidebar-profile-sub { font-size: 0.7rem; color: var(--muted, #94a3b8); text-align: left; }
+.sidebar-profile-name { font-size: 0.84rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.sidebar-profile-sub { font-size: 0.72rem; color: var(--muted, #94a3b8); text-align: left; }
 .st-key-sidebar_footer [data-testid="stPopoverButton"] {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  width: 32px !important;
-  min-width: 32px !important;
-  height: 32px !important;
-  min-height: 32px !important;
+  width: 34px !important;
+  min-width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
   padding: 0 !important;
   border-radius: 50% !important;
   background: transparent !important;
@@ -345,58 +328,15 @@ section[data-testid="stSidebar"] > div,
 [data-testid="stCaptionContainer"] p, .hero p { color: var(--muted, #94a3b8) !important; }
 
 /* --- Hero & Mascots --- */
-.hero {
-  text-align: center;
-  padding: clamp(0.6rem, 2.4vh, 1.35rem) 0 .35rem;
-  margin-bottom: 0.45rem;
-}
-.hero h1 {
-  font-size: clamp(1.4rem, 2.7vw, 2.15rem);
-  letter-spacing: -.03em;
-  line-height: 1.2;
-  margin: 0 auto 0.8rem;
-  font-weight: 500;
-}
-.welcome-art img, .welcome-still {
-  display: block;
-  margin: auto;
-  max-width: 100%;
-  height: auto;
-  border-radius: 23%;
-  box-shadow: var(--shadow);
-}
+.hero { text-align: center; padding: clamp(0.6rem, 2.4vh, 1.35rem) 0 .35rem; margin-bottom: 0.45rem; }
+.hero h1 { font-size: clamp(1.4rem, 2.7vw, 2.15rem); letter-spacing: -.03em; line-height: 1.2; margin: 0 auto 0.8rem; font-weight: 500; }
+.welcome-art img, .welcome-still { display: block; margin: auto; max-width: 100%; height: auto; border-radius: 23%; box-shadow: var(--shadow); }
 .welcome-art img { width: clamp(96px, 14vh, 144px); }
 .welcome-still { width: min(100%, 260px); }
 
-.bloop-idle-row {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: end;
-  justify-items: center;
-  gap: clamp(8px, 1.2vw, 14px);
-  width: min(100%, 520px);
-  margin: 0 auto;
-  padding: 0.15rem 0 0.35rem;
-}
-.mascot-idle-frame {
-  position: relative;
-  width: 100%;
-  max-width: clamp(76px, 10.5vw, 112px);
-  aspect-ratio: 1 / 1;
-  transform-origin: center bottom;
-  will-change: transform;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-.mascot-idle-frame img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-drag: none;
-}
+.bloop-idle-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; justify-items: center; gap: clamp(8px, 1.2vw, 14px); width: min(100%, 520px); margin: 0 auto; padding: 0.15rem 0 0.35rem; }
+.mascot-idle-frame { position: relative; width: 100%; max-width: clamp(76px, 10.5vw, 112px); aspect-ratio: 1 / 1; transform-origin: center bottom; will-change: transform; user-select: none; -webkit-user-drag: none; }
+.mascot-idle-frame img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .glass-sheen { display: none; }
 .shini-idle { animation: shini-breathe 5.4s ease-in-out infinite; }
 .arin-idle  { animation: arin-jelly 4.7s ease-in-out -1.2s infinite; }
@@ -414,56 +354,37 @@ section[data-testid="stSidebar"] > div,
 [data-testid="stTextArea"] textarea,
 [data-baseweb="base-input"] input,
 [data-baseweb="base-input"] textarea {
-  color: var(--fg, #e6edf7) !important;
-  background: var(--surface, #111b2e) !important;
-  caret-color: var(--accent, #3b82f6);
+  color: var(--fg, #e6edf7) !important; background: var(--surface, #111b2e) !important; caret-color: var(--accent, #3b82f6);
 }
 [data-testid="stChatInput"] textarea::placeholder, input::placeholder, textarea::placeholder { color: var(--muted, #94a3b8) !important; opacity: 1; }
-[data-baseweb="select"] > div,
-[data-baseweb="input"],
-[data-baseweb="base-input"],
-[data-baseweb="textarea"] {
-  background: var(--surface, #111b2e) !important;
-  border-color: var(--edge, #23324d) !important;
-  color: var(--fg, #e6edf7) !important;
+[data-baseweb="select"] > div, [data-baseweb="input"], [data-baseweb="base-input"], [data-baseweb="textarea"] {
+  background: var(--surface, #111b2e) !important; border-color: var(--edge, #23324d) !important; color: var(--fg, #e6edf7) !important;
 }
 [data-baseweb="popover"], [data-baseweb="menu"], [data-testid="stPopoverBody"], [data-testid="stDialog"] [role="dialog"] {
-  background: var(--surface, #111b2e) !important;
-  color: var(--fg, #e6edf7) !important;
+  background: var(--surface, #111b2e) !important; color: var(--fg, #e6edf7) !important;
 }
 [role="option"] { background: var(--surface, #111b2e) !important; color: var(--fg, #e6edf7) !important; }
 [role="option"]:hover, [aria-selected="true"] { background: color-mix(in srgb, var(--accent, #3b82f6) 20%, var(--surface, #111b2e)) !important; }
 
 button, [data-testid="stLinkButton"] a { border-radius: .85rem !important; color: var(--fg, #e6edf7) !important; min-height: 2.2rem; }
-[data-testid="stButton"] button,
-[data-testid="stDownloadButton"] button,
-[data-testid="stLinkButton"] a,
-[data-testid="stPopoverButton"] {
-  background: var(--surface, #111b2e) !important;
-  border: 1px solid var(--edge, #23324d) !important;
-  color: var(--fg, #e6edf7) !important;
+[data-testid="stButton"] button, [data-testid="stDownloadButton"] button, [data-testid="stLinkButton"] a, [data-testid="stPopoverButton"] {
+  background: var(--surface, #111b2e) !important; border: 1px solid var(--edge, #23324d) !important; color: var(--fg, #e6edf7) !important;
 }
 [data-testid="stButton"] button[kind="primary"], [data-testid="stChatInputSubmitButton"] {
-  background: color-mix(in srgb, var(--accent, #3b82f6) 26%, var(--surface, #111b2e)) !important;
-  border: 1px solid var(--accent, #3b82f6) !important;
-  color: var(--fg, #e6edf7) !important;
+  background: color-mix(in srgb, var(--accent, #3b82f6) 26%, var(--surface, #111b2e)) !important; border: 1px solid var(--accent, #3b82f6) !important; color: var(--fg, #e6edf7) !important;
 }
 
 /* Sidebar nav */
-[data-testid="stSidebar"] button,
-[data-testid="stSidebar"] [data-testid="stButton"] > button {
+[data-testid="stSidebar"] button, [data-testid="stSidebar"] [data-testid="stButton"] > button {
   background: transparent !important; border: 1px solid transparent !important; box-shadow: none !important;
   justify-content: flex-start !important; text-align: left !important; gap: 0.55rem !important;
   white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
   font-size: 0.82rem !important; padding-inline: 0.65rem !important; min-height: 2.15rem !important; border-radius: 0.72rem !important;
 }
-[data-testid="stSidebar"] [data-testid="stButton"] > button:hover {
-  background: color-mix(in srgb, var(--accent, #3b82f6) 12%, transparent) !important;
-}
+[data-testid="stSidebar"] [data-testid="stButton"] > button:hover { background: color-mix(in srgb, var(--accent, #3b82f6) 12%, transparent) !important; }
 [data-testid="stSidebar"] [data-testid="stButton"] > button[kind="primary"] {
   background: color-mix(in srgb, var(--accent, #3b82f6) 22%, var(--surface, #111b2e)) !important;
-  border-color: color-mix(in srgb, var(--accent, #3b82f6) 70%, transparent) !important;
-  font-weight: 600 !important;
+  border-color: color-mix(in srgb, var(--accent, #3b82f6) 70%, transparent) !important; font-weight: 600 !important;
 }
 [data-testid="stSidebar"] [data-testid="stTextInput"] > div > div { border-radius: 999px !important; }
 
@@ -475,10 +396,7 @@ button, [data-testid="stLinkButton"] a { border-radius: .85rem !important; color
   background: color-mix(in srgb, var(--accent, #3b82f6) 14%, var(--surface, #111b2e));
   border: 1px solid color-mix(in srgb, var(--accent, #3b82f6) 28%, var(--edge, #23324d)); color: var(--fg, #e6edf7); line-height: 1.55;
 }
-.chat-avatar-badge {
-  width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
-  border: 1px solid var(--sp-color, var(--accent, #3b82f6)); overflow: hidden; background: var(--surface, #111b2e);
-}
+.chat-avatar-badge { width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0; border: 1px solid var(--sp-color, var(--accent, #3b82f6)); overflow: hidden; background: var(--surface, #111b2e); }
 .chat-avatar-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .chat-speaker-tag { font-size: 0.72rem; font-weight: 600; color: var(--sp-color, var(--muted, #94a3b8)); margin-bottom: 0.18rem; }
 
@@ -494,13 +412,9 @@ button, [data-testid="stLinkButton"] a { border-radius: .85rem !important; color
 
 /* Single-Row Composer */
 .st-key-composer {
-  background: var(--surface, #111b2e) !important;
-  border: 1px solid var(--edge, #23324d) !important;
-  border-radius: 999px !important;
-  padding: 0.24rem 0.45rem 0.24rem 0.5rem !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14) !important;
-  max-width: 740px !important;
-  margin: 0 auto !important;
+  background: var(--surface, #111b2e) !important; border: 1px solid var(--edge, #23324d) !important;
+  border-radius: 999px !important; padding: 0.24rem 0.45rem 0.24rem 0.5rem !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14) !important; max-width: 740px !important; margin: 0 auto !important;
 }
 .st-key-composer [data-testid="stHorizontalBlock"] { align-items: center !important; gap: 0.28rem !important; }
 .st-key-composer [data-testid="stChatInput"],
@@ -514,10 +428,7 @@ button, [data-testid="stLinkButton"] a { border-radius: .85rem !important; color
 .st-key-composer:has([data-testid="stChatInput"] textarea:placeholder-shown) [data-testid="stChatInputSubmitButton"] { opacity: 0.45 !important; }
 
 /* Mode pill */
-.st-key-modepicker [data-testid="stPopoverButton"] {
-  min-height: 2rem !important; height: 2rem !important;
-  font-size: 0.8rem !important; font-weight: 600 !important; white-space: nowrap !important;
-}
+.st-key-modepicker [data-testid="stPopoverButton"] { min-height: 2rem !important; height: 2rem !important; font-size: 0.8rem !important; font-weight: 600 !important; white-space: nowrap !important; }
 
 /* Upload [+] bulat */
 .st-key-composer_direct_upload [data-testid="stFileUploaderDropzone"] {

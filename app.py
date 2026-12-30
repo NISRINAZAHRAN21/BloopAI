@@ -195,6 +195,23 @@ st.markdown(
         [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
             text-align: left !important;
         }
+        .st-key-sidebar_footer > div,
+        .st-key-sidebar_footer [data-testid="stVerticalBlock"] {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 0.45rem !important;
+            width: 100% !important;
+        }
+        .st-key-sidebar_footer [data-testid="stElementContainer"]:first-child {
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+        }
+        .st-key-sidebar_footer [data-testid="stElementContainer"]:last-child {
+            flex: 0 0 auto !important;
+            width: auto !important;
+        }
         .main .block-container {
             display: block !important;
             min-height: auto !important;
@@ -642,58 +659,58 @@ with st.sidebar:
             width="stretch",
             on_click=_rail_toggle_academic,
         )
-        st.caption("Studio")
-        for kind, ic in (("Lagu", ":material/music_note:"), ("Gambar", ":material/image:"), ("Video", ":material/movie:")):
-            st.button(
-                kind,
-                icon=ic,
-                key=f"side_studio_{kind.lower()}",
-                type="primary" if ss.nav_view == f"studio_{kind}" else "secondary",
-                width="stretch",
-                on_click=_open_studio,
-                args=(kind,),
-            )
 
-        query = st.text_input("Cari obrolan", placeholder="Cari obrolan…", label_visibility="collapsed", key="side_search_input")
-        for title, pinned in [("Disematkan", True), ("Semua", False)]:
-            group = [
-                c for c in db["chats"]
-                if c.get("pinned", False) == pinned
-                and bool(c.get("messages"))
-                and query.casefold() in c["title"].casefold()
-            ]
-            if group:
-                st.caption(title)
-                for ch in group[:30]:
-                    _active = ch["id"] == ss.active and ss.nav_view == "chat"
-                    if st.button(
-                        ch["title"],
-                        key="open_" + ch["id"],
-                        type="primary" if _active else "secondary",
-                        width="stretch",
-                    ):
-                        ss.active = ch["id"]
-                        ss.error = ""
-                        ss.panel = "Obrolan"
-                        ss.docs_only = False
-                        ss.nav_view = "chat"
-                        st.rerun()
+        with st.container(key="side_scroll_area"):
+            st.caption("Studio")
+            for kind, ic in (("Lagu", ":material/music_note:"), ("Gambar", ":material/image:"), ("Video", ":material/movie:")):
+                st.button(
+                    kind,
+                    icon=ic,
+                    key=f"side_studio_{kind.lower()}",
+                    type="primary" if ss.nav_view == f"studio_{kind}" else "secondary",
+                    width="stretch",
+                    on_click=_open_studio,
+                    args=(kind,),
+                )
+
+            query = st.text_input("Cari obrolan", placeholder="Cari obrolan…", label_visibility="collapsed", key="side_search_input")
+            for title, pinned in [("Disematkan", True), ("Semua", False)]:
+                group = [
+                    c for c in db["chats"]
+                    if c.get("pinned", False) == pinned
+                    and bool(c.get("messages"))
+                    and query.casefold() in c["title"].casefold()
+                ]
+                if group:
+                    st.caption(title)
+                    for ch in group[:30]:
+                        _active = ch["id"] == ss.active and ss.nav_view == "chat"
+                        if st.button(
+                            ch["title"],
+                            key="open_" + ch["id"],
+                            type="primary" if _active else "secondary",
+                            width="stretch",
+                        ):
+                            ss.active = ch["id"]
+                            ss.error = ""
+                            ss.panel = "Obrolan"
+                            ss.docs_only = False
+                            ss.nav_view = "chat"
+                            st.rerun()
 
         with st.container(key="sidebar_footer"):
-            _fc1, _fc2 = st.columns([5.2, 1], vertical_alignment="center")
             _initials = "".join(w[0].upper() for w in profile["name"].split()[:2]) or "P"
-            with _fc1:
-                st.html(
-                    f'<div class="sidebar-profile-row">'
-                    f'<div class="rail-avatar">{_initials}</div>'
-                    f'<div class="sidebar-profile-meta">'
-                    f'<div class="sidebar-profile-name">{html.escape(profile["name"])}</div>'
-                    f'<div class="sidebar-profile-sub">{html.escape(_sub_label)}</div>'
-                    f'</div></div>'
-                )
-            with _fc2:
-                with st.popover("", icon=":material/settings:", help="Pengaturan"):
-                    _render_settings_menu("side")
+            st.html(
+                f'<div class="sidebar-footer-bar">'
+                f'<div class="sidebar-profile-row">'
+                f'<div class="rail-avatar">{_initials}</div>'
+                f'<div class="sidebar-profile-meta">'
+                f'<div class="sidebar-profile-name">{html.escape(profile["name"])}</div>'
+                f'<div class="sidebar-profile-sub">{html.escape(_sub_label)}</div>'
+                f'</div></div></div>'
+            )
+            with st.popover("", icon=":material/settings:", help="Pengaturan"):
+                _render_settings_menu("side")
 
 with st.container(key="mini_rail"):
     if _logo_icon.is_file():

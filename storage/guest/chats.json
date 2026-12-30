@@ -9,6 +9,20 @@
   },
   "chats": [
     {
+      "id": "268e22090d83423db4c3952696e012ca",
+      "title": "Buatkan prompt gambar detail (gaya visual, penca",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Buatkan prompt gambar detail (gaya visual, pencahayaan, komposisi, rasio) untuk: Sudut meja belajar penuh catatan, lampu meja, dan minuman hangat. (3D Clay / Glass, Warm pastel)",
+          "images": [],
+          "documents": []
+        }
+      ],
+      "pinned": false,
+      "date": "2026-12-30T22:00:28.246285"
+    },
+    {
       "id": "db6b41dbf6464b31ab55b9746541481b",
       "title": "Obrolan baru",
       "messages": [],
