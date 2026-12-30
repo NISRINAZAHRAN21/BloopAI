@@ -8,14 +8,14 @@ html { font-size: var(--base-size, 15px) !important; }
   background: var(--bg, #091120) !important;
 }
 
-/* Header Streamlit tetap ada di atas agar tombol toggle sidebar tidak terpotong */
+/* Header Streamlit tetap aktif agar tombol expand/collapse tidak terblokir */
 [data-testid="stHeader"] {
   background: transparent !important;
-  height: 3.25rem !important;
-  min-height: 3.25rem !important;
+  height: 3.35rem !important;
+  min-height: 3.35rem !important;
   overflow: visible !important;
   pointer-events: none !important;
-  z-index: 160 !important;
+  z-index: 260 !important;
 }
 
 [data-testid="stHeader"] > * {
@@ -48,6 +48,7 @@ html { font-size: var(--base-size, 15px) !important; }
   display: flex !important;
   flex-direction: row !important;
   width: 100vw !important;
+  min-height: 100dvh !important;
   overflow-x: hidden !important;
   background: var(--bg, #091120) !important;
 }
@@ -66,7 +67,6 @@ section[data-testid="stSidebar"],
   overflow: hidden !important;
   z-index: 120 !important;
   box-shadow: none !important;
-  transform: none !important;
 }
 
 /* Saat sidebar tertutup */
@@ -84,7 +84,7 @@ section[data-testid="stSidebar"] > div,
 section[data-testid="stSidebar"] > div:first-child,
 [data-testid="stSidebarContent"] {
   background: var(--side, #0b1426) !important;
-  height: 100dvh !important;
+  height: 100% !important;
   max-height: 100dvh !important;
   display: flex !important;
   flex-direction: column !important;
@@ -94,20 +94,20 @@ section[data-testid="stSidebar"] > div:first-child,
 
 [data-testid="stSidebarHeader"] {
   position: relative !important;
-  padding: 0.5rem 0.65rem 0.25rem !important;
+  padding: 0.55rem 0.65rem 0.25rem !important;
   min-height: 3.25rem !important;
   display: flex !important;
   align-items: center !important;
   justify-content: flex-end !important;
   flex-shrink: 0 !important;
   overflow: visible !important;
-  background: var(--side, #0b1426) !important;
-  z-index: 250 !important;
+  background: transparent !important;
+  z-index: 320 !important;
 }
 [data-testid="stHeader"] [data-testid="stLogo"],
 [data-testid="stSidebarHeader"] [data-testid="stLogo"] { display: none !important; }
 
-/* Tombol collapse (<<) & expand (>) sidebar: selalu terlihat & bisa diklik */
+/* Tombol collapse (<<) & expand (>) sidebar: semua variasi selector Streamlit */
 [data-testid="stSidebarHeader"] [data-testid="stSidebarCollapseButton"],
 [data-testid="stSidebarHeader"] [data-testid="stSidebarCollapseButton"] > button,
 [data-testid="stSidebarCollapseButton"],
@@ -117,7 +117,11 @@ section[data-testid="stSidebar"] > div:first-child,
 [data-testid="stSidebarCollapsedControl"],
 [data-testid="stSidebarCollapsedControl"] > button,
 [data-testid="stExpandSidebarButton"],
-[data-testid="stExpandSidebarButton"] > button {
+[data-testid="stExpandSidebarButton"] > button,
+section[data-testid="stSidebar"] button[aria-label*="sidebar" i],
+section[data-testid="stSidebar"] button[title*="sidebar" i],
+[data-testid="stAppViewContainer"] > div > button[aria-label*="sidebar" i],
+[data-testid="stAppViewContainer"] > div > button[title*="sidebar" i] {
   opacity: 1 !important;
   visibility: visible !important;
   pointer-events: auto !important;
@@ -125,12 +129,14 @@ section[data-testid="stSidebar"] > div:first-child,
   align-items: center !important;
   justify-content: center !important;
   color: var(--fg, #e6edf7) !important;
-  z-index: 300 !important;
+  z-index: 350 !important;
 }
 
 [data-testid="stSidebarHeader"] [data-testid="stSidebarCollapseButton"] > button,
 [data-testid="stSidebarHeader"] button[kind="headerNoPadding"],
-[data-testid="stSidebarHeader"] [data-testid="baseButton-headerNoPadding"] {
+[data-testid="stSidebarHeader"] [data-testid="baseButton-headerNoPadding"],
+section[data-testid="stSidebar"] button[aria-label*="sidebar" i],
+section[data-testid="stSidebar"] button[title*="sidebar" i] {
   position: relative !important;
   width: 36px !important;
   height: 36px !important;
@@ -139,28 +145,36 @@ section[data-testid="stSidebar"] > div:first-child,
   border-radius: 10px !important;
   padding: 0 !important;
   margin: 0 !important;
-  background: color-mix(in srgb, var(--fg, #e6edf7) 8%, transparent) !important;
-  border: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 14%, transparent) !important;
+  background: color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 18%, transparent) !important;
 }
 
 [data-testid="stSidebarCollapseButton"] svg,
 [data-testid="stExpandSidebarButton"] svg,
-[data-testid="stSidebarCollapsedControl"] svg {
+[data-testid="stSidebarCollapsedControl"] svg,
+[data-testid="stSidebarCollapseButton"] [data-testid="stIconMaterial"],
+[data-testid="stExpandSidebarButton"] [data-testid="stIconMaterial"],
+[data-testid="stSidebarCollapsedControl"] [data-testid="stIconMaterial"] {
   width: 20px !important;
   height: 20px !important;
+  font-size: 20px !important;
+  line-height: 20px !important;
   fill: currentColor !important;
-  display: block !important;
+  color: currentColor !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   margin: 0 auto !important;
 }
 
-/* Sidebar body: terkunci dari scroll global agar bagian atas & footer tetap diam */
+/* Sidebar body: flex kolom penuh agar footer akun tidak pernah terdorong keluar */
 [data-testid="stSidebarUserContent"] {
   flex: 1 1 auto !important;
   min-height: 0 !important;
-  height: 100% !important;
+  height: auto !important;
   overflow: hidden !important;
   overscroll-behavior: none !important;
-  padding: 0.2rem 0.65rem 0.45rem !important;
+  padding: 0.15rem 0.65rem 0.55rem !important;
   display: flex !important;
   flex-direction: column !important;
   font-size: 0.84rem !important;
@@ -178,7 +192,7 @@ section[data-testid="stSidebar"] > div:first-child,
 .st-key-sidebar_logo_wrap { margin: 0 0 0.35rem 0 !important; flex-shrink: 0 !important; }
 .st-key-sidebar_logo_wrap img { max-height: 32px !important; width: auto !important; object-fit: contain !important; }
 
-/* Bagian yang dikunci (tidak boleh di-scroll): Masuk, Percakapan baru, Belajar, Akun */
+/* Bagian yang dikunci (tidak boleh di-scroll) */
 .st-key-open_login,
 .st-key-side_new_chat,
 .st-key-side_academic,
@@ -189,7 +203,7 @@ section[data-testid="stSidebar"] > div:first-child,
   overscroll-behavior: contain !important;
 }
 
-/* Area yang boleh di-scroll di dalam sidebar: Studio, Cari obrolan, dan daftar chat */
+/* Area yang boleh di-scroll di dalam sidebar */
 .st-key-side_scroll_area {
   flex: 1 1 auto !important;
   min-height: 0 !important;
@@ -220,7 +234,7 @@ section[data-testid="stSidebar"] > div:first-child,
   position: fixed !important; left: 0 !important; top: 0 !important; bottom: 0 !important;
   height: 100dvh !important; width: 60px !important; z-index: 130 !important;
   display: flex !important; flex-direction: column !important; align-items: center !important; gap: 0.42rem !important;
-  padding: 3.35rem 0 6.5rem !important;
+  padding: 3.55rem 0 6.5rem !important;
   overflow: hidden !important;
   background: var(--side, #0b1426) !important;
   border-right: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
@@ -271,11 +285,11 @@ section[data-testid="stSidebar"] > div:first-child,
 [data-testid="stSidebarCollapsedControl"],
 [data-testid="stExpandSidebarButton"] {
   position: fixed !important; top: 0.6rem !important; left: 0.7rem !important;
-  width: 38px !important; height: 38px !important; z-index: 300 !important;
+  width: 38px !important; height: 38px !important; z-index: 350 !important;
   opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; cursor: pointer !important;
   border-radius: 10px !important;
-  background: color-mix(in srgb, var(--fg, #e6edf7) 8%, var(--side, #0b1426)) !important;
-  border: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 14%, transparent) !important;
+  background: color-mix(in srgb, var(--fg, #e6edf7) 10%, var(--side, #0b1426)) !important;
+  border: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 18%, transparent) !important;
 }
 
 /* Sembunyikan chevron/panah ekstra pada tombol popover akun & mini-rail */
@@ -286,15 +300,13 @@ section[data-testid="stSidebar"] > div:first-child,
   display: none !important;
 }
 
-/* Sidebar Footer: selalu di bawah, TIDAK bisa di-scroll, satu baris sejajar */
+/* Sidebar Footer: selalu terlihat di bawah, tidak terpotong */
 .st-key-sidebar_footer {
   flex-shrink: 0 !important;
   margin-top: auto !important;
-  position: sticky !important;
-  bottom: 0 !important;
   z-index: 30 !important;
   overflow: visible !important;
-  padding: 0.55rem 0.25rem 0.25rem !important;
+  padding: 0.55rem 0.25rem 0.35rem !important;
   background: var(--side, #0b1426) !important;
   border-top: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent);
 }
