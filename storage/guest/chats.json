@@ -9,6 +9,13 @@
   },
   "chats": [
     {
+      "id": "a3b46a37846443938dfcacdab1939eb6",
+      "title": "Obrolan baru",
+      "messages": [],
+      "pinned": false,
+      "date": "2026-12-30T22:45:01.055318"
+    },
+    {
       "id": "57f36ce7558c4b72b1255eb85ea899fc",
       "title": "Buatkan lirik, struktur verse/chorus, tempo, dan",
       "messages": [
@@ -24,8 +31,15 @@
     },
     {
       "id": "760f7f41132545f6823f018c197d06c5",
-      "title": "Obrolan baru",
-      "messages": [],
+      "title": "halo",
+      "messages": [
+        {
+          "role": "user",
+          "content": "halo",
+          "images": [],
+          "documents": []
+        }
+      ],
       "pinned": false,
       "date": "2026-12-30T22:06:02.288058"
     },

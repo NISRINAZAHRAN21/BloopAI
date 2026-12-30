@@ -14,7 +14,6 @@ html {
 [data-testid="stMain"],
 .stApp {
   color: var(--fg, #e6edf7);
-  background: var(--bg, #091120) !important;
 }
 
 /* Header Streamlit tetap aktif agar tombol panah buka/tutup sidebar selalu bisa diklik */
@@ -64,14 +63,13 @@ html {
   width: 100vw !important;
   min-height: 100dvh !important;
   overflow-x: hidden !important;
-  background: var(--bg, #091120) !important;
 }
 
 /* Sidebar terbuka */
 section[data-testid="stSidebar"] {
   position: relative !important;
   flex: 0 0 clamp(256px, 22vw, 312px) !important;
-  background: var(--side, #0b1426) !important;
+  background: var(--side, #111724) !important;
   border-right: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
   color: var(--fg, #e6edf7) !important;
   width: clamp(256px, 22vw, 312px) !important;
@@ -85,7 +83,7 @@ section[data-testid="stSidebar"] {
   transform: none !important;
 }
 
-/* Sidebar tertutup: sembunyikan panel lebar saja, biarkan tombol panah & mini_rail tampil */
+/* Sidebar tertutup */
 section[data-testid="stSidebar"][aria-expanded="false"] {
   display: none !important;
   width: 0 !important;
@@ -97,7 +95,7 @@ section[data-testid="stSidebar"][aria-expanded="false"] {
 section[data-testid="stSidebar"] > div,
 section[data-testid="stSidebar"] > div:first-child,
 [data-testid="stSidebarContent"] {
-  background: var(--side, #0b1426) !important;
+  background: var(--side, #111724) !important;
   height: 100dvh !important;
   max-height: 100dvh !important;
   display: flex !important;
@@ -106,11 +104,11 @@ section[data-testid="stSidebar"] > div:first-child,
   box-shadow: none !important;
 }
 
-/* Header sidebar: logo BloopAI di kiri, tombol panah collapse di kanan */
+/* Header sidebar: tombol panah collapse di kanan */
 [data-testid="stSidebarHeader"] {
   position: relative !important;
-  padding: 0.5rem 0.65rem 0.2rem !important;
-  min-height: 3.1rem !important;
+  padding: 0.45rem 0.65rem 0.15rem !important;
+  min-height: 2.85rem !important;
   display: flex !important;
   align-items: center !important;
   justify-content: flex-end !important;
@@ -171,8 +169,8 @@ button[title*="sidebar" i] {
   width: 38px !important;
   height: 38px !important;
   border-radius: 10px !important;
-  background: var(--surface, #111b2e) !important;
-  border: 1px solid var(--edge, #23324d) !important;
+  background: var(--surface, #161f30) !important;
+  border: 1px solid var(--edge, #334158) !important;
 }
 
 [data-testid="stSidebarCollapseButton"] svg,
@@ -189,44 +187,47 @@ button[title*="sidebar" i] {
   color: currentColor !important;
 }
 
-/* Isi sidebar: top menu tetap diam, scroll area di tengah, footer di bawah */
+/* Isi sidebar: flex column agar top tetap diam, tengah scroll, footer selalu kelihatan */
 [data-testid="stSidebarUserContent"] {
   flex: 1 1 auto !important;
   min-height: 0 !important;
-  height: 100% !important;
+  height: calc(100dvh - 3rem) !important;
+  max-height: calc(100dvh - 3rem) !important;
   overflow: hidden !important;
-  padding: 0.05rem 0.65rem 0.55rem !important;
+  padding: 0.1rem 0.65rem 0.55rem !important;
   display: flex !important;
   flex-direction: column !important;
   font-size: 0.84rem !important;
-  background: var(--side, #0b1426) !important;
+  background: var(--side, #111724) !important;
 }
 
 [data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] {
   flex: 1 1 auto !important;
   min-height: 0 !important;
   height: 100% !important;
+  max-height: 100% !important;
   overflow: hidden !important;
   display: flex !important;
   flex-direction: column !important;
   gap: 0.22rem !important;
 }
 
-/* Logo BloopAI di sidebar */
+/* Logo BloopAI: tidak ter-crop */
 .st-key-sidebar_logo_wrap {
-  margin: -1.85rem 0 0.35rem 0.15rem !important;
+  margin: 0 0 0.28rem 0.1rem !important;
+  padding: 0.1rem 0 !important;
   flex-shrink: 0 !important;
-  position: relative;
-  z-index: 435;
+  overflow: visible !important;
 }
 .st-key-sidebar_logo_wrap img {
   max-height: 36px !important;
   width: auto !important;
+  max-width: 100% !important;
   object-fit: contain !important;
   display: block;
 }
 
-/* Menu atas yang terkunci (tidak ikut scroll) */
+/* Menu atas yang terkunci */
 .st-key-open_login,
 .st-key-side_new_chat,
 .st-key-side_academic,
@@ -237,13 +238,14 @@ button[title*="sidebar" i] {
 /* Area scroll khusus Studio + Cari obrolan + Riwayat */
 .st-key-side_scroll_area {
   flex: 1 1 auto !important;
-  min-height: 0 !important;
+  min-height: 120px !important;
+  max-height: calc(100dvh - 17.5rem) !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
   overscroll-behavior: contain !important;
   padding-right: 4px;
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--fg, #e6edf7) 20%, transparent) transparent;
+  scrollbar-color: color-mix(in srgb, var(--fg, #e6edf7) 22%, transparent) transparent;
 }
 
 .st-key-side_scroll_area::-webkit-scrollbar {
@@ -251,18 +253,18 @@ button[title*="sidebar" i] {
 }
 
 .st-key-side_scroll_area::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--fg, #e6edf7) 20%, transparent);
+  background: color-mix(in srgb, var(--fg, #e6edf7) 22%, transparent);
   border-radius: 999px;
 }
 
 /* Footer akun: selalu terlihat di paling bawah */
 .st-key-sidebar_footer {
-  flex-shrink: 0 !important;
+  flex: 0 0 auto !important;
   margin-top: auto !important;
   z-index: 30 !important;
   overflow: visible !important;
   padding: 0.55rem 0.25rem 0.2rem !important;
-  background: var(--side, #0b1426) !important;
+  background: var(--side, #111724) !important;
   border-top: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent);
 }
 
@@ -306,7 +308,7 @@ button[title*="sidebar" i] {
 }
 .sidebar-profile-sub {
   font-size: 0.72rem;
-  color: var(--muted, #94a3b8);
+  color: var(--muted, #b8c6dc);
 }
 
 .st-key-sidebar_footer [data-testid="stPopoverButton"] {
@@ -341,7 +343,7 @@ button[title*="sidebar" i] {
   align-items: center !important;
   gap: 0.45rem !important;
   padding: 3.6rem 0 5.5rem !important;
-  background: var(--side, #0b1426) !important;
+  background: var(--side, #111724) !important;
   border-right: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
   z-index: 210 !important;
 }
@@ -424,12 +426,11 @@ button[title*="sidebar" i] {
   flex-shrink: 0;
 }
 
-/* Main area & container */
+/* Main area & container (jangan override background radial-gradient dari src/ui.py) */
 [data-testid="stMain"] {
   flex: 1 1 auto !important;
   min-width: 0 !important;
   width: 100% !important;
-  background: var(--bg, #091120) !important;
   box-shadow: none !important;
 }
 
@@ -459,7 +460,7 @@ h4 {
 }
 [data-testid="stCaptionContainer"] p,
 .hero p {
-  color: var(--muted, #94a3b8) !important;
+  color: var(--muted, #b8c6dc) !important;
 }
 
 /* Hero & Mascots */
@@ -534,37 +535,37 @@ h4 {
 [data-baseweb="base-input"] input,
 [data-baseweb="base-input"] textarea {
   color: var(--fg, #e6edf7) !important;
-  background: var(--surface, #111b2e) !important;
+  background: var(--surface, #161f30) !important;
   caret-color: var(--accent, #3b82f6);
 }
 [data-testid="stChatInput"] textarea::placeholder,
 input::placeholder,
 textarea::placeholder {
-  color: var(--muted, #94a3b8) !important;
+  color: var(--muted, #b8c6dc) !important;
   opacity: 1;
 }
 [data-baseweb="select"] > div,
 [data-baseweb="input"],
 [data-baseweb="base-input"],
 [data-baseweb="textarea"] {
-  background: var(--surface, #111b2e) !important;
-  border-color: var(--edge, #23324d) !important;
+  background: var(--surface, #161f30) !important;
+  border-color: var(--edge, #334158) !important;
   color: var(--fg, #e6edf7) !important;
 }
 [data-baseweb="popover"],
 [data-baseweb="menu"],
 [data-testid="stPopoverBody"],
 [data-testid="stDialog"] [role="dialog"] {
-  background: var(--surface, #111b2e) !important;
+  background: var(--surface, #161f30) !important;
   color: var(--fg, #e6edf7) !important;
 }
 [role="option"] {
-  background: var(--surface, #111b2e) !important;
+  background: var(--surface, #161f30) !important;
   color: var(--fg, #e6edf7) !important;
 }
 [role="option"]:hover,
 [aria-selected="true"] {
-  background: color-mix(in srgb, var(--accent, #3b82f6) 20%, var(--surface, #111b2e)) !important;
+  background: color-mix(in srgb, var(--accent, #3b82f6) 20%, var(--surface, #161f30)) !important;
 }
 
 button,
@@ -577,13 +578,13 @@ button,
 [data-testid="stDownloadButton"] button,
 [data-testid="stLinkButton"] a,
 [data-testid="stPopoverButton"] {
-  background: var(--surface, #111b2e) !important;
-  border: 1px solid var(--edge, #23324d) !important;
+  background: var(--surface, #161f30) !important;
+  border: 1px solid var(--edge, #334158) !important;
   color: var(--fg, #e6edf7) !important;
 }
 [data-testid="stButton"] button[kind="primary"],
 [data-testid="stChatInputSubmitButton"] {
-  background: color-mix(in srgb, var(--accent, #3b82f6) 26%, var(--surface, #111b2e)) !important;
+  background: color-mix(in srgb, var(--accent, #3b82f6) 26%, var(--surface, #161f30)) !important;
   border: 1px solid var(--accent, #3b82f6) !important;
   color: var(--fg, #e6edf7) !important;
 }
@@ -614,11 +615,10 @@ button,
   border-color: transparent !important;
 }
 
-/* Border & fill khusus item yang sedang dipilih */
 [data-testid="stSidebar"] [data-testid="stButton"] > button[kind="primary"],
 [data-testid="stSidebar"] [data-testid="stBaseButton-primary"],
 .st-key-side_scroll_area [data-testid="stButton"] > button[kind="primary"] {
-  background: color-mix(in srgb, var(--accent, #3b82f6) 22%, var(--surface, #111b2e)) !important;
+  background: color-mix(in srgb, var(--accent, #3b82f6) 22%, var(--surface, #161f30)) !important;
   border: 1px solid color-mix(in srgb, var(--accent, #3b82f6) 75%, transparent) !important;
   font-weight: 600 !important;
 }
@@ -641,8 +641,8 @@ button,
   max-width: min(76%, 600px);
   padding: 0.65rem 0.95rem;
   border-radius: 1.1rem 1.1rem 0.35rem 1.1rem;
-  background: color-mix(in srgb, var(--accent, #3b82f6) 14%, var(--surface, #111b2e));
-  border: 1px solid color-mix(in srgb, var(--accent, #3b82f6) 28%, var(--edge, #23324d));
+  background: color-mix(in srgb, var(--accent, #3b82f6) 14%, var(--surface, #161f30));
+  border: 1px solid color-mix(in srgb, var(--accent, #3b82f6) 28%, var(--edge, #334158));
   color: var(--fg, #e6edf7);
   line-height: 1.55;
 }
@@ -653,7 +653,7 @@ button,
   flex-shrink: 0;
   border: 1px solid var(--sp-color, var(--accent, #3b82f6));
   overflow: hidden;
-  background: var(--surface, #111b2e);
+  background: var(--surface, #161f30);
 }
 .chat-avatar-badge img {
   width: 100%;
@@ -664,7 +664,7 @@ button,
 .chat-speaker-tag {
   font-size: 0.72rem;
   font-weight: 600;
-  color: var(--sp-color, var(--muted, #94a3b8));
+  color: var(--sp-color, var(--muted, #b8c6dc));
   margin-bottom: 0.18rem;
 }
 
@@ -672,7 +672,7 @@ button,
 .settings-section-label {
   font-size: 0.68rem;
   font-weight: 600;
-  color: var(--muted, #94a3b8);
+  color: var(--muted, #b8c6dc);
   margin: 0.4rem 0 0.16rem;
 }
 [data-testid="stPopoverBody"] {
@@ -680,8 +680,8 @@ button,
   max-width: 320px !important;
   padding: 0.5rem 0.6rem !important;
   border-radius: 0.95rem !important;
-  background: var(--surface, #111b2e) !important;
-  border: 1px solid var(--edge, #23324d) !important;
+  background: var(--surface, #161f30) !important;
+  border: 1px solid var(--edge, #334158) !important;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28) !important;
 }
 [data-testid="stPopoverBody"] [data-testid="stButton"] button {
@@ -696,8 +696,8 @@ button,
 
 /* Single-Row Composer */
 .st-key-composer {
-  background: var(--surface, #111b2e) !important;
-  border: 1px solid var(--edge, #23324d) !important;
+  background: var(--surface, #161f30) !important;
+  border: 1px solid var(--edge, #334158) !important;
   border-radius: 999px !important;
   padding: 0.24rem 0.45rem 0.24rem 0.5rem !important;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14) !important;
@@ -747,8 +747,8 @@ button,
   width: 2.15rem !important;
   padding: 0 !important;
   border-radius: 50% !important;
-  background: color-mix(in srgb, var(--fg, #e6edf7) 8%, var(--surface, #111b2e)) !important;
-  border: 1px solid var(--edge, #23324d) !important;
+  background: color-mix(in srgb, var(--fg, #e6edf7) 8%, var(--surface, #161f30)) !important;
+  border: 1px solid var(--edge, #334158) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -788,7 +788,7 @@ button,
   padding: 0.35rem 0 0.7rem;
 }
 .bloop-loading-text {
-  color: var(--muted, #94a3b8);
+  color: var(--muted, #b8c6dc);
   font-size: 0.9rem;
 }
 .bloop-bounce-row {
