@@ -261,9 +261,12 @@ button, [data-testid="stLinkButton"] a { border-radius: .9rem !important; color:
 }
 button:focus-visible, a:focus-visible { outline: 3px solid var(--accent) !important; outline-offset: 2px; }
 
-/* Tombol navigasi sidebar: compact, rata kiri, teks tidak ter-crop, hover adaptif tema */
+/* Tombol navigasi sidebar: bersih saat idle, nyala saat hover/aktif saja */
 [data-testid="stSidebar"] button,
-[data-testid="stSidebar"] .stButton > button {
+[data-testid="stSidebar"] [data-testid="stButton"] > button {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
   justify-content: flex-start !important;
   text-align: left !important;
   gap: 0.55rem !important;
@@ -271,27 +274,28 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent) !import
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   font-size: 0.82rem !important;
+  padding-inline: 0.65rem !important;
+  min-height: 2.2rem !important;
+  border-radius: 0.75rem !important;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+}
+[data-testid="stSidebar"] [data-testid="stButton"] > button:hover {
+  background: color-mix(in srgb, var(--accent) 12%, transparent) !important;
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent) !important;
+  color: var(--fg) !important;
+}
+[data-testid="stSidebar"] [data-testid="stButton"] > button[kind="primary"] {
+  background: color-mix(in srgb, var(--accent) 20%, var(--surface)) !important;
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent) !important;
+  color: var(--fg) !important;
+  font-weight: 600 !important;
+}
+[data-testid="stSidebar"] [data-testid="stButton"] > button:focus:not(:focus-visible) {
+  box-shadow: none !important;
+  outline: none !important;
 }
 [data-testid="stSidebar"] [data-testid="stTextInput"] > div > div {
   border-radius: 999px !important;
-}
-[class*="st-key-side_"] [data-testid="stButton"] button {
-  background: transparent !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-  padding-inline: 0.6rem !important;
-  min-height: 2.1rem !important;
-  justify-content: flex-start !important;
-}
-[class*="st-key-side_"] [data-testid="stButton"] button:hover {
-  background: color-mix(in srgb, var(--accent) 16%, var(--surface)) !important;
-  border-color: var(--edge) !important;
-  color: var(--fg) !important;
-}
-[class*="st-key-side_"] [data-testid="stButton"] button[kind="primary"] {
-  background: color-mix(in srgb, var(--accent) 26%, var(--surface)) !important;
-  border-color: var(--accent) !important;
-  color: var(--fg) !important;
 }
 
 /* --- Chat Stream Polos ala Gemini, Expander, Auth Card --- */
