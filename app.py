@@ -4,7 +4,6 @@ import html
 from pathlib import Path
 import re
 import streamlit as st
-import streamlit.components.v1 as components
 
 from src import chat_history as history
 from src.accounts import Account as _Account
@@ -226,8 +225,8 @@ st.markdown(
             margin: 0 auto 0.85rem;
             padding: 0.85rem 1.05rem;
             border-radius: 1rem;
-            background: color-mix(in srgb, var(--accent) 10%, var(--surface));
-            border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--edge));
+            background: color-mix(in srgb, var(--accent, #3b82f6) 10%, var(--surface, #111b2e));
+            border: 1px solid color-mix(in srgb, var(--accent, #3b82f6) 28%, var(--edge, #23324d));
         }
         .learn-banner-title {
             font-size: 0.92rem;
@@ -236,7 +235,7 @@ st.markdown(
         }
         .learn-banner-sub {
             font-size: 0.8rem;
-            color: var(--muted);
+            color: var(--muted, #94a3b8);
         }
         .composer-staged-row {
             display: flex;
@@ -251,14 +250,14 @@ st.markdown(
             font-size: 0.76rem;
             padding: 0.18rem 0.55rem;
             border-radius: 999px;
-            background: var(--surface);
-            border: 1px solid var(--edge);
-            color: var(--fg);
+            background: var(--surface, #111b2e);
+            border: 1px solid var(--edge, #23324d);
+            color: var(--fg, #e6edf7);
         }
         .mode-menu-title {
             font-size: 0.76rem;
             font-weight: 600;
-            color: var(--muted);
+            color: var(--muted, #94a3b8);
             padding: 0.05rem 0.1rem 0.3rem;
         }
         .mode-row-avatar {
@@ -271,43 +270,6 @@ st.markdown(
     </style>
     """,
     unsafe_allow_html=True,
-)
-
-# Bridge klik manual saja (tanpa auto-click saat rerun)
-components.html(
-    """
-    <script>
-    (function() {
-      const doc = window.parent.document;
-      if (doc.__bloopSidebarWired) return;
-      doc.__bloopSidebarWired = true;
-
-      function findExpandToggle() {
-        const selectors = [
-          '[data-testid="stSidebarCollapsedControl"] button',
-          '[data-testid="stExpandSidebarButton"] button',
-          '[data-testid="stSidebarCollapsedControl"]',
-          '[data-testid="stExpandSidebarButton"]'
-        ];
-        for (const s of selectors) {
-          const el = doc.querySelector(s);
-          if (el) return el;
-        }
-        return null;
-      }
-
-      doc.addEventListener('click', function(ev) {
-        const railBtn = ev.target.closest('.st-key-rail_expand button');
-        if (!railBtn) return;
-        setTimeout(function() {
-          const target = findExpandToggle();
-          if (target) target.click();
-        }, 0);
-      }, true);
-    })();
-    </script>
-    """,
-    height=0,
 )
 
 _logo_icon = ASSETS / "logo_icon.png"
@@ -734,7 +696,6 @@ with st.sidebar:
                     _render_settings_menu("side")
 
 with st.container(key="mini_rail"):
-    st.button("", key="rail_expand", icon=":material/menu:", help="Buka sidebar")
     if _logo_icon.is_file():
         st.html(
             f'<div class="rail-logo-wrap">'
