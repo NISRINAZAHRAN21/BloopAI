@@ -122,8 +122,27 @@ indexer = Indexer(DATA, STORAGE)
 for d in (DATA, DATA / "uploads", STORAGE):
     d.mkdir(exist_ok=True, parents=True)
 
+
+def _build_vector_store():
+    records = []
+    for method_name in ("load_records", "records", "chunks", "documents"):
+        fn = getattr(indexer, method_name, None)
+        if callable(fn):
+            try:
+                got = fn()
+                if isinstance(got, (list, tuple)):
+                    records = list(got)
+                    break
+            except Exception:
+                pass
+    try:
+        return VectorStore(records)
+    except TypeError:
+        return VectorStore()
+
+
 if "vector_store" not in ss or ss.get("store_root") != str(STORAGE):
-    ss.vector_store = VectorStore(STORAGE)
+    ss.vector_store = _build_vector_store()
     ss.store_root = str(STORAGE)
 store = ss.vector_store
 
