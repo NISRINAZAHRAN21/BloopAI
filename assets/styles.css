@@ -202,9 +202,23 @@ html { font-size: var(--base-size, 15px) !important; }
   background: var(--surface) !important;
   color: var(--fg) !important;
 }
-[data-baseweb="menu"] *, [role="listbox"] * { color: var(--fg) !important; }
-[data-baseweb="menu"] [aria-selected="true"], [role="option"]:hover {
-  background: color-mix(in srgb, var(--accent) 18%, var(--surface)) !important;
+[data-baseweb="popover"] [role="listbox"],
+[data-baseweb="menu"] ul,
+ul[role="listbox"] {
+  background: var(--surface) !important;
+  color: var(--fg) !important;
+}
+[data-baseweb="menu"] *, [role="listbox"] *, [role="option"] {
+  color: var(--fg) !important;
+}
+[role="option"] {
+  background: var(--surface) !important;
+}
+[data-baseweb="menu"] [aria-selected="true"],
+[role="option"][aria-selected="true"],
+[role="option"]:hover {
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface)) !important;
+  color: var(--fg) !important;
 }
 
 button, [data-testid="stLinkButton"] a { border-radius: .9rem !important; color: var(--fg) !important; min-height: 2.3rem; }
@@ -515,6 +529,48 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent) !import
 @keyframes bounce-arin { 0%, 26%, 49%, 100% { transform: translateY(0) scale(1, 1); } 33% { transform: translateY(-7px) scale(0.94, 1.07); } 37.5% { transform: translateY(-16px) scale(0.98, 1.03); } 44% { transform: translateY(0) scale(1.08, 0.91); } }
 @keyframes bounce-nini { 0%, 51%, 74%, 100% { transform: translateY(0) scale(1, 1); } 57.5% { transform: translateY(-8px) scale(0.93, 1.08); } 62% { transform: translateY(-17px) scale(0.97, 1.03); } 68.5% { transform: translateY(0) scale(1.09, 0.9); } }
 @keyframes bounce-ami { 0%, 76%, 99%, 100% { transform: translateY(0) scale(1, 1); } 82.5% { transform: translateY(-9px) scale(0.92, 1.09); } 87% { transform: translateY(-19px) scale(0.97, 1.04); } 93.8% { transform: translateY(0) scale(1.1, 0.89); } }
+
+/* --- Sidebar Minimalis Flat ala Gemini & ChatGPT --- */
+[data-testid="stSidebar"] [data-testid="stButton"] button {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  border-radius: 0.7rem !important;
+  padding: 0.35rem 0.65rem !important;
+  min-height: 2.15rem !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  color: var(--fg) !important;
+  font-weight: 400 !important;
+}
+[data-testid="stSidebar"] [data-testid="stButton"] button:hover {
+  background: color-mix(in srgb, var(--fg) 8%, transparent) !important;
+  border-color: transparent !important;
+}
+[data-testid="stSidebar"] [data-testid="stButton"] button[kind="primary"] {
+  background: color-mix(in srgb, var(--fg) 10%, transparent) !important;
+  border-color: transparent !important;
+  font-weight: 600 !important;
+}
+.st-key-side_new_chat button {
+  background: color-mix(in srgb, var(--fg) 8%, var(--surface)) !important;
+  border: 1px solid color-mix(in srgb, var(--edge) 60%, transparent) !important;
+  border-radius: 999px !important;
+  margin-bottom: 0.25rem !important;
+}
+.st-key-side_new_chat button:hover {
+  background: color-mix(in srgb, var(--fg) 14%, var(--surface)) !important;
+}
+[data-testid="stSidebar"] [data-testid="stTextInput"] input {
+  background: color-mix(in srgb, var(--fg) 6%, transparent) !important;
+  border: 1px solid transparent !important;
+  border-radius: 999px !important;
+  padding: 0.32rem 0.85rem !important;
+  font-size: 0.82rem !important;
+}
+[data-testid="stSidebar"] [data-testid="stTextInput"] input:focus {
+  border-color: var(--edge) !important;
+}
 
 @media (max-width: 760px) {
   [data-testid="stSidebar"] { width: min(82vw, 285px) !important; min-width: 220px !important; }

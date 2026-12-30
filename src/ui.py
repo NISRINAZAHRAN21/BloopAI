@@ -119,6 +119,11 @@ def style(mode, theme, font):
         "border-color:var(--edge) !important;max-width:100% !important;box-sizing:border-box !important;}"
         "[data-testid=stSidebar] [data-baseweb=select] > div{"
         "background:var(--bg) !important;color:var(--fg) !important;border-color:var(--edge) !important;}"
+        "[data-baseweb=popover] [role=listbox],[data-baseweb=menu] ul,ul[role=listbox]{"
+        "background:var(--surface) !important;color:var(--fg) !important;}"
+        "[role=option]{background:var(--surface) !important;color:var(--fg) !important;}"
+        "[data-baseweb=menu] [aria-selected=true],[role=option][aria-selected=true],[role=option]:hover{"
+        "background:color-mix(in srgb,var(--accent) 24%,var(--surface)) !important;color:var(--fg) !important;}"
         "[data-testid=stForm] button,[data-testid=stFormSubmitButton] button{"
         "background:var(--accent) !important;color:#ffffff !important;border:none !important;opacity:1 !important;}"
         ".tasks-page-title,[data-testid=stForm]{"
@@ -250,7 +255,7 @@ def speech(content, key):
 
 
 def voice_recorder(key="composer", lang="id-ID"):
-    """Compact Gemini-style mic button that fills the Streamlit chat input textarea."""
+    """Compact Gemini-style mic button with DOM fill + voice_text query fallback."""
     safe_id = re.sub(r"[^a-z0-9_]", "", key.lower())
     safe_lang = html.escape(lang, quote=True)
     st.html(
@@ -258,25 +263,50 @@ def voice_recorder(key="composer", lang="id-ID"):
     <button type="button" data-record title="Rekam suara" aria-label="Rekam suara">🎙️</button></div>
     <script>(()=>{{const root=document.getElementById("rec-{safe_id}");if(!root||root.dataset.init)return;root.dataset.init="1";
     const btn=root.querySelector('[data-record]');
-    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition||(window.parent&&(window.parent.SpeechRecognition||window.parent.webkitSpeechRecognition));
     if(!SR){{btn.disabled=true;btn.title="Browser belum mendukung rekam suara";return;}}
     const rec=new SR();rec.lang="{safe_lang}";rec.interimResults=true;rec.continuous=false;
     let listening=false;let finalText="";
-    const applyToComposer=(text)=>{{
-      const doc=window.parent.document;
-      const area=doc.querySelector('[data-testid=stChatInputTextArea]');
-      if(!area)return;
-      const setter=Object.getOwnPropertyDescriptor(window.parent.HTMLTextAreaElement.prototype,"value")?.set;
-      if(setter)setter.call(area,text);else area.value=text;
-      area.dispatchEvent(new Event("input",{{bubbles:true}}));
-      area.focus();
+    const findArea=()=>{{
+      const roots=[document];
+      try{{if(window.parent&&window.parent.document)roots.push(window.parent.document);}}catch(_){{}}
+      for(const d of roots){{
+        const el=d.querySelector('[data-testid="stChatInputTextArea"], [data-testid="stChatInput"] textarea, textarea');
+        if(el)return el;
+      }}
+      return null;
+    }};
+    const applyToComposer=(text,commit=false)=>{{
+      const area=findArea();
+      if(area){{
+        try{{
+          const win=area.ownerDocument.defaultView||window;
+          const setter=Object.getOwnPropertyDescriptor(win.HTMLTextAreaElement.prototype,"value")?.set;
+          if(setter)setter.call(area,text);else area.value=text;
+          area.dispatchEvent(new Event("input",{{bubbles:true}}));
+          area.dispatchEvent(new Event("change",{{bubbles:true}}));
+          area.focus();
+          return;
+        }}catch(_){{}}
+      }}
+      if(commit){{
+        try{{
+          const u=new URL(window.parent.location.href);
+          u.searchParams.set("voice_text",text);
+          window.parent.location.replace(u.toString());
+        }}catch(_){{}}
+      }}
+    }};
+    const resetBtn=(title)=>{{
+      listening=false;btn.classList.remove("is-recording");btn.textContent="🎙️";
+      if(title)btn.title=title;
     }};
     btn.onclick=()=>{{
       if(!listening){{
-        finalText="";listening=true;btn.classList.add("is-recording");btn.textContent="⏹";
-        try{{rec.start();}}catch(_){{listening=false;btn.classList.remove("is-recording");btn.textContent="🎙️";}}
+        finalText="";listening=true;btn.classList.add("is-recording");btn.textContent="⏹";btn.title="Mendengarkan… klik untuk stop";
+        try{{rec.start();}}catch(err){{resetBtn("Gagal mulai rekam: "+(err&&err.message||"cek izin mic"));}}
       }}else{{
-        rec.stop();
+        try{{rec.stop();}}catch(_){{resetBtn();}}
       }}
     }};
     rec.onresult=(e)=>{{
@@ -286,16 +316,18 @@ def voice_recorder(key="composer", lang="id-ID"):
         if(e.results[i].isFinal)finalText+=t;else interim+=t;
       }}
       const combined=(finalText+interim).trim();
-      if(combined)applyToComposer(combined);
+      if(combined)applyToComposer(combined,false);
     }};
     rec.onerror=(e)=>{{
-      listening=false;btn.classList.remove("is-recording");btn.textContent="🎙️";
-      btn.title=e.error==="not-allowed"?"Izin mikrofon ditolak":"Gagal merekam suara";
+      const msg=e.error==="not-allowed"?"Izin mikrofon ditolak browser"
+        :e.error==="audio-capture"?"Mikrofon tidak terdeteksi"
+        :e.error==="network"?"Speech API butuh koneksi/HTTPS":"Gagal merekam suara: "+e.error;
+      resetBtn(msg);
     }};
     rec.onend=()=>{{
-      listening=false;btn.classList.remove("is-recording");btn.textContent="🎙️";
       const done=finalText.trim();
-      if(done)applyToComposer(done);
+      resetBtn("Rekam suara");
+      if(done)applyToComposer(done,true);
     }};
     }})();</script>""",
         unsafe_allow_javascript=True,
