@@ -17,7 +17,7 @@ html {
   background: var(--bg, #091120) !important;
 }
 
-/* Header Streamlit tetap aktif agar tombol buka/tutup sidebar selalu bisa diklik */
+/* Header Streamlit tetap aktif agar tombol panah buka/tutup sidebar selalu bisa diklik */
 [data-testid="stHeader"] {
   position: fixed !important;
   top: 0 !important;
@@ -35,7 +35,7 @@ html {
   pointer-events: auto !important;
 }
 
-/* Sembunyikan toolbar/menu bawaan yang tidak dipakai */
+/* Sembunyikan toolbar/menu bawaan & fallback dobel */
 [data-testid="stToolbar"],
 [data-testid="stDeployButton"],
 [data-testid="stMainMenu"],
@@ -85,7 +85,7 @@ section[data-testid="stSidebar"] {
   transform: none !important;
 }
 
-/* Sidebar tertutup: sembunyikan panel lebar saja, biarkan tombol expand & mini_rail tampil */
+/* Sidebar tertutup: sembunyikan panel lebar saja, biarkan tombol panah & mini_rail tampil */
 section[data-testid="stSidebar"][aria-expanded="false"] {
   display: none !important;
   width: 0 !important;
@@ -106,11 +106,11 @@ section[data-testid="stSidebar"] > div:first-child,
   box-shadow: none !important;
 }
 
-/* Header sidebar */
+/* Header sidebar: logo BloopAI di kiri, tombol panah collapse di kanan */
 [data-testid="stSidebarHeader"] {
   position: relative !important;
-  padding: 0.5rem 0.65rem 0.25rem !important;
-  min-height: 3.25rem !important;
+  padding: 0.5rem 0.65rem 0.2rem !important;
+  min-height: 3.1rem !important;
   display: flex !important;
   align-items: center !important;
   justify-content: flex-end !important;
@@ -125,7 +125,7 @@ section[data-testid="stSidebar"] > div:first-child,
   display: none !important;
 }
 
-/* Tombol collapse & expand sidebar */
+/* Tombol panah collapse & expand sidebar */
 [data-testid="stSidebarCollapseButton"],
 [data-testid="stSidebarCollapseButton"] > button,
 [data-testid="stSidebarCollapsedControl"],
@@ -147,14 +147,20 @@ button[title*="sidebar" i] {
 [data-testid="stSidebarCollapseButton"] > button,
 [data-testid="stSidebarHeader"] button[kind="headerNoPadding"],
 [data-testid="stSidebarHeader"] [data-testid="baseButton-headerNoPadding"] {
-  width: 36px !important;
-  height: 36px !important;
-  min-width: 36px !important;
-  min-height: 36px !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
   border-radius: 10px !important;
   padding: 0 !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+}
+
+[data-testid="stSidebarCollapseButton"] > button:hover,
+[data-testid="stSidebarHeader"] button[kind="headerNoPadding"]:hover {
   background: color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
-  border: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 18%, transparent) !important;
+  border-color: color-mix(in srgb, var(--fg, #e6edf7) 16%, transparent) !important;
 }
 
 [data-testid="stSidebarCollapsedControl"],
@@ -183,13 +189,13 @@ button[title*="sidebar" i] {
   color: currentColor !important;
 }
 
-/* Isi sidebar: konten utama (termasuk scroll area) + footer selalu muat */
+/* Isi sidebar: top menu tetap diam, scroll area di tengah, footer di bawah */
 [data-testid="stSidebarUserContent"] {
   flex: 1 1 auto !important;
   min-height: 0 !important;
   height: 100% !important;
   overflow: hidden !important;
-  padding: 0.15rem 0.65rem 0.55rem !important;
+  padding: 0.05rem 0.65rem 0.55rem !important;
   display: flex !important;
   flex-direction: column !important;
   font-size: 0.84rem !important;
@@ -203,19 +209,24 @@ button[title*="sidebar" i] {
   overflow: hidden !important;
   display: flex !important;
   flex-direction: column !important;
-  gap: 0.28rem !important;
+  gap: 0.22rem !important;
 }
 
+/* Logo BloopAI di sidebar */
 .st-key-sidebar_logo_wrap {
-  margin: 0 0 0.3rem 0 !important;
+  margin: -1.85rem 0 0.35rem 0.15rem !important;
   flex-shrink: 0 !important;
+  position: relative;
+  z-index: 435;
 }
 .st-key-sidebar_logo_wrap img {
-  max-height: 32px !important;
+  max-height: 36px !important;
   width: auto !important;
   object-fit: contain !important;
+  display: block;
 }
 
+/* Menu atas yang terkunci (tidak ikut scroll) */
 .st-key-open_login,
 .st-key-side_new_chat,
 .st-key-side_academic,
@@ -223,7 +234,7 @@ button[title*="sidebar" i] {
   flex-shrink: 0 !important;
 }
 
-/* Hanya daftar studio & riwayat obrolan yang di-scroll */
+/* Area scroll khusus Studio + Cari obrolan + Riwayat */
 .st-key-side_scroll_area {
   flex: 1 1 auto !important;
   min-height: 0 !important;
@@ -231,6 +242,17 @@ button[title*="sidebar" i] {
   overflow-x: hidden !important;
   overscroll-behavior: contain !important;
   padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--fg, #e6edf7) 20%, transparent) transparent;
+}
+
+.st-key-side_scroll_area::-webkit-scrollbar {
+  width: 6px;
+}
+
+.st-key-side_scroll_area::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--fg, #e6edf7) 20%, transparent);
+  border-radius: 999px;
 }
 
 /* Footer akun: selalu terlihat di paling bawah */
@@ -239,7 +261,7 @@ button[title*="sidebar" i] {
   margin-top: auto !important;
   z-index: 30 !important;
   overflow: visible !important;
-  padding: 0.55rem 0.25rem 0.25rem !important;
+  padding: 0.55rem 0.25rem 0.2rem !important;
   background: var(--side, #0b1426) !important;
   border-top: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent);
 }
@@ -268,7 +290,6 @@ button[title*="sidebar" i] {
   min-width: 0 !important;
   flex: 1 1 auto !important;
 }
-
 .sidebar-profile-meta {
   display: flex !important;
   flex-direction: column !important;
@@ -276,7 +297,6 @@ button[title*="sidebar" i] {
   min-width: 0 !important;
   line-height: 1.2 !important;
 }
-
 .sidebar-profile-name {
   font-size: 0.84rem;
   font-weight: 600;
@@ -284,7 +304,6 @@ button[title*="sidebar" i] {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
 .sidebar-profile-sub {
   font-size: 0.72rem;
   color: var(--muted, #94a3b8);
@@ -438,7 +457,6 @@ h3,
 h4 {
   color: var(--fg, #e6edf7) !important;
 }
-
 [data-testid="stCaptionContainer"] p,
 .hero p {
   color: var(--muted, #94a3b8) !important;
@@ -570,9 +588,11 @@ button,
   color: var(--fg, #e6edf7) !important;
 }
 
-/* Sidebar nav */
+/* Sidebar nav: semua item polos tanpa border, border/highlight khusus yg dipilih */
 [data-testid="stSidebar"] button,
-[data-testid="stSidebar"] [data-testid="stButton"] > button {
+[data-testid="stSidebar"] [data-testid="stButton"] > button,
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"],
+.st-key-side_scroll_area [data-testid="stButton"] > button[kind="secondary"] {
   background: transparent !important;
   border: 1px solid transparent !important;
   box-shadow: none !important;
@@ -588,22 +608,21 @@ button,
   border-radius: 0.72rem !important;
 }
 
-/* Kembalikan border/surface halus khusus item riwayat obrolan di scroll area */
-.st-key-side_scroll_area [data-testid="stButton"] > button[kind="secondary"] {
-  background: color-mix(in srgb, var(--fg, #e6edf7) 5%, var(--surface, #111b2e)) !important;
-  border: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
+[data-testid="stSidebar"] [data-testid="stButton"] > button:hover,
+.st-key-side_scroll_area [data-testid="stButton"] > button[kind="secondary"]:hover {
+  background: color-mix(in srgb, var(--fg, #e6edf7) 7%, transparent) !important;
+  border-color: transparent !important;
 }
 
-[data-testid="stSidebar"] [data-testid="stButton"] > button:hover {
-  background: color-mix(in srgb, var(--accent, #3b82f6) 14%, var(--surface, #111b2e)) !important;
-  border-color: color-mix(in srgb, var(--accent, #3b82f6) 35%, transparent) !important;
-}
-
-[data-testid="stSidebar"] [data-testid="stButton"] > button[kind="primary"] {
+/* Border & fill khusus item yang sedang dipilih */
+[data-testid="stSidebar"] [data-testid="stButton"] > button[kind="primary"],
+[data-testid="stSidebar"] [data-testid="stBaseButton-primary"],
+.st-key-side_scroll_area [data-testid="stButton"] > button[kind="primary"] {
   background: color-mix(in srgb, var(--accent, #3b82f6) 22%, var(--surface, #111b2e)) !important;
-  border-color: color-mix(in srgb, var(--accent, #3b82f6) 70%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--accent, #3b82f6) 75%, transparent) !important;
   font-weight: 600 !important;
 }
+
 [data-testid="stSidebar"] [data-testid="stTextInput"] > div > div {
   border-radius: 999px !important;
 }
