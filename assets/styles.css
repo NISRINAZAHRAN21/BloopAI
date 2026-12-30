@@ -72,6 +72,8 @@ section[data-testid="stSidebar"] {
   background: var(--side, #111724) !important;
   border-right: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
   overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
   z-index: 450 !important;
   transform: none !important;
 }
@@ -85,26 +87,6 @@ section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
   max-height: 100% !important;
   display: flex !important;
   flex: 1 1 auto !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
-}
-
-section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
-  flex: 1 1 0px !important;
-  min-height: 0 !important;
-  height: 0 !important;
-  max-height: 100% !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
-}
-
-section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] {
-  flex: 1 1 0px !important;
-  min-height: 0 !important;
-  height: 100% !important;
-  max-height: 100% !important;
-  display: flex !important;
   flex-direction: column !important;
   overflow: hidden !important;
 }
@@ -181,12 +163,13 @@ button[title*="sidebar" i] {
   color: currentColor !important;
 }
 
-/* Flex column penuh di dalam sidebar */
+/* Flex column penuh di dalam sidebar (tanpa height: 0 !important) */
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"],
 [data-testid="stSidebarUserContent"] {
-  flex: 1 1 0% !important;
+  flex: 1 1 auto !important;
   min-height: 0 !important;
-  height: auto !important;
-  max-height: none !important;
+  height: 100% !important;
+  max-height: 100% !important;
   padding: 0.1rem 0.65rem max(0.45rem, env(safe-area-inset-bottom)) !important;
   display: flex !important;
   flex-direction: column !important;
@@ -194,8 +177,9 @@ button[title*="sidebar" i] {
   font-size: 0.84rem !important;
 }
 
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"],
 [data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] {
-  flex: 1 1 0% !important;
+  flex: 1 1 auto !important;
   min-height: 0 !important;
   height: 100% !important;
   max-height: 100% !important;
@@ -232,7 +216,6 @@ button[title*="sidebar" i] {
   flex: 0 0 auto !important;
 }
 
-
 /* Header/menu atas: satu blok tetap, tidak ikut scroll */
 .st-key-sidebar_fixed_top {
   flex: 0 0 auto !important;
@@ -250,10 +233,10 @@ button[title*="sidebar" i] {
 
 /* Area tengah adalah satu-satunya area sidebar yang boleh scroll */
 .st-key-side_scroll_area {
-  flex: 1 1 0px !important;
-  min-height: 0 !important;
-  height: 0 !important;
-  max-height: none !important;
+  flex: 1 1 auto !important;
+  min-height: 180px !important;
+  height: auto !important;
+  max-height: 100% !important;
   display: flex !important;
   flex-direction: column !important;
   overflow-y: auto !important;
@@ -269,6 +252,14 @@ button[title*="sidebar" i] {
   height: auto !important;
   max-height: none !important;
   overflow: visible !important;
+}
+
+.st-key-side_scroll_area::-webkit-scrollbar {
+  width: 6px;
+}
+.st-key-side_scroll_area::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--fg, #e6edf7) 22%, transparent);
+  border-radius: 999px;
 }
 
 /* Footer akun: selalu berada di bawah dan tidak terpotong */
