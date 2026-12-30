@@ -8,11 +8,18 @@ html { font-size: var(--base-size, 15px) !important; }
   background: var(--bg, #091120) !important;
 }
 
+/* Header Streamlit tetap ada di atas agar tombol toggle sidebar tidak terpotong */
 [data-testid="stHeader"] {
   background: transparent !important;
-  height: 0 !important;
-  min-height: 0 !important;
+  height: 3.25rem !important;
+  min-height: 3.25rem !important;
   overflow: visible !important;
+  pointer-events: none !important;
+  z-index: 160 !important;
+}
+
+[data-testid="stHeader"] > * {
+  pointer-events: auto !important;
 }
 
 /* Sembunyikan menu bawaan Streamlit */
@@ -74,9 +81,10 @@ section[data-testid="stSidebar"][aria-expanded="false"],
 }
 
 section[data-testid="stSidebar"] > div,
+section[data-testid="stSidebar"] > div:first-child,
 [data-testid="stSidebarContent"] {
   background: var(--side, #0b1426) !important;
-  height: 100% !important;
+  height: 100dvh !important;
   max-height: 100dvh !important;
   display: flex !important;
   flex-direction: column !important;
@@ -86,7 +94,7 @@ section[data-testid="stSidebar"] > div,
 
 [data-testid="stSidebarHeader"] {
   position: relative !important;
-  padding: 0.55rem 0.7rem 0.2rem !important;
+  padding: 0.5rem 0.65rem 0.25rem !important;
   min-height: 3.25rem !important;
   display: flex !important;
   align-items: center !important;
@@ -94,7 +102,7 @@ section[data-testid="stSidebar"] > div,
   flex-shrink: 0 !important;
   overflow: visible !important;
   background: var(--side, #0b1426) !important;
-  z-index: 150 !important;
+  z-index: 250 !important;
 }
 [data-testid="stHeader"] [data-testid="stLogo"],
 [data-testid="stSidebarHeader"] [data-testid="stLogo"] { display: none !important; }
@@ -117,7 +125,7 @@ section[data-testid="stSidebar"] > div,
   align-items: center !important;
   justify-content: center !important;
   color: var(--fg, #e6edf7) !important;
-  z-index: 220 !important;
+  z-index: 300 !important;
 }
 
 [data-testid="stSidebarHeader"] [data-testid="stSidebarCollapseButton"] > button,
@@ -174,8 +182,7 @@ section[data-testid="stSidebar"] > div,
 .st-key-open_login,
 .st-key-side_new_chat,
 .st-key-side_academic,
-.st-key-back_to_chat,
-.st-key-sidebar_footer {
+.st-key-back_to_chat {
   flex-shrink: 0 !important;
   overflow: hidden !important;
   touch-action: none !important;
@@ -263,8 +270,8 @@ section[data-testid="stSidebar"] > div,
 /* Tombol expand bawaan Streamlit saat sidebar tertutup */
 [data-testid="stSidebarCollapsedControl"],
 [data-testid="stExpandSidebarButton"] {
-  position: fixed !important; top: 0.55rem !important; left: 11px !important;
-  width: 38px !important; height: 38px !important; z-index: 220 !important;
+  position: fixed !important; top: 0.6rem !important; left: 0.7rem !important;
+  width: 38px !important; height: 38px !important; z-index: 300 !important;
   opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; cursor: pointer !important;
   border-radius: 10px !important;
   background: color-mix(in srgb, var(--fg, #e6edf7) 8%, var(--side, #0b1426)) !important;
@@ -281,16 +288,19 @@ section[data-testid="stSidebar"] > div,
 
 /* Sidebar Footer: selalu di bawah, TIDAK bisa di-scroll, satu baris sejajar */
 .st-key-sidebar_footer {
+  flex-shrink: 0 !important;
   margin-top: auto !important;
   position: sticky !important;
   bottom: 0 !important;
   z-index: 30 !important;
+  overflow: visible !important;
   padding: 0.55rem 0.25rem 0.25rem !important;
   background: var(--side, #0b1426) !important;
   border-top: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent);
 }
 .st-key-sidebar_footer [data-testid="stHorizontalBlock"] {
   display: flex !important;
+  flex-direction: row !important;
   align-items: center !important;
   justify-content: space-between !important;
   gap: 0.45rem !important;
