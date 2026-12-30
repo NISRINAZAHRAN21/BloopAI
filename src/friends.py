@@ -49,6 +49,15 @@ def plan(question, setting="auto", history=()):
     hits = [name for name, pattern in _COMPILED_RULES if pattern.search(q)]
     listen = bool(LISTEN_RE.search(q))
 
+    if GROUP.search(q):
+        return Plan(tuple(dict.fromkeys([*names, *hits, *NAMES])), True, listen)
+    if setting in FRIENDS:
+        return Plan((setting,), True, listen)
+    if setting == "all":
+        return Plan(tuple(dict.fromkeys([*hits, *NAMES])), True, listen)
+    if names:
+        return Plan(names, True, listen)
+
     previous = next(
         (
             x.get("speaker")
@@ -60,14 +69,6 @@ def plan(question, setting="auto", history=()):
     if not hits and previous and len(q.split()) < 12:
         hits = [previous]
 
-    if GROUP.search(q):
-        return Plan(tuple(dict.fromkeys([*names, *hits, *NAMES])), True, listen)
-    if names:
-        return Plan(names, True, listen)
-    if setting == "all":
-        return Plan(tuple(dict.fromkeys([*hits, *NAMES])), True, listen)
-    if setting in FRIENDS:
-        return Plan((setting,), True, listen)
     if listen:
         return Plan((hits[0] if hits else "SHINI",), True, True)
     return Plan(tuple(hits[:2]) or ("ARIN",), False, False)

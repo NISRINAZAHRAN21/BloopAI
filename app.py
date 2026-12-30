@@ -25,6 +25,19 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+MODE_META = {
+    "SHINI": ("Hemat", "Cepat · Limit aman"),
+    "ARIN": ("Biasa", "Sedang · Seimbang"),
+    "NINI": ("Tinggi", "Kompleks · Limit lebih cepat"),
+    "AMI": ("Sangat Tinggi", "Maksimal · Limit paling cepat"),
+}
+
+STUDIO_PROMPTS = {
+    "Lagu": "Buatkan lirik, struktur verse/chorus, tempo, dan prompt musik untuk lagu tentang: ",
+    "Gambar": "Buatkan prompt gambar detail (gaya visual, pencahayaan, komposisi, rasio) untuk: ",
+    "Video": "Buatkan storyboard adegan per detik, gerakan kamera, dan prompt video untuk: ",
+}
+
 ss = st.session_state
 _in_login_page = bool(ss.get("show_login") and "account" not in ss)
 
@@ -44,7 +57,7 @@ if "database" not in ss:
         ss.database["chats"].insert(0, start)
     ss.active = start["id"]
     ss.mode = "ARIN"
-    ss.friends = "auto"
+    ss.friends = "ARIN"
     ss.search = "Otomatis"
     ss.model = MODEL
     ss.api_key = ""
@@ -56,8 +69,11 @@ if "database" not in ss:
 
 ss.setdefault("voice_version", 0)
 ss.setdefault("panel", "Obrolan")
+ss.setdefault("studio_kind", "Gambar")
 ss.setdefault("search", "Otomatis")
 ss.setdefault("academic_pdf", [])
+if ss.get("friends") not in FRIENDS:
+    ss.friends = ss.get("mode", "ARIN") if ss.get("mode") in FRIENDS else "ARIN"
 
 voice_text = st.query_params.get("voice_text", "").strip()
 if voice_text:
@@ -79,7 +95,6 @@ profile.setdefault("animations", True)
 
 style(ss.mode, profile["theme"], profile["font"])
 
-# CSS gaya Gemini: sidebar & tombol buka/tutup selalu responsif, tanpa crop
 st.markdown(
     """
     <style>
@@ -114,6 +129,20 @@ st.markdown(
             min-height: auto !important;
             overflow-x: clip !important;
         }
+        [data-testid="stChatMessageAvatarCustom"],
+        [data-testid="stChatMessageAvatarUser"],
+        [data-testid="stChatMessageAvatarAssistant"],
+        [data-testid="stChatMessage"] [data-testid="stImage"] {
+            display: none !important;
+        }
+        [data-testid="stChatMessage"] {
+            padding: 0.65rem 0.25rem !important;
+            gap: 0 !important;
+            background: transparent !important;
+        }
+        [data-testid="stChatMessageContent"] {
+            max-width: 100% !important;
+        }
     </style>
     """,
     unsafe_allow_html=True,
@@ -147,6 +176,12 @@ def chat():
 
 def choose_mode(name):
     ss.mode = name
+    ss.friends = name
+
+
+def _open_studio(kind):
+    ss.studio_kind = kind
+    ss.panel = "Studio"
 
 
 def safe_upload(upload):
@@ -190,10 +225,10 @@ def show_sources(items, prefix):
 def render_messages(messages):
     for i, m in enumerate(messages):
         role = m.get("role")
-        with st.chat_message("user" if role == "user" else "assistant", avatar=avatar(m.get("speaker"))):
+        with st.chat_message("user" if role == "user" else "assistant"):
             if role == "assistant":
-                st.markdown("**" + m["speaker"] + "**")
-                st.caption(FRIENDS[m["speaker"]].title)
+                lvl = MODE_META.get(m.get("speaker", ""), ("", ""))[0]
+                st.caption(f"{m['speaker']} · {lvl}" if lvl else m.get("speaker", ""))
             st.markdown(plain_markdown(m.get("content", "")))
             for pic in m.get("images", []):
                 raw = load_image(pic["file"], STORAGE)
@@ -230,11 +265,8 @@ def _rail_go_chat():
     new_chat()
 
 
-def _rail_go_tasks():
-    ss.panel = "Tugas"
-
-
 def _rail_toggle_academic():
+    ss.panel = "Obrolan"
     ss.docs_only = not ss.docs_only
 
 
@@ -261,7 +293,7 @@ def _sync_academic_pdf_pref(source_key):
     for p in ("rail", "side"):
         k = f"{p}_academic_pdf_pick"
         if k in ss and k != source_key:
-            ss[k] = list(ss.academic_pdf)
+            ss[k] = list(ss[source_key])
 
 
 def _render_settings_menu(prefix):
@@ -357,7 +389,7 @@ def _render_settings_menu(prefix):
         )
 
     st.html('<div class="settings-section-label">Data &amp; privasi</div>')
-    st.caption("1. Pilih mode Berpikir · 2. Ketik atau lampirkan gambar · 3. Baca jawaban & sumber.")
+    st.caption("1. Pilih kedalaman · 2. Ketik atau lampirkan · 3. Baca jawaban & sumber.")
     if st.checkbox("Konfirmasi hapus semua riwayat", key=f"{prefix}_confirm_wipe"):
         if st.button("Hapus riwayat dan gambar", icon=":material/delete:", key=f"{prefix}_wipe_btn", width="stretch"):
             db["chats"] = []
@@ -397,9 +429,25 @@ with st.sidebar:
             width="stretch",
             on_click=new_chat,
         )
-        st.button("Mode & Teman", icon=":material/grid_view:", key="side_modes", width="stretch", on_click=lambda: ss.update(panel="Obrolan"))
-        st.button("Tugas", icon=":material/schedule:", key="side_tasks", width="stretch", on_click=_rail_go_tasks)
-        st.button("Pelajar (PDF)", icon=":material/school:", key="side_academic", width="stretch", on_click=_rail_toggle_academic)
+        st.button(
+            "Belajar",
+            icon=":material/school:",
+            key="side_academic",
+            type="primary" if ss.docs_only else "secondary",
+            width="stretch",
+            on_click=_rail_toggle_academic,
+        )
+        st.caption("Studio")
+        for kind, ic in (("Lagu", ":material/music_note:"), ("Gambar", ":material/image:"), ("Video", ":material/movie:")):
+            st.button(
+                kind,
+                icon=ic,
+                key=f"side_studio_{kind.lower()}",
+                type="primary" if ss.panel == "Studio" and ss.studio_kind == kind else "secondary",
+                width="stretch",
+                on_click=_open_studio,
+                args=(kind,),
+            )
 
         query = st.text_input("Cari obrolan", placeholder="Cari obrolan…", label_visibility="collapsed", key="side_search_input")
         for title, pinned in [("Disematkan", True), ("Semua", False)]:
@@ -412,7 +460,7 @@ with st.sidebar:
             if group:
                 st.caption(title)
                 for ch in group[:30]:
-                    _active = ch["id"] == ss.active and ss.get("panel") != "Tugas"
+                    _active = ch["id"] == ss.active and ss.panel == "Obrolan"
                     if st.button(
                         ch["title"],
                         key="open_" + ch["id"],
@@ -450,10 +498,10 @@ with st.container(key="mini_rail"):
     if _logo_icon.is_file():
         st.image(str(_logo_icon), width=34)
     st.button("", key="rail_new", icon=":material/edit_square:", help="Obrolan baru", on_click=_rail_go_chat)
-    st.button("", key="rail_search", icon=":material/search:", help="Cari obrolan", on_click=lambda: ss.update(panel="Obrolan"))
-    st.button("", key="rail_modes", icon=":material/grid_view:", help="Mode & Teman", on_click=lambda: ss.update(panel="Obrolan"))
-    st.button("", key="rail_tasks", icon=":material/schedule:", help="Tugas & Riwayat", on_click=_rail_go_tasks)
-    st.button("", key="rail_academic", icon=":material/school:", help="Mode uji akademik (PDF)", on_click=_rail_toggle_academic)
+    st.button("", key="rail_academic", icon=":material/school:", help="Belajar (PDF)", on_click=_rail_toggle_academic)
+    st.button("", key="rail_song", icon=":material/music_note:", help="Studio Lagu", on_click=_open_studio, args=("Lagu",))
+    st.button("", key="rail_image", icon=":material/image:", help="Studio Gambar", on_click=_open_studio, args=("Gambar",))
+    st.button("", key="rail_video", icon=":material/movie:", help="Studio Video", on_click=_open_studio, args=("Video",))
     with st.container(key="mini_rail_bottom"):
         with st.popover("", icon=":material/settings:", help="Pengaturan"):
             _render_settings_menu("rail")
@@ -495,17 +543,28 @@ with st.container(key="top_chat_actions"):
             save()
             st.rerun()
 
-on_tasks = ss.get("panel") == "Tugas"
-if current["messages"] and not on_tasks:
+on_studio = ss.panel == "Studio"
+if current["messages"] and not on_studio:
     render_messages(current["messages"])
 stage = st.empty()
-if not current["messages"] and not on_tasks:
+if not current["messages"] and not on_studio:
     with stage.container():
         welcome()
 
 submission = None
-if on_tasks:
-    st.html('<h2 class="tasks-page-title">Tugas saya</h2>')
+if on_studio:
+    kind = ss.studio_kind
+    st.subheader(f"Studio {kind}")
+    st.caption("Pembangun draf prompt & arahan kreatif sebelum dikirim ke obrolan utama.")
+    with st.form("studio_form", clear_on_submit=False):
+        topic = st.text_input(f"Topik {kind.lower()}", placeholder="Contoh: lo-fi hujan malam, poster minimalis, teaser 15 detik…")
+        style_note = st.text_input("Nuansa / gaya (opsional)", placeholder="Contoh: hangat, sinematik, akustik")
+        if st.form_submit_button(f"Kirim ke obrolan ({kind})", type="primary"):
+            base = STUDIO_PROMPTS.get(kind, "")
+            extra = f" | Gaya: {style_note.strip()}" if style_note.strip() else ""
+            ss.pending = f"{base}{topic.strip() or 'ide bebas'}{extra}"
+            ss.panel = "Obrolan"
+            st.rerun()
 else:
     if ss.error:
         st.warning(ss.error)
@@ -513,7 +572,7 @@ else:
             if st.button("Coba jawab lagi", icon=":material/refresh:"):
                 ss.pending_retry = True
     with st.container(key="composer"):
-        _c_in, _c_mode, _c_mic = st.columns([5.8, 1.15, 0.55], vertical_alignment="center", gap="small")
+        _c_in, _c_mode, _c_mic = st.columns([5.8, 1.25, 0.55], vertical_alignment="center", gap="small")
         with _c_in:
             if academic:
                 submission = st.chat_input("Tanyakan isi pedoman akademik…", key="academic_message", max_chars=20000)
@@ -527,17 +586,20 @@ else:
                     max_upload_size=20,
                 )
         with _c_mode:
+            cur_lvl = MODE_META.get(ss.mode, ("Biasa", ""))[0]
             with st.container(key="modepicker"):
-                with st.popover(f"{ss.mode}", width="stretch", help="Pilih mode berpikir & teman"):
-                    st.caption("Kedalaman jawaban")
+                with st.popover(f"{cur_lvl}", width="stretch", help="Pilih tingkat kedalaman & limit"):
+                    st.caption("Tingkat kedalaman & limit")
                     for n, mode in MODES.items():
                         _is_active = ss.mode == n
+                        lvl, note = MODE_META.get(n, (mode.label, ""))
                         a, b = st.columns([1, 4], vertical_alignment="center")
                         with a:
-                            st.image(avatar(n), width=52)
+                            st.image(avatar(n), width=46)
                         with b:
                             st.button(
-                                f"{n} · {mode.label}" + ("  •  Aktif" if _is_active else ""),
+                                f"{lvl}" + (" · Aktif" if _is_active else ""),
+                                help=f"{n} — {note}",
                                 width="stretch",
                                 key="mode_" + n,
                                 type="primary" if _is_active else "secondary",
@@ -545,15 +607,6 @@ else:
                                 on_click=choose_mode,
                                 args=(n,),
                             )
-                    st.caption("Teman yang menjawab")
-                    friend_options = {"auto": "Otomatis", "all": "Berempat", **{n: n + " saja" for n in FRIENDS}}
-                    st.selectbox(
-                        "Teman yang menjawab",
-                        list(friend_options),
-                        format_func=friend_options.get,
-                        key="friends",
-                        label_visibility="collapsed",
-                    )
         with _c_mic:
             with st.container(key="mic_inline_slot"):
                 voice_recorder(key=f"composer_{ss.voice_version}", lang="id-ID")
@@ -562,39 +615,17 @@ else:
     else:
         st.html('<div class="composer-note">Tanpa login bisa langsung chat. Untuk unggah gambar, klik Masuk / Daftar di sidebar. Jawaban AI bisa keliru.</div>')
 
-if on_tasks:
-    tasks = db.setdefault("tasks", [])
-    with st.form("new_task", clear_on_submit=True):
-        todo = st.text_input("Tugas baru", placeholder="Tulis tugas…", max_chars=400, key="task_text")
-        if st.form_submit_button("Tambah tugas", key="add_task") and todo.strip():
-            tasks.insert(0, {"id": uuid4().hex, "text": todo.strip(), "done": False})
-            save()
-            st.rerun()
-    for t in list(tasks):
-        mark, caption, delete = st.columns([1, 8, 1], vertical_alignment="center")
-        with mark:
-            done = st.checkbox("Selesai", value=t["done"], label_visibility="collapsed", key="done_" + t["id"])
-            if done != t["done"]:
-                t["done"] = done
-                save()
-        with caption:
-            st.text(t["text"])
-        with delete:
-            if st.button("Hapus", key="drop_" + t["id"], icon=":material/delete:"):
-                tasks.remove(t)
-                save()
-                st.rerun()
-elif not current["messages"]:
-    with st.expander("Ide obrolan"):
-        suggestions = st.columns(3)
-        for c, label, prompt in zip(
-            suggestions,
-            ["Cerita sehari-hari", "Bantu belajar", "Ajak semua teman"],
-            ["Aku mau ngobrol santai.", "Bantu aku membuat jadwal belajar.", "Halo, kalian semua! Kenalan yuk!"],
-        ):
-            with c:
-                if st.button(label, width="stretch"):
-                    ss.pending = prompt
+    if not current["messages"]:
+        with st.expander("Ide obrolan"):
+            suggestions = st.columns(3)
+            for c, label, prompt in zip(
+                suggestions,
+                ["Cerita sehari-hari", "Bantu belajar", "Ajak semua teman"],
+                ["Aku mau ngobrol santai.", "Bantu aku membuat jadwal belajar.", "Halo, kalian semua! Kenalan yuk!"],
+            ):
+                with c:
+                    if st.button(label, width="stretch"):
+                        ss.pending = prompt
 
 prompt = None
 uploaded = []

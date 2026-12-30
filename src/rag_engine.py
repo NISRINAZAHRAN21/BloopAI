@@ -35,6 +35,13 @@ RESPONSE_SCHEMA = {
     "required": ["messages", "insufficient_evidence", "needs_web"],
 }
 
+DEPTH_HINTS = {
+    "SHINI": "Jawab ringkas, langsung ke inti, hemat kata.",
+    "ARIN": "Jawab jelas, terstruktur, dan seimbang antara singkat dan detail.",
+    "NINI": "Berikan penjelasan mendalam, langkah/alasan runtut, dan contoh relevan.",
+    "AMI": "Berikan analisis menyeluruh, pertimbangan edge case, dan ringkasan eksekusi.",
+}
+
 CURRENT = re.compile(
     r"\b(terbaru|terkini|hari ini|sekarang|saat ini|update|berita|cuaca|skor|jadwal pertandingan|kurs|versi terbaru)\b",
     re.I,
@@ -379,7 +386,8 @@ def answer(
         gen_config["thinking_level"] = "high"
 
     base_instruction = instruction(p, mode_key, simple, docs_only)
-    base_instruction += "\nFitur generasi gambar atau video belum tersedia; pembacaan gambar tersedia."
+    base_instruction += f"\nTarget kedalaman ({mode_key}): {DEPTH_HINTS.get(mode_key, DEPTH_HINTS['ARIN'])}"
+    base_instruction += "\nRender file media langsung belum tersedia; bantu buatkan prompt, lirik, atau storyboard siap pakai."
 
     sys_inst = base_instruction
     if docs_only:
@@ -388,7 +396,8 @@ def answer(
             "jangan memakai pengetahuan umum, gambar, atau web. Jika informasi tidak ditemukan, isi insufficient_evidence=true dan messages=[]."
         )
     sys_inst += (
-        "\nFitur generasi gambar atau video belum tersedia. Jika diminta membuat media, jelaskan batasan itu dan tawarkan bantuan teks. "
+        "\nRender file media langsung belum tersedia. Jika diminta membuat lagu, gambar, atau video, "
+        "jelaskan singkat lalu berikan draf prompt/lirik/storyboard yang siap dipakai. "
         "Jika gambar dilampirkan, kamu dapat menjelaskan isi gambarnya."
     )
 

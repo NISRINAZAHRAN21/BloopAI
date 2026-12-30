@@ -101,7 +101,7 @@ def style(mode, theme, font):
         "border-radius:999px !important;border:1px solid transparent !important;"
         "background:transparent !important;font-weight:600 !important;}"
         ".st-key-mic_inline_slot{display:flex;align-items:center;}"
-        ".st-key-mic_inline_slot iframe{height:38px !important;min-height:38px !important;width:44px !important;}"
+        ".st-key-mic_inline_slot iframe{height:40px !important;min-height:40px !important;width:46px !important;}"
         ".record-tools-inline{display:flex;align-items:center;justify-content:center;height:38px;}"
         ".record-tools-inline button{"
         "width:36px;height:36px;border-radius:999px;border:1px solid var(--edge);"
@@ -112,6 +112,12 @@ def style(mode, theme, font):
         "background:rgba(239,68,68,.22);border-color:#ef4444;color:#fecaca;}"
     )
     fix_contrast = (
+        "[data-testid=stChatMessageAvatarCustom],"
+        "[data-testid=stChatMessageAvatarUser],"
+        "[data-testid=stChatMessageAvatarAssistant],"
+        "[data-testid=stChatMessage] [data-testid=stImage]{"
+        "display:none !important;}"
+        "[data-testid=stChatMessage]{padding:0.65rem 0.25rem !important;gap:0 !important;}"
         "[data-testid=stSidebar] [data-testid=stExpander],"
         "[data-testid=stSidebar] [data-testid=stExpander] > details,"
         "[data-testid=stSidebar] [data-testid=stExpander] details > div{"
@@ -129,7 +135,8 @@ def style(mode, theme, font):
         ".tasks-page-title,[data-testid=stForm]{"
         "max-width:720px;}"
     )
-    base_css = (ASSETS / "styles.css").read_text(encoding="utf-8")
+    base_css_path = ASSETS / "styles.css"
+    base_css = base_css_path.read_text(encoding="utf-8") if base_css_path.is_file() else ""
     st.html(
         f'<style id="bloop-theme-style">{vars_css}{base_css}{night}{gemini_bar}{fix_contrast}</style>'
     )
@@ -234,7 +241,9 @@ def loading(speakers, animate=True):
     )
 
 
-def speech(content, key):
+def speech(content, key, minimal=False):
+    if minimal:
+        return
     encoded = base64.b64encode(content.encode("utf-8")).decode("ascii")
     safe_id = re.sub(r"[^a-z0-9_]", "", key.lower())
     st.html(
