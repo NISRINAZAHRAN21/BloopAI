@@ -1,4 +1,4 @@
-/* BloopAI: sticky non-scrolling header actions & account footer, scrollable chat list, visible auth sidebar. */
+/* BloopAI: sticky header toggle + locked top/footer sidebar + scrollable chat list */
 html { font-size: var(--base-size, 15px) !important; }
 
 [data-testid="stAppViewContainer"],
@@ -8,21 +8,25 @@ html { font-size: var(--base-size, 15px) !important; }
   background: var(--bg, #091120) !important;
 }
 
-/* Header Streamlit tetap aktif agar tombol expand/collapse tidak terblokir */
+/* Header Streamlit tetap aktif agar tombol buka/tutup sidebar selalu bisa diklik */
 [data-testid="stHeader"] {
-  background: transparent !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
   height: 3.35rem !important;
   min-height: 3.35rem !important;
+  background: transparent !important;
   overflow: visible !important;
   pointer-events: none !important;
-  z-index: 260 !important;
+  z-index: 420 !important;
 }
 
 [data-testid="stHeader"] > * {
   pointer-events: auto !important;
 }
 
-/* Sembunyikan menu bawaan Streamlit */
+/* Sembunyikan toolbar/menu bawaan yang tidak dipakai */
 [data-testid="stToolbar"],
 [data-testid="stDeployButton"],
 [data-testid="stMainMenu"],
@@ -33,7 +37,7 @@ html { font-size: var(--base-size, 15px) !important; }
   visibility: hidden !important;
 }
 
-/* Matikan tombol fullscreen bawaan di st.image (logo tetap tampil) */
+/* Matikan tombol fullscreen bawaan di st.image */
 [data-testid="stImage"] button,
 [data-testid="stImage"] [data-testid="stFullScreenFrame"] button,
 [data-testid="stImage"] [data-testid="StyledFullScreenButton"],
@@ -54,8 +58,8 @@ html { font-size: var(--base-size, 15px) !important; }
 }
 
 /* Sidebar terbuka */
-section[data-testid="stSidebar"],
-[data-testid="stSidebar"] {
+section[data-testid="stSidebar"] {
+  position: relative !important;
   background: var(--side, #0b1426) !important;
   border-right: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
   color: var(--fg, #e6edf7) !important;
@@ -65,26 +69,20 @@ section[data-testid="stSidebar"],
   height: 100dvh !important;
   max-height: 100dvh !important;
   overflow: hidden !important;
-  z-index: 120 !important;
+  z-index: 200 !important;
   box-shadow: none !important;
 }
 
-/* Saat sidebar tertutup */
-section[data-testid="stSidebar"][aria-expanded="false"],
-[data-testid="stSidebar"][aria-expanded="false"] {
+/* Sidebar tertutup: sembunyikan panel lebar saja, biarkan tombol expand & mini_rail tampil */
+section[data-testid="stSidebar"][aria-expanded="false"] {
   display: none !important;
-  width: 0 !important;
-  min-width: 0 !important;
-  max-width: 0 !important;
-  flex: 0 0 0 !important;
-  visibility: hidden !important;
 }
 
 section[data-testid="stSidebar"] > div,
 section[data-testid="stSidebar"] > div:first-child,
 [data-testid="stSidebarContent"] {
   background: var(--side, #0b1426) !important;
-  height: 100% !important;
+  height: 100dvh !important;
   max-height: 100dvh !important;
   display: flex !important;
   flex-direction: column !important;
@@ -92,9 +90,10 @@ section[data-testid="stSidebar"] > div:first-child,
   box-shadow: none !important;
 }
 
+/* Header sidebar */
 [data-testid="stSidebarHeader"] {
   position: relative !important;
-  padding: 0.55rem 0.65rem 0.25rem !important;
+  padding: 0.5rem 0.65rem 0.25rem !important;
   min-height: 3.25rem !important;
   display: flex !important;
   align-items: center !important;
@@ -102,26 +101,23 @@ section[data-testid="stSidebar"] > div:first-child,
   flex-shrink: 0 !important;
   overflow: visible !important;
   background: transparent !important;
-  z-index: 320 !important;
+  z-index: 430 !important;
 }
-[data-testid="stHeader"] [data-testid="stLogo"],
-[data-testid="stSidebarHeader"] [data-testid="stLogo"] { display: none !important; }
 
-/* Tombol collapse (<<) & expand (>) sidebar: semua variasi selector Streamlit */
-[data-testid="stSidebarHeader"] [data-testid="stSidebarCollapseButton"],
-[data-testid="stSidebarHeader"] [data-testid="stSidebarCollapseButton"] > button,
+[data-testid="stHeader"] [data-testid="stLogo"],
+[data-testid="stSidebarHeader"] [data-testid="stLogo"] {
+  display: none !important;
+}
+
+/* Tombol collapse & expand sidebar */
 [data-testid="stSidebarCollapseButton"],
 [data-testid="stSidebarCollapseButton"] > button,
-[data-testid="stSidebarHeader"] button[kind="headerNoPadding"],
-[data-testid="stSidebarHeader"] [data-testid="baseButton-headerNoPadding"],
 [data-testid="stSidebarCollapsedControl"],
 [data-testid="stSidebarCollapsedControl"] > button,
 [data-testid="stExpandSidebarButton"],
 [data-testid="stExpandSidebarButton"] > button,
-section[data-testid="stSidebar"] button[aria-label*="sidebar" i],
-section[data-testid="stSidebar"] button[title*="sidebar" i],
-[data-testid="stAppViewContainer"] > div > button[aria-label*="sidebar" i],
-[data-testid="stAppViewContainer"] > div > button[title*="sidebar" i] {
+button[aria-label*="sidebar" i],
+button[title*="sidebar" i] {
   opacity: 1 !important;
   visibility: visible !important;
   pointer-events: auto !important;
@@ -129,24 +125,32 @@ section[data-testid="stSidebar"] button[title*="sidebar" i],
   align-items: center !important;
   justify-content: center !important;
   color: var(--fg, #e6edf7) !important;
-  z-index: 350 !important;
+  z-index: 460 !important;
 }
 
-[data-testid="stSidebarHeader"] [data-testid="stSidebarCollapseButton"] > button,
+[data-testid="stSidebarCollapseButton"] > button,
 [data-testid="stSidebarHeader"] button[kind="headerNoPadding"],
-[data-testid="stSidebarHeader"] [data-testid="baseButton-headerNoPadding"],
-section[data-testid="stSidebar"] button[aria-label*="sidebar" i],
-section[data-testid="stSidebar"] button[title*="sidebar" i] {
-  position: relative !important;
+[data-testid="stSidebarHeader"] [data-testid="baseButton-headerNoPadding"] {
   width: 36px !important;
   height: 36px !important;
   min-width: 36px !important;
   min-height: 36px !important;
   border-radius: 10px !important;
   padding: 0 !important;
-  margin: 0 !important;
   background: color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
   border: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 18%, transparent) !important;
+}
+
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="stExpandSidebarButton"] {
+  position: fixed !important;
+  top: 0.55rem !important;
+  left: 0.65rem !important;
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 10px !important;
+  background: var(--surface, #111b2e) !important;
+  border: 1px solid var(--edge, #23324d) !important;
 }
 
 [data-testid="stSidebarCollapseButton"] svg,
@@ -161,25 +165,21 @@ section[data-testid="stSidebar"] button[title*="sidebar" i] {
   line-height: 20px !important;
   fill: currentColor !important;
   color: currentColor !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  margin: 0 auto !important;
 }
 
-/* Sidebar body: flex kolom penuh agar footer akun tidak pernah terdorong keluar */
+/* Isi sidebar: grid 2 baris -> konten utama (termasuk scroll area) + footer selalu muat */
 [data-testid="stSidebarUserContent"] {
   flex: 1 1 auto !important;
   min-height: 0 !important;
-  height: auto !important;
+  height: 100% !important;
   overflow: hidden !important;
-  overscroll-behavior: none !important;
-  padding: 0.15rem 0.65rem 0.55rem !important;
+  padding: 0.15rem 0.65rem 0.5rem !important;
   display: flex !important;
   flex-direction: column !important;
   font-size: 0.84rem !important;
   background: var(--side, #0b1426) !important;
 }
+
 [data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] {
   flex: 1 1 auto !important;
   min-height: 0 !important;
@@ -189,21 +189,18 @@ section[data-testid="stSidebar"] button[title*="sidebar" i] {
   flex-direction: column !important;
   gap: 0.22rem !important;
 }
+
 .st-key-sidebar_logo_wrap { margin: 0 0 0.35rem 0 !important; flex-shrink: 0 !important; }
 .st-key-sidebar_logo_wrap img { max-height: 32px !important; width: auto !important; object-fit: contain !important; }
 
-/* Bagian yang dikunci (tidak boleh di-scroll) */
 .st-key-open_login,
 .st-key-side_new_chat,
 .st-key-side_academic,
 .st-key-back_to_chat {
   flex-shrink: 0 !important;
-  overflow: hidden !important;
-  touch-action: none !important;
-  overscroll-behavior: contain !important;
 }
 
-/* Area yang boleh di-scroll di dalam sidebar */
+/* Hanya daftar studio & riwayat obrolan yang di-scroll */
 .st-key-side_scroll_area {
   flex: 1 1 auto !important;
   min-height: 0 !important;
@@ -213,103 +210,17 @@ section[data-testid="stSidebar"] button[title*="sidebar" i] {
   padding-right: 2px;
 }
 
-/* Main area */
-[data-testid="stMain"] {
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
-  width: 100% !important;
-  margin-left: 0 !important;
-  padding-left: 0 !important;
-  background: var(--bg, #091120) !important;
-  box-shadow: none !important;
-}
-
-/* Mini-rail: no-scroll, hanya tampil saat sidebar tertutup */
-.st-key-mini_rail,
-.st-key-mini_rail_bottom {
-  display: none !important;
-}
-
-[data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) .st-key-mini_rail {
-  position: fixed !important; left: 0 !important; top: 0 !important; bottom: 0 !important;
-  height: 100dvh !important; width: 60px !important; z-index: 130 !important;
-  display: flex !important; flex-direction: column !important; align-items: center !important; gap: 0.42rem !important;
-  padding: 3.55rem 0 6.5rem !important;
-  overflow: hidden !important;
-  background: var(--side, #0b1426) !important;
-  border-right: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
-  box-shadow: none !important;
-}
-[data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) .st-key-mini_rail > div,
-[data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) .st-key-mini_rail [data-testid="stVerticalBlock"],
-[data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) .st-key-mini_rail [data-testid="stElementContainer"] {
-  width: 100% !important; display: flex !important; justify-content: center !important; align-items: center !important;
-}
-[data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) .st-key-mini_rail_bottom {
-  position: fixed !important; left: 0 !important; bottom: 1rem !important; width: 60px !important;
-  z-index: 131 !important; display: flex !important; flex-direction: column !important;
-  align-items: center !important; justify-content: center !important; gap: 0.45rem !important;
-}
-[data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) .st-key-mini_rail_bottom > div,
-[data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) .st-key-mini_rail_bottom [data-testid="stVerticalBlock"],
-[data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) .st-key-mini_rail_bottom [data-testid="stElementContainer"] {
-  width: 100% !important; display: flex !important; justify-content: center !important; align-items: center !important;
-}
-[data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) [data-testid="stMain"] {
-  margin-left: 60px !important; width: calc(100vw - 60px) !important;
-}
-@media (max-width: 768px) {
-  [data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) [data-testid="stMain"] {
-    margin-left: 0 !important; width: 100vw !important;
-  }
-}
-
-.rail-logo-wrap { display: flex !important; justify-content: center !important; align-items: center !important; width: 100% !important; margin: 0.1rem 0 !important; }
-.rail-logo-wrap img { width: 32px !important; height: 32px !important; object-fit: contain !important; pointer-events: none !important; }
-
-.st-key-mini_rail [data-testid="stButton"] button,
-.st-key-mini_rail [data-testid="stPopoverButton"] {
-  display: inline-flex !important; align-items: center !important; justify-content: center !important;
-  width: 38px !important; min-width: 38px !important; height: 38px !important; min-height: 38px !important;
-  padding: 0 !important; border-radius: 50% !important; background: transparent !important; border: 1px solid transparent !important;
-  margin: 0 auto !important;
-}
-
-.rail-avatar {
-  width: 34px; height: 34px; border-radius: 50%;
-  background: var(--accent, #3b82f6); color: #ffffff; font-size: 0.8rem; font-weight: 700;
-  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-}
-
-/* Tombol expand bawaan Streamlit saat sidebar tertutup */
-[data-testid="stSidebarCollapsedControl"],
-[data-testid="stExpandSidebarButton"] {
-  position: fixed !important; top: 0.6rem !important; left: 0.7rem !important;
-  width: 38px !important; height: 38px !important; z-index: 350 !important;
-  opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; cursor: pointer !important;
-  border-radius: 10px !important;
-  background: color-mix(in srgb, var(--fg, #e6edf7) 10%, var(--side, #0b1426)) !important;
-  border: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 18%, transparent) !important;
-}
-
-/* Sembunyikan chevron/panah ekstra pada tombol popover akun & mini-rail */
-.st-key-sidebar_footer [data-testid="stPopoverButton"] [data-testid="stPopoverChevron"],
-.st-key-mini_rail [data-testid="stPopoverButton"] [data-testid="stPopoverChevron"],
-.st-key-sidebar_footer [data-testid="stPopoverButton"] svg:last-child,
-.st-key-mini_rail [data-testid="stPopoverButton"] svg:last-child {
-  display: none !important;
-}
-
-/* Sidebar Footer: selalu terlihat di bawah, tidak terpotong */
+/* Footer akun: selalu terlihat di paling bawah */
 .st-key-sidebar_footer {
   flex-shrink: 0 !important;
   margin-top: auto !important;
   z-index: 30 !important;
   overflow: visible !important;
-  padding: 0.55rem 0.25rem 0.35rem !important;
+  padding: 0.55rem 0.25rem 0.25rem !important;
   background: var(--side, #0b1426) !important;
   border-top: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent);
 }
+
 .st-key-sidebar_footer [data-testid="stHorizontalBlock"] {
   display: flex !important;
   flex-direction: row !important;
@@ -319,10 +230,17 @@ section[data-testid="stSidebar"] button[title*="sidebar" i] {
   flex-wrap: nowrap !important;
   width: 100% !important;
 }
+
+.st-key-sidebar_footer [data-testid="stPopoverButton"] [data-testid="stPopoverChevron"],
+.st-key-mini_rail [data-testid="stPopoverButton"] [data-testid="stPopoverChevron"],
+.st-key-sidebar_footer [data-testid="stPopoverButton"] svg:last-child,
+.st-key-mini_rail [data-testid="stPopoverButton"] svg:last-child {
+  display: none !important;
+}
+
 .sidebar-profile-row {
   display: flex !important;
   align-items: center !important;
-  justify-content: flex-start !important;
   gap: 0.6rem !important;
   min-width: 0 !important;
   flex: 1 1 auto !important;
@@ -333,10 +251,10 @@ section[data-testid="stSidebar"] button[title*="sidebar" i] {
   align-items: flex-start !important;
   min-width: 0 !important;
   line-height: 1.2 !important;
-  text-align: left !important;
 }
-.sidebar-profile-name { font-size: 0.84rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
-.sidebar-profile-sub { font-size: 0.72rem; color: var(--muted, #94a3b8); text-align: left; }
+.sidebar-profile-name { font-size: 0.84rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sidebar-profile-sub { font-size: 0.72rem; color: var(--muted, #94a3b8); }
+
 .st-key-sidebar_footer [data-testid="stPopoverButton"] {
   display: inline-flex !important;
   align-items: center !important;
@@ -351,7 +269,105 @@ section[data-testid="stSidebar"] button[title*="sidebar" i] {
   border: 1px solid transparent !important;
 }
 
-/* Main Container */
+/* Mini-rail saat sidebar tertutup */
+.st-key-mini_rail,
+.st-key-mini_rail_bottom {
+  display: none !important;
+}
+
+[data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) .st-key-mini_rail {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  bottom: 0 !important;
+  width: 60px !important;
+  height: 100dvh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 0.45rem !important;
+  padding: 3.6rem 0 5.5rem !important;
+  background: var(--side, #0b1426) !important;
+  border-right: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
+  z-index: 210 !important;
+}
+
+[data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) .st-key-mini_rail > div,
+[data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) .st-key-mini_rail [data-testid="stVerticalBlock"],
+[data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) .st-key-mini_rail [data-testid="stElementContainer"] {
+  width: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+[data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) .st-key-mini_rail_bottom {
+  position: fixed !important;
+  left: 0 !important;
+  bottom: 1rem !important;
+  width: 60px !important;
+  z-index: 220 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.45rem !important;
+}
+
+[data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) [data-testid="stMain"] {
+  margin-left: 60px !important;
+  width: calc(100vw - 60px) !important;
+}
+
+@media (max-width: 768px) {
+  [data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) [data-testid="stMain"] {
+    margin-left: 0 !important;
+    width: 100vw !important;
+  }
+}
+
+.rail-logo-wrap { display: flex !important; justify-content: center !important; align-items: center !important; width: 100% !important; margin: 0.1rem 0 !important; }
+.rail-logo-wrap img { width: 32px !important; height: 32px !important; object-fit: contain !important; pointer-events: none !important; }
+
+.st-key-mini_rail [data-testid="stButton"] button,
+.st-key-mini_rail [data-testid="stPopoverButton"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 38px !important;
+  min-width: 38px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  margin: 0 auto !important;
+}
+
+.rail-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--accent, #3b82f6);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Main area & container */
+[data-testid="stMain"] {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  background: var(--bg, #091120) !important;
+  box-shadow: none !important;
+}
+
 [data-testid="stMainBlockContainer"],
 .main .block-container,
 .block-container {
@@ -363,12 +379,13 @@ section[data-testid="stSidebar"] button[title*="sidebar" i] {
   border: none !important;
   box-shadow: none !important;
 }
+
 [data-testid="stMarkdownContainer"], [data-testid="stCaptionContainer"], [data-testid="stWidgetLabel"], [data-testid="stText"], label, p, h1, h2, h3, h4 {
   color: var(--fg, #e6edf7) !important;
 }
 [data-testid="stCaptionContainer"] p, .hero p { color: var(--muted, #94a3b8) !important; }
 
-/* --- Hero & Mascots --- */
+/* Hero & Mascots */
 .hero { text-align: center; padding: clamp(0.6rem, 2.4vh, 1.35rem) 0 .35rem; margin-bottom: 0.45rem; }
 .hero h1 { font-size: clamp(1.4rem, 2.7vw, 2.15rem); letter-spacing: -.03em; line-height: 1.2; margin: 0 auto 0.8rem; font-weight: 500; }
 .welcome-art img, .welcome-still { display: block; margin: auto; max-width: 100%; height: auto; border-radius: 23%; box-shadow: var(--shadow); }
@@ -389,7 +406,7 @@ section[data-testid="stSidebar"] button[title*="sidebar" i] {
 @keyframes nini-idle-pulse { 0%, 100% { transform: scale(1, 1); } 18% { transform: scale(0.992, 1.014); } 32% { transform: scale(1.016, 0.982); } 48% { transform: scale(1, 1); } 78% { transform: scale(1.011, 0.989); } }
 @keyframes ami-laugh-pulse { 0%, 100% { transform: scale(1, 1); } 12% { transform: scale(1.022, 0.976); } 22% { transform: scale(0.986, 1.022); } 32% { transform: scale(1.016, 0.982); } 44% { transform: scale(1, 1); } 72% { transform: scale(0.992, 1.012); } }
 
-/* --- Inputs & Popovers --- */
+/* Inputs & Popovers */
 [data-testid="stChatInput"] textarea,
 [data-testid="stTextInput"] input,
 [data-testid="stTextArea"] textarea,
