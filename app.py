@@ -13,7 +13,7 @@ from src.config import ASSETS, FRIENDS, KEY, MAX_FILE, MODES, MODEL, MODELS, STO
 from src.friends import plan
 from src.images import load_image, save_image
 from src.loaders import EXTENSIONS, safe_url
-from src.rag_engine import answer, is_followup, transcribe_audio
+from src.rag_engine import answer, is_followup
 from src.session_ui import require_account, sign_out
 from src.ui import avatar, hero, loading, plain_markdown, speech, style, voice_recorder
 from src.vector_store import VectorStore
@@ -55,6 +55,7 @@ if "database" not in ss:
     ss.pending = ""
 
 ss.setdefault("voice_version", 0)
+ss.setdefault("panel", "Obrolan")
 
 voice_text = st.query_params.get("voice_text", "").strip()
 if voice_text:
@@ -157,37 +158,6 @@ def safe_upload(upload):
     if not path.exists():
         path.write_bytes(data)
     return path.relative_to(DATA).as_posix()
-
-
-def _transcribe_clip(clip):
-    raw = clip.getvalue() if hasattr(clip, "getvalue") else bytes(clip)
-    if not raw:
-        return None
-    digest = hashlib.sha256(raw).hexdigest()
-    if ss.get("last_audio_digest") == digest:
-        return None
-    active_key = ss.api_key.strip() or KEY
-    if not active_key:
-        st.warning("Isi API key Gemini di Pengaturan Admin atau file .env untuk transkripsi audio.")
-        return None
-    mime = getattr(clip, "type", None) or "audio/wav"
-    try:
-        with st.spinner("Mentranskripsikan suara…"):
-            text = transcribe_audio(
-                raw,
-                mime_type=mime,
-                api_key=active_key,
-                model=ss.model or MODEL,
-            )
-    except Exception as exc:
-        st.warning(str(exc) or "Gagal mentranskripsikan suara.")
-        return None
-    ss.last_audio_digest = digest
-    ss.voice_version += 1
-    if text:
-        ss.pending = text
-        st.rerun()
-    return None
 
 
 def sync_ui(force=False):
@@ -589,7 +559,6 @@ if not current["messages"] and not on_tasks:
         welcome()
 
 submission = None
-_stop_slot = None
 if on_tasks:
     st.html('<h2 class="tasks-page-title">Tugas saya</h2>')
 else:
@@ -598,13 +567,8 @@ else:
         if current["messages"] and current["messages"][-1]["role"] == "user":
             if st.button("Coba jawab lagi", icon=":material/refresh:"):
                 ss.pending_retry = True
-    voice_recorder(
-        key=f"composer_{ss.voice_version}",
-        lang="id-ID",
-        on_transcript=_transcribe_clip,
-    )
     with st.container(key="composer"):
-        _c_in, _c_mode, _c_stop = st.columns([5.0, 1.25, 0.65], vertical_alignment="center", gap="small")
+        _c_in, _c_mode, _c_mic = st.columns([5.8, 1.15, 0.55], vertical_alignment="center", gap="small")
         with _c_in:
             if academic:
                 submission = st.chat_input("Tanyakan isi pedoman akademik…", key="academic_message", max_chars=20000)
@@ -645,39 +609,15 @@ else:
                         key="friends",
                         label_visibility="collapsed",
                     )
-        with _c_stop:
-            _stop_slot = st.empty()
+        with _c_mic:
+            with st.container(key="mic_inline_slot"):
+                voice_recorder(key=f"composer_{ss.voice_version}", lang="id-ID")
     if academic:
         st.html('<div class="composer-note">Jawaban wajib merujuk pada PDF terpilih.</div>')
     else:
         st.html('<div class="composer-note">Tanpa login bisa langsung chat. Untuk unggah gambar, klik Masuk / Daftar di sidebar. Jawaban AI bisa keliru.</div>')
 
-ss.setdefault("panel", "Obrolan")
-with st.container(key="workspace_tabs"):
-    _tc1, _tc2 = st.columns(2, gap="small")
-    with _tc1:
-        if st.button(
-            "Obrolan",
-            key="tab_obrolan",
-            icon=":material/chat_bubble_outline:",
-            type="primary" if ss.panel == "Obrolan" else "secondary",
-            width="stretch",
-        ):
-            ss.panel = "Obrolan"
-            st.rerun()
-    with _tc2:
-        if st.button(
-            "Tugas",
-            key="tab_tugas",
-            icon=":material/task_alt:",
-            type="primary" if ss.panel == "Tugas" else "secondary",
-            width="stretch",
-        ):
-            ss.panel = "Tugas"
-            st.rerun()
-
-panel = ss.panel
-if panel == "Tugas":
+if on_tasks:
     tasks = db.setdefault("tasks", [])
     with st.form("new_task", clear_on_submit=True):
         todo = st.text_input("Tugas baru", placeholder="Tulis tugas…", max_chars=400, key="task_text")
@@ -763,11 +703,6 @@ if prompt is not None or retry:
             if not retry:
                 render_messages([m])
             loading(speakers, profile["animations"])
-        if _stop_slot is not None:
-            with _stop_slot.container(key="stop_slot"):
-                if st.button("", key="stop_gen_btn", icon=":material/stop:", help="Hentikan / jeda jawaban"):
-                    ss.is_generating = False
-                    st.rerun()
         try:
             store, state = indexer.sync()
             if ss.docs_only and any(k in state.get("errors", {}) for k in academic_sources):

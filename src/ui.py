@@ -84,20 +84,36 @@ def style(mode, theme, font):
             "color:var(--fg) !important;"
             "}"
         )
-    layout_guard = (
+    gemini_bar = (
         ".hero{max-width:100%;overflow:visible;padding-inline:clamp(0.25rem,2vw,1rem);}"
         ".hero h1{max-width:100%;overflow-wrap:anywhere;}"
         ".mascot-idle-frame img,.welcome-still,.welcome-art img,.friend-portrait{"
         "max-width:100%;height:auto;object-fit:contain;}"
         ".friends-cluster{display:flex;flex-wrap:wrap;justify-content:center;gap:0.65rem;max-width:100%;}"
-        ".record-tools{display:inline-flex;align-items:center;gap:0.45rem;flex-wrap:wrap;margin:0.25rem 0;}"
-        ".record-tools button{border:1px solid var(--edge);background:var(--surface);color:var(--fg);"
-        "border-radius:999px;padding:0.35rem 0.78rem;font-size:0.85rem;cursor:pointer;}"
-        ".record-tools [role=status]{font-size:0.82rem;color:var(--muted);}"
+        ".st-key-composer [data-testid=stHorizontalBlock]{"
+        "position:relative;align-items:center;gap:0.35rem;"
+        "background:var(--surface);border:1px solid var(--edge);border-radius:999px;"
+        "padding:0.28rem 0.45rem 0.28rem 0.55rem;box-shadow:var(--shadow);}"
+        ".st-key-composer [data-testid=stChatInput],"
+        ".st-key-composer [data-testid=stChatInput] > div{"
+        "background:transparent !important;border:none !important;box-shadow:none !important;}"
+        ".st-key-modepicker button{"
+        "border-radius:999px !important;border:1px solid transparent !important;"
+        "background:transparent !important;font-weight:600 !important;}"
+        ".st-key-mic_inline_slot{display:flex;align-items:center;}"
+        ".st-key-mic_inline_slot iframe{height:38px !important;min-height:38px !important;width:44px !important;}"
+        ".record-tools-inline{display:flex;align-items:center;justify-content:center;height:38px;}"
+        ".record-tools-inline button{"
+        "width:36px;height:36px;border-radius:999px;border:1px solid var(--edge);"
+        "background:transparent;color:var(--fg);cursor:pointer;font-size:16px;"
+        "display:inline-flex;align-items:center;justify-content:center;transition:all .15s ease;}"
+        ".record-tools-inline button:hover{background:rgba(124,92,255,.18);border-color:var(--accent);}"
+        ".record-tools-inline button.is-recording{"
+        "background:rgba(239,68,68,.22);border-color:#ef4444;color:#fecaca;}"
     )
     base_css = (ASSETS / "styles.css").read_text(encoding="utf-8")
     st.html(
-        f'<style id="bloop-theme-style">{vars_css}{base_css}{night}{layout_guard}</style>'
+        f'<style id="bloop-theme-style">{vars_css}{base_css}{night}{gemini_bar}</style>'
     )
 
 
@@ -220,40 +236,36 @@ def speech(content, key):
     )
 
 
-def voice_recorder(key="composer", lang="id-ID", on_transcript=None):
-    """Browser speech recognition that writes final transcripts into Streamlit chat input."""
+def voice_recorder(key="composer", lang="id-ID"):
+    """Compact Gemini-style mic button that fills the Streamlit chat input textarea."""
     safe_id = re.sub(r"[^a-z0-9_]", "", key.lower())
     safe_lang = html.escape(lang, quote=True)
     st.html(
-        f"""<div class="record-tools" id="rec-{safe_id}">
-    <button type="button" data-record aria-label="Rekam suara">🎙️ Rekam</button>
-    <button type="button" data-stop-record aria-label="Hentikan rekaman" disabled>⏹ Stop</button>
-    <span role="status"></span></div>
+        f"""<div class="record-tools-inline" id="rec-{safe_id}">
+    <button type="button" data-record title="Rekam suara" aria-label="Rekam suara">🎙️</button></div>
     <script>(()=>{{const root=document.getElementById("rec-{safe_id}");if(!root||root.dataset.init)return;root.dataset.init="1";
-    const recBtn=root.querySelector('[data-record]');
-    const stopBtn=root.querySelector('[data-stop-record]');
-    const label=root.querySelector('[role=status]');
+    const btn=root.querySelector('[data-record]');
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!SR){{recBtn.disabled=true;label.textContent="Browser belum mendukung rekam suara.";return;}}
+    if(!SR){{btn.disabled=true;btn.title="Browser belum mendukung rekam suara";return;}}
     const rec=new SR();rec.lang="{safe_lang}";rec.interimResults=true;rec.continuous=false;
     let listening=false;let finalText="";
     const applyToComposer=(text)=>{{
       const doc=window.parent.document;
       const area=doc.querySelector('[data-testid=stChatInputTextArea]');
-      if(!area)return false;
+      if(!area)return;
       const setter=Object.getOwnPropertyDescriptor(window.parent.HTMLTextAreaElement.prototype,"value")?.set;
       if(setter)setter.call(area,text);else area.value=text;
       area.dispatchEvent(new Event("input",{{bubbles:true}}));
       area.focus();
-      return true;
     }};
-    recBtn.onclick=()=>{{
-      if(listening)return;
-      finalText="";listening=true;recBtn.disabled=true;stopBtn.disabled=false;
-      label.textContent="Mendengarkan…";
-      try{{rec.start();}}catch(_){{listening=false;recBtn.disabled=false;stopBtn.disabled=true;label.textContent="Mic tidak dapat dimulai.";}}
+    btn.onclick=()=>{{
+      if(!listening){{
+        finalText="";listening=true;btn.classList.add("is-recording");btn.textContent="⏹";
+        try{{rec.start();}}catch(_){{listening=false;btn.classList.remove("is-recording");btn.textContent="🎙️";}}
+      }}else{{
+        rec.stop();
+      }}
     }};
-    stopBtn.onclick=()=>{{if(listening)rec.stop();}};
     rec.onresult=(e)=>{{
       let interim="";
       for(let i=e.resultIndex;i<e.results.length;i++){{
@@ -261,30 +273,21 @@ def voice_recorder(key="composer", lang="id-ID", on_transcript=None):
         if(e.results[i].isFinal)finalText+=t;else interim+=t;
       }}
       const combined=(finalText+interim).trim();
-      label.textContent=combined||"Mendengarkan…";
       if(combined)applyToComposer(combined);
     }};
     rec.onerror=(e)=>{{
-      listening=false;recBtn.disabled=false;stopBtn.disabled=true;
-      label.textContent=e.error==="not-allowed"?"Izin mikrofon ditolak.":"Gagal merekam suara.";
+      listening=false;btn.classList.remove("is-recording");btn.textContent="🎙️";
+      btn.title=e.error==="not-allowed"?"Izin mikrofon ditolak":"Gagal merekam suara";
     }};
     rec.onend=()=>{{
-      listening=false;recBtn.disabled=false;stopBtn.disabled=true;
+      listening=false;btn.classList.remove("is-recording");btn.textContent="🎙️";
       const done=finalText.trim();
-      if(done){{applyToComposer(done);label.textContent="Tersalin ke input.";}}
-      else if(!label.textContent)label.textContent="Selesai.";
+      if(done)applyToComposer(done);
     }};
     }})();</script>""",
         unsafe_allow_javascript=True,
     )
-    audio_input = getattr(st, "audio_input", None)
-    if callable(audio_input):
-        clip = audio_input("Atau rekam audio (opsional)", key=f"{safe_id}_audio", label_visibility="collapsed")
-        if clip is not None and callable(on_transcript):
-            return on_transcript(clip)
-    return None
 
 
 def plain_markdown(text):
-    # Remove remote image embeds from model output; raw HTML is escaped by Streamlit.
     return re.sub(r"!\[([^\]]*)\]\([^)]*\)", r"[Gambar: \1]", text)
