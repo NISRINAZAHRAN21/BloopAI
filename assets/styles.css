@@ -36,11 +36,14 @@ html {
   pointer-events: none !important;
 }
 
-/* Sidebar: paksa 1 tinggi layar & biarkan collapse/expand Streamlit bekerja */
+/* Sidebar: paksa 1 tinggi layar & anti-hilang (-269px / w:1) */
 section[data-testid="stSidebar"] {
   position: relative !important;
   background: var(--side, #111724) !important;
   border-right: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
+  transform: none !important;
+  translate: none !important;
+  width: clamp(232px, 20vw, 304px) !important;
   min-width: 232px !important;
   max-width: 304px !important;
   visibility: visible !important;
@@ -50,12 +53,6 @@ section[data-testid="stSidebar"] {
   height: 100dvh !important;
   max-height: 100dvh !important;
   overflow: hidden !important;
-}
-
-section[data-testid="stSidebar"][aria-expanded="true"] {
-  width: clamp(232px, 20vw, 304px) !important;
-  transform: none !important;
-  translate: none !important;
 }
 
 section[data-testid="stSidebar"] > div:first-child,
@@ -125,10 +122,8 @@ button[title*="sidebar" i] {
   border: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 18%, transparent) !important;
 }
 
-section[data-testid="stSidebar"][aria-expanded="false"] [data-testid="stExpandSidebarButton"],
-section[data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarCollapsedControl"],
-[data-testid="stSidebarCollapsedControl"]:not([aria-hidden="true"]),
-[data-testid="stExpandSidebarButton"]:not([aria-hidden="true"]) {
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="stExpandSidebarButton"] {
   position: fixed !important;
   top: 0.55rem !important;
   left: 0.65rem !important;
@@ -236,14 +231,15 @@ section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sid
   border-radius: 999px;
 }
 
-/* Kunci bagian bawah: Akun */
+/* Kunci bagian bawah: Akun (anti-crop saat zoom in) */
 section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sidebar_footer),
 .st-key-sidebar_footer {
   flex: 0 0 auto !important;
   margin-top: auto !important;
-  padding: 0.45rem 0.25rem max(0.35rem, env(safe-area-inset-bottom)) !important;
+  padding: 0.35rem 0.25rem max(0.3rem, env(safe-area-inset-bottom)) !important;
   background: var(--side, #111724) !important;
   border-top: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
+  overflow: visible !important;
   z-index: 30 !important;
 }
 
