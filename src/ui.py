@@ -250,8 +250,6 @@ def style(mode, theme, font):
         "button[aria-label*='sidebar' i],button[title*='sidebar' i]{"
         "display:inline-flex !important;align-items:center !important;justify-content:center !important;"
         "opacity:1 !important;visibility:visible !important;pointer-events:auto !important;z-index:460 !important;}"
-        "section[data-testid=stSidebar][aria-expanded=false]{"
-        "display:none !important;width:0 !important;min-width:0 !important;max-width:0 !important;flex:0 0 0 !important;}"
         "[data-testid=stSidebar] [data-testid=stButton] > button[kind=secondary],"
         ".st-key-side_scroll_area [data-testid=stButton] > button[kind=secondary]{"
         "background:transparent !important;border-color:transparent !important;}"

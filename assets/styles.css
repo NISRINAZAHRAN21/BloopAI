@@ -76,18 +76,32 @@ section[data-testid="stSidebar"] {
   transform: none !important;
 }
 
-section[data-testid="stSidebar"][aria-expanded="false"] {
-  display: none !important;
-  width: 0 !important;
-  min-width: 0 !important;
-  max-width: 0 !important;
-  flex: 0 0 0 !important;
-}
-
 section[data-testid="stSidebar"] > div,
 section[data-testid="stSidebar"] > div:first-child,
-[data-testid="stSidebarContent"] {
+section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
   background: var(--side, #111724) !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
+  flex: 1 1 0px !important;
+  min-height: 0 !important;
+  height: 0 !important;
+  max-height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] {
+  flex: 1 1 0px !important;
+  min-height: 0 !important;
   height: 100% !important;
   max-height: 100% !important;
   display: flex !important;
@@ -224,6 +238,8 @@ button[title*="sidebar" i] {
   flex: 0 0 auto !important;
   min-height: 0 !important;
   width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
   overflow: visible !important;
 }
 .st-key-sidebar_fixed_top > [data-testid="stVerticalBlock"] {
@@ -234,9 +250,12 @@ button[title*="sidebar" i] {
 
 /* Area tengah adalah satu-satunya area sidebar yang boleh scroll */
 .st-key-side_scroll_area {
-  flex: 1 1 0% !important;
+  flex: 1 1 0px !important;
   min-height: 0 !important;
-  max-height: 100% !important;
+  height: 0 !important;
+  max-height: none !important;
+  display: flex !important;
+  flex-direction: column !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
   overscroll-behavior: contain !important;
@@ -245,6 +264,7 @@ button[title*="sidebar" i] {
   scrollbar-color: color-mix(in srgb, var(--fg, #e6edf7) 22%, transparent) transparent;
 }
 .st-key-side_scroll_area > [data-testid="stVerticalBlock"] {
+  flex: 0 0 auto !important;
   min-height: min-content !important;
   height: auto !important;
   max-height: none !important;
