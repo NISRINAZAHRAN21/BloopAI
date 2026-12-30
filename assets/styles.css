@@ -1,4 +1,4 @@
-/* BloopAI: locked top (Masuk/Daftar, Percakapan, Belajar) & footer (Akun), scrollable history, visible toggle */
+/* BloopAI: locked top & footer, scrollable history only, visible toggle */
 html {
   font-size: clamp(13px, 0.92vw, 15px) !important;
   box-sizing: border-box;
@@ -36,8 +36,9 @@ html {
   pointer-events: none !important;
 }
 
-/* Sidebar: tetap tampil, tinggi pas 1 layar, dan jadi flex column */
+/* Sidebar: paksa 1 tinggi layar & anti-hilang (-269px / w:1) */
 section[data-testid="stSidebar"] {
+  position: relative !important;
   background: var(--side, #111724) !important;
   border-right: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
   transform: none !important;
@@ -59,14 +60,14 @@ section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
   background: var(--side, #111724) !important;
   display: flex !important;
   flex-direction: column !important;
-  flex: 1 1 auto !important;
+  flex: 1 1 0% !important;
   min-height: 0 !important;
   height: 100% !important;
   max-height: 100% !important;
   overflow: hidden !important;
 }
 
-/* Header & TOMBOL BUKA/TUTUP SIDEBAR (selalu terlihat & ada kotaknya) */
+/* Header & tombol buka/tutup sidebar */
 [data-testid="stHeader"] {
   position: fixed !important;
   top: 0 !important;
@@ -76,19 +77,22 @@ section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
   background: transparent !important;
   pointer-events: none !important;
   z-index: 1200 !important;
+  overflow: visible !important;
 }
 
 [data-testid="stSidebarHeader"] {
+  position: sticky !important;
+  top: 0 !important;
   flex: 0 0 auto !important;
   padding: 0.45rem 0.55rem 0.15rem !important;
   min-height: 2.6rem !important;
   display: flex !important;
   align-items: center !important;
   justify-content: flex-end !important;
-  background: transparent !important;
+  background: var(--side, #111724) !important;
   overflow: visible !important;
   pointer-events: auto !important;
-  z-index: 1250 !important;
+  z-index: 1300 !important;
 }
 
 [data-testid="stSidebarCollapseButton"],
@@ -107,7 +111,7 @@ button[title*="sidebar" i] {
   visibility: visible !important;
   pointer-events: auto !important;
   color: var(--fg, #e6edf7) !important;
-  z-index: 1260 !important;
+  z-index: 1350 !important;
 }
 
 [data-testid="stSidebarCollapseButton"] > button,
@@ -152,9 +156,10 @@ section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
   font-size: 0.84rem !important;
   display: flex !important;
   flex-direction: column !important;
-  flex: 1 1 auto !important;
+  flex: 1 1 0% !important;
   min-height: 0 !important;
   height: 100% !important;
+  max-height: 100% !important;
   overflow: hidden !important;
 }
 
@@ -162,9 +167,10 @@ section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > [data-te
 section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div {
   display: flex !important;
   flex-direction: column !important;
-  flex: 1 1 auto !important;
+  flex: 1 1 0% !important;
   min-height: 0 !important;
   height: 100% !important;
+  max-height: 100% !important;
   gap: 0.14rem !important;
   overflow: hidden !important;
 }
@@ -173,7 +179,7 @@ section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
   gap: 0.14rem !important;
 }
 
-/* KUNCI BAGIAN ATAS: Logo, Masuk/Daftar, Percakapan, Belajar */
+/* Kunci bagian atas: Logo, Masuk/Daftar, Percakapan, Belajar, Studio */
 section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sidebar_fixed_top),
 section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sidebar_logo_wrap),
 section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-open_login),
@@ -190,21 +196,23 @@ section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-bac
   overflow: visible !important;
 }
 
-/* AREA SCROLL TENGAH: HANYA riwayat chat */
+/* Area scroll tengah: hanya riwayat chat */
 section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-side_scroll_area) {
   display: flex !important;
   flex-direction: column !important;
-  flex: 1 1 auto !important;
+  flex: 1 1 0% !important;
   min-height: 0 !important;
   overflow: hidden !important;
 }
 
 .st-key-side_scroll_area {
-  flex: 1 1 auto !important;
+  flex: 1 1 0% !important;
   min-height: 0 !important;
+  max-height: 100% !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
   overscroll-behavior: contain !important;
+  scrollbar-gutter: stable !important;
   padding-right: 4px !important;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--fg, #e6edf7) 22%, transparent) transparent;
@@ -219,7 +227,7 @@ section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sid
   border-radius: 999px;
 }
 
-/* KUNCI BAGIAN BAWAH: Akun */
+/* Kunci bagian bawah: Akun */
 section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sidebar_footer),
 .st-key-sidebar_footer {
   flex: 0 0 auto !important;

@@ -9,9 +9,125 @@
   },
   "chats": [
     {
+      "id": "c974156f438d40808348c0b980321f0c",
+      "title": "sdfasccea",
+      "messages": [
+        {
+          "role": "user",
+          "content": "sdfasccea",
+          "images": [],
+          "documents": []
+        },
+        {
+          "role": "user",
+          "content": "sdfsdcsdf",
+          "images": [],
+          "documents": []
+        }
+      ],
+      "pinned": false,
+      "date": "2026-12-31T00:36:26.129063"
+    },
+    {
+      "id": "472e48d9b8fb4a64a9f0a02caefd7e32",
+      "title": "sdfsdfdfsdfs",
+      "messages": [
+        {
+          "role": "user",
+          "content": "sdfsdfdfsdfs",
+          "images": [],
+          "documents": []
+        }
+      ],
+      "pinned": false,
+      "date": "2026-12-31T00:36:20.726185"
+    },
+    {
+      "id": "b12d6e8ef7d64634bdd6884e4d6c23e2",
+      "title": "looioikikikl",
+      "messages": [
+        {
+          "role": "user",
+          "content": "looioikikikl",
+          "images": [],
+          "documents": []
+        },
+        {
+          "role": "user",
+          "content": "fgsdfsdfsxcsd",
+          "images": [],
+          "documents": []
+        }
+      ],
+      "pinned": false,
+      "date": "2026-12-31T00:36:08.794725"
+    },
+    {
+      "id": "1737712930b34d4884392386b5a424f0",
+      "title": "Buatkan prompt gambar detail (gaya visual, penca",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Buatkan prompt gambar detail (gaya visual, pencahayaan, komposisi, rasio) untuk: ide bebas (3D Clay / Glass, Warm pastel)",
+          "images": [],
+          "documents": []
+        },
+        {
+          "role": "user",
+          "content": "materi",
+          "images": [],
+          "documents": []
+        },
+        {
+          "role": "assistant",
+          "speaker": "ARIN",
+          "content": "Informasi yang cukup belum ditemukan di sumber tersimpan.",
+          "grounded": false,
+          "web_requested": false,
+          "web_found": false,
+          "web_failed": false
+        }
+      ],
+      "pinned": false,
+      "date": "2026-12-31T00:35:31.300722"
+    },
+    {
+      "id": "7411324e5d074f3d84a4b06282ef093c",
+      "title": "Buatkan lirik, struktur verse/chorus, tempo, dan",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Buatkan lirik, struktur verse/chorus, tempo, dan prompt musik untuk lagu tentang: Lagu tentang hujan sore di jalanan kota dan rasa kangen pulang. (Akustik, Santai)",
+          "images": [],
+          "documents": []
+        }
+      ],
+      "pinned": false,
+      "date": "2026-12-31T00:35:24.479171"
+    },
+    {
       "id": "a3b46a37846443938dfcacdab1939eb6",
-      "title": "Obrolan baru",
-      "messages": [],
+      "title": "p",
+      "messages": [
+        {
+          "role": "user",
+          "content": "p",
+          "images": [],
+          "documents": []
+        },
+        {
+          "role": "user",
+          "content": "p",
+          "images": [],
+          "documents": []
+        },
+        {
+          "role": "user",
+          "content": "p",
+          "images": [],
+          "documents": []
+        }
+      ],
       "pinned": false,
       "date": "2026-12-30T22:45:01.055318"
     },
