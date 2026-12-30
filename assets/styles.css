@@ -450,6 +450,37 @@ button, [data-testid="stLinkButton"] a { border-radius: 0.85rem !important; colo
 
 [data-testid="stSidebar"] [data-testid="stTextInput"] > div > div { border-radius: 999px !important; }
 
+[data-testid="stSidebarHeader"] {
+  position: relative !important;
+  z-index: 999995 !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  min-height: 44px !important;
+}
+
+[data-testid="stSidebarHeader"] button,
+[data-testid="stSidebarCollapseButton"],
+[data-testid="stSidebarCollapseButton"] > button {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  z-index: 999999 !important;
+}
+
+[data-testid="stExpandSidebarButton"],
+[data-testid="stExpandSidebarButton"] > button,
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="stSidebarCollapsedControl"] > button {
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  z-index: 999999 !important;
+}
+
+
 /* Chat stream, Popover, Composer, Upload, Loading */
 .chat-msg-row { display: flex; align-items: flex-start; gap: 0.55rem; margin: 0.4rem 0; }
 .chat-msg-row.is-user { justify-content: flex-end; }
