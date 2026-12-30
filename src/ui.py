@@ -111,9 +111,22 @@ def style(mode, theme, font):
         ".record-tools-inline button.is-recording{"
         "background:rgba(239,68,68,.22);border-color:#ef4444;color:#fecaca;}"
     )
+    fix_contrast = (
+        "[data-testid=stSidebar] [data-testid=stExpander],"
+        "[data-testid=stSidebar] [data-testid=stExpander] > details,"
+        "[data-testid=stSidebar] [data-testid=stExpander] details > div{"
+        "background:var(--surface) !important;color:var(--fg) !important;"
+        "border-color:var(--edge) !important;max-width:100% !important;box-sizing:border-box !important;}"
+        "[data-testid=stSidebar] [data-baseweb=select] > div{"
+        "background:var(--bg) !important;color:var(--fg) !important;border-color:var(--edge) !important;}"
+        "[data-testid=stForm] button,[data-testid=stFormSubmitButton] button{"
+        "background:var(--accent) !important;color:#ffffff !important;border:none !important;opacity:1 !important;}"
+        ".tasks-page-title,[data-testid=stForm]{"
+        "max-width:720px;}"
+    )
     base_css = (ASSETS / "styles.css").read_text(encoding="utf-8")
     st.html(
-        f'<style id="bloop-theme-style">{vars_css}{base_css}{night}{gemini_bar}</style>'
+        f'<style id="bloop-theme-style">{vars_css}{base_css}{night}{gemini_bar}{fix_contrast}</style>'
     )
 
 

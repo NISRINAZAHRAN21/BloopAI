@@ -438,6 +438,47 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent) !import
 .st-key-composer [data-testid="stChatInputSubmitButton"] svg { fill: currentColor !important; color: currentColor !important; }
 .st-key-composer:has([data-testid="stChatInput"] textarea:placeholder-shown) [data-testid="stChatInputSubmitButton"] { opacity: 0.45 !important; }
 
+/* Sidebar expander & multiselect: kontras bersih, tidak melebar/crop */
+[data-testid="stSidebar"] [data-testid="stExpander"],
+[data-testid="stSidebar"] [data-testid="stExpander"] > details,
+[data-testid="stSidebar"] [data-testid="stExpander"] details > div,
+[data-testid="stSidebar"] [data-testid="stExpanderSummary"] {
+  background: var(--surface) !important;
+  color: var(--fg) !important;
+  border-color: var(--edge) !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+[data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] > div,
+[data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] > div {
+  background: var(--bg) !important;
+  color: var(--fg) !important;
+  border-color: var(--edge) !important;
+  min-height: 2.35rem !important;
+}
+[data-testid="stSidebar"] [data-testid="stMultiSelect"] span,
+[data-testid="stSidebar"] [data-testid="stMultiSelect"] input {
+  color: var(--muted) !important;
+}
+
+/* Form submit (Tambah tugas): kontras jelas & proporsional */
+.tasks-page-title,
+[data-testid="stForm"] {
+  max-width: 720px;
+}
+[data-testid="stForm"] [data-testid="stFormSubmitButton"] button,
+[data-testid="stFormSubmitButton"] button {
+  background: var(--accent) !important;
+  color: #ffffff !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 80%, #000000) !important;
+  font-weight: 600 !important;
+  opacity: 1 !important;
+}
+[data-testid="stForm"] [data-testid="stFormSubmitButton"] button p,
+[data-testid="stForm"] [data-testid="stFormSubmitButton"] button span {
+  color: #ffffff !important;
+}
+
 /* Mascot idle & bounce animations */
 .bloop-idle-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; justify-items: center; gap: clamp(8px, 1.2vw, 16px); width: min(100%, 740px); margin: 0 auto; padding: 0.25rem 0 0.5rem; background: transparent; }
 .mascot-idle-frame { position: relative; width: 100%; max-width: 175px; aspect-ratio: 1 / 1; transform-origin: center bottom; will-change: transform; background: transparent; user-select: none; -webkit-user-drag: none; }
