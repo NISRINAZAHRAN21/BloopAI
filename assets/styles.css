@@ -36,14 +36,11 @@ html {
   pointer-events: none !important;
 }
 
-/* Sidebar: paksa 1 tinggi layar & anti-hilang (-269px / w:1) */
+/* Sidebar: paksa 1 tinggi layar & biarkan collapse/expand Streamlit bekerja */
 section[data-testid="stSidebar"] {
   position: relative !important;
   background: var(--side, #111724) !important;
   border-right: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
-  transform: none !important;
-  translate: none !important;
-  width: clamp(232px, 20vw, 304px) !important;
   min-width: 232px !important;
   max-width: 304px !important;
   visibility: visible !important;
@@ -53,6 +50,12 @@ section[data-testid="stSidebar"] {
   height: 100dvh !important;
   max-height: 100dvh !important;
   overflow: hidden !important;
+}
+
+section[data-testid="stSidebar"][aria-expanded="true"] {
+  width: clamp(232px, 20vw, 304px) !important;
+  transform: none !important;
+  translate: none !important;
 }
 
 section[data-testid="stSidebar"] > div:first-child,
@@ -76,7 +79,7 @@ section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
   height: 3.2rem !important;
   background: transparent !important;
   pointer-events: none !important;
-  z-index: 1200 !important;
+  z-index: 999996 !important;
   overflow: visible !important;
 }
 
@@ -84,23 +87,20 @@ section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
   position: sticky !important;
   top: 0 !important;
   flex: 0 0 auto !important;
+  width: 100% !important;
+  min-height: 44px !important;
   padding: 0.45rem 0.55rem 0.15rem !important;
-  min-height: 2.6rem !important;
   display: flex !important;
   align-items: center !important;
   justify-content: flex-end !important;
   background: var(--side, #111724) !important;
   overflow: visible !important;
   pointer-events: auto !important;
-  z-index: 1300 !important;
+  z-index: 999997 !important;
 }
 
 [data-testid="stSidebarCollapseButton"],
 [data-testid="stSidebarCollapseButton"] > button,
-[data-testid="stSidebarCollapsedControl"],
-[data-testid="stSidebarCollapsedControl"] > button,
-[data-testid="stExpandSidebarButton"],
-[data-testid="stExpandSidebarButton"] > button,
 [data-testid="stSidebarHeader"] button,
 button[aria-label*="sidebar" i],
 button[title*="sidebar" i] {
@@ -111,7 +111,7 @@ button[title*="sidebar" i] {
   visibility: visible !important;
   pointer-events: auto !important;
   color: var(--fg, #e6edf7) !important;
-  z-index: 1350 !important;
+  z-index: 999998 !important;
 }
 
 [data-testid="stSidebarCollapseButton"] > button,
@@ -125,17 +125,26 @@ button[title*="sidebar" i] {
   border: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 18%, transparent) !important;
 }
 
-[data-testid="stSidebarCollapsedControl"],
-[data-testid="stExpandSidebarButton"] {
+section[data-testid="stSidebar"][aria-expanded="false"] [data-testid="stExpandSidebarButton"],
+section[data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarCollapsedControl"],
+[data-testid="stSidebarCollapsedControl"]:not([aria-hidden="true"]),
+[data-testid="stExpandSidebarButton"]:not([aria-hidden="true"]) {
   position: fixed !important;
   top: 0.55rem !important;
   left: 0.65rem !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
   width: 36px !important;
   height: 36px !important;
   border-radius: 10px !important;
   background: var(--surface, #161f30) !important;
   border: 1px solid var(--edge, #334158) !important;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28) !important;
+  z-index: 999999 !important;
 }
 
 [data-testid="stSidebarCollapseButton"] svg,
@@ -449,37 +458,6 @@ button, [data-testid="stLinkButton"] a { border-radius: 0.85rem !important; colo
 }
 
 [data-testid="stSidebar"] [data-testid="stTextInput"] > div > div { border-radius: 999px !important; }
-
-[data-testid="stSidebarHeader"] {
-  position: relative !important;
-  z-index: 999995 !important;
-  flex: 0 0 auto !important;
-  width: 100% !important;
-  min-height: 44px !important;
-}
-
-[data-testid="stSidebarHeader"] button,
-[data-testid="stSidebarCollapseButton"],
-[data-testid="stSidebarCollapseButton"] > button {
-  display: inline-flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
-  min-width: 32px !important;
-  min-height: 32px !important;
-  z-index: 999999 !important;
-}
-
-[data-testid="stExpandSidebarButton"],
-[data-testid="stExpandSidebarButton"] > button,
-[data-testid="stSidebarCollapsedControl"],
-[data-testid="stSidebarCollapsedControl"] > button {
-  visibility: visible !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
-  z-index: 999999 !important;
-}
-
 
 /* Chat stream, Popover, Composer, Upload, Loading */
 .chat-msg-row { display: flex; align-items: flex-start; gap: 0.55rem; margin: 0.4rem 0; }
