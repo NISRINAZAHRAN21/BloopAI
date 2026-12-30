@@ -1,0 +1,2 @@
+# Salin menjadi daftar_situs.txt. Satu alamat halaman publik per baris.
+# https://contoh.id/panduan

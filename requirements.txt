@@ -1,0 +1,14 @@
+streamlit==1.69.0
+google-genai==3.12.0
+sentence-transformers==5.7.0
+faiss-cpu==1.16.1
+numpy>=1.26,<3
+pypdf>=6.1,<7
+python-docx>=1.1,<2
+python-dotenv>=1.0,<2
+beautifulsoup4>=4.13,<5
+Pillow>=11,<14
+filelock>=3.17,<5
+socksio>=1,<2
+
+argon2-cffi>=23.1,<26

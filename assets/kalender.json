@@ -1,0 +1,62 @@
+{
+  "zone": "Asia/Jakarta",
+  "sources": [
+    "https://setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2026",
+    "https://setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2027",
+    "https://edu.jakarta.go.id/cdn/files/photos/cms/safe_1782283147614067495_2026-06-24_13%3A39%3A06_3a0f329e_pdf_001.pdf#page=15"
+  ],
+  "fixed": {
+    "01-01":"Selamat Tahun Baru",
+    "05-01":"Selamat Hari Buruh",
+    "06-01":"Selamat Hari Lahir Pancasila",
+    "08-17":"Selamat Hari Kemerdekaan Indonesia",
+    "12-25":"Selamat Natal"
+  },
+  "events": {
+    "2026-01-16":"Selamat memperingati Isra Mikraj",
+    "2026-02-17":"Selamat Tahun Baru Imlek",
+    "2026-03-19":"Selamat Hari Raya Nyepi",
+    "2026-03-21":"Eid Mubarak",
+    "2026-03-22":"Eid Mubarak",
+    "2026-04-03":"Selamat memperingati Jumat Agung",
+    "2026-04-05":"Selamat Paskah",
+    "2026-05-14":"Selamat memperingati Kenaikan Yesus Kristus",
+    "2026-05-27":"Selamat Iduladha",
+    "2026-05-31":"Selamat Hari Raya Waisak",
+    "2026-06-16":"Selamat Tahun Baru Islam",
+    "2026-08-25":"Selamat memperingati Maulid Nabi",
+    "2027-01-05":"Selamat memperingati Isra Mikraj",
+    "2027-02-06":"Selamat Tahun Baru Imlek",
+    "2027-03-08":"Selamat Hari Raya Nyepi",
+    "2027-03-10":"Eid Mubarak",
+    "2027-03-11":"Eid Mubarak",
+    "2027-03-26":"Selamat memperingati Jumat Agung",
+    "2027-03-28":"Selamat Paskah",
+    "2027-05-06":"Selamat memperingati Kenaikan Yesus Kristus",
+    "2027-05-17":"Selamat Iduladha",
+    "2027-05-20":"Selamat Hari Raya Waisak",
+    "2027-06-06":"Selamat Tahun Baru Islam",
+    "2027-08-15":"Selamat memperingati Maulid Nabi",
+    "2027-12-26":"Selamat memperingati Isra Mikraj"
+  },
+  "leave": ["2026-02-16","2026-03-18","2026-03-20","2026-03-23","2026-03-24","2026-05-15","2026-05-28","2026-12-24","2027-02-05","2027-03-09","2027-03-12","2027-03-15","2027-03-25","2027-05-18","2027-05-19","2027-12-24"],
+  "breaks": [["2026-12-19","2027-01-02"],["2027-06-26","2027-07-10"]],
+  "verified": [2026,2027],
+  "feed": "https://raw.githubusercontent.com/guangrei/APIHariLibur_V2/main/holidays.json",
+  "matches": {
+    "cuti bersama":"Selamat liburan",
+    "imlek":"Selamat Tahun Baru Imlek",
+    "idul fitri":"Eid Mubarak",
+    "idulfitri":"Eid Mubarak",
+    "idul adha":"Selamat Iduladha",
+    "iduladha":"Selamat Iduladha",
+    "nyepi":"Selamat Hari Raya Nyepi",
+    "paskah":"Selamat Paskah",
+    "waisak":"Selamat Hari Raya Waisak",
+    "isra":"Selamat memperingati Isra Mikraj",
+    "maulid":"Selamat memperingati Maulid Nabi",
+    "tahun baru islam":"Selamat Tahun Baru Islam",
+    "wafat":"Selamat memperingati Jumat Agung",
+    "kenaikan":"Selamat memperingati Kenaikan Yesus Kristus"
+  }
+}
