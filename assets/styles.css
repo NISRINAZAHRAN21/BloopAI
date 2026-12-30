@@ -1,4 +1,4 @@
-/* BloopAI: clean surfaces, readable type, and true centering when sidebar collapses. */
+/* BloopAI: consistent navy sidebar, mode-colored active bars, and true centering. */
 html { font-size: var(--base-size, 15px) !important; }
 [data-testid="stAppViewContainer"], [data-testid="stMain"], .stApp {
   color: var(--fg);
@@ -15,7 +15,7 @@ html { font-size: var(--base-size, 15px) !important; }
   overflow-x: hidden !important;
 }
 
-/* Saat sidebar tertutup: paksa hilang total dari flow agar tidak meninggalkan blok kosong */
+/* Saat sidebar tertutup: hilang total dari flow */
 [data-testid="stSidebar"][aria-expanded="false"],
 section[data-testid="stSidebar"][aria-expanded="false"],
 [data-testid="stSidebar"][aria-expanded="false"] > div,
@@ -29,42 +29,40 @@ section[data-testid="stSidebar"][aria-expanded="false"],
   pointer-events: none !important;
 }
 
-/* Main area mengisi penuh sisa layar setelah mini_rail (60px) */
+/* Main area: fleksibel mengikuti lebar sidebar terbuka/tertutup */
 [data-testid="stMain"] {
   flex: 1 1 auto !important;
   min-width: 0 !important;
-  width: 100% !important;
+  width: auto !important;
   margin-left: 0 !important;
   padding-left: 0 !important;
+  transition: margin-left 0.2s ease, width 0.2s ease;
 }
 [data-testid="stAppViewContainer"]:has(.st-key-mini_rail) [data-testid="stMain"] {
   margin-left: 60px !important;
-  width: calc(100vw - 60px) !important;
-  max-width: calc(100vw - 60px) !important;
 }
 @media (max-width: 768px) {
   [data-testid="stAppViewContainer"]:has(.st-key-mini_rail) [data-testid="stMain"] {
     margin-left: 0 !important;
-    width: 100vw !important;
-    max-width: 100vw !important;
   }
 }
 
-/* --- Sidebar terbuka --- */
+/* --- Sidebar terbuka: kunci navy temanya --- */
 [data-testid="stSidebar"][aria-expanded="true"] {
-  background: var(--side) !important;
+  background: var(--side, #0b1426) !important;
   border-right: 1px solid var(--edge) !important;
   color: var(--fg) !important;
-  width: clamp(248px, 22vw, 310px) !important;
-  min-width: 248px !important;
-  max-width: 310px !important;
+  width: clamp(252px, 21vw, 304px) !important;
+  min-width: 252px !important;
+  max-width: 304px !important;
+  flex: 0 0 auto !important;
   height: 100dvh !important;
   overflow: hidden !important;
   z-index: 120 !important;
 }
 [data-testid="stSidebar"] > div,
 [data-testid="stSidebarContent"] {
-  background: transparent !important;
+  background: var(--side, #0b1426) !important;
   height: 100% !important;
   display: flex !important;
   flex-direction: column !important;
@@ -105,15 +103,15 @@ section[data-testid="stSidebar"][aria-expanded="false"],
   border-radius: 10px !important; padding: 0 !important; background: transparent !important; border: 1px solid transparent !important;
 }
 
-/* Main Container: center proporsional di tengah sisa layar */
+/* Main Container: center di sisa ruang layar (mirip Gemini & ChatGPT) */
 [data-testid="stMainBlockContainer"],
 .main .block-container,
 .block-container {
   width: 100% !important;
-  max-width: min(780px, 92%) !important;
+  max-width: min(820px, 92%) !important;
   margin-left: auto !important;
   margin-right: auto !important;
-  padding: clamp(2.2rem, 4.5vh, 3.2rem) clamp(0.85rem, 2.5vw, 1.75rem) 4rem !important;
+  padding: clamp(2.1rem, 4.2vh, 3.1rem) clamp(1rem, 2.5vw, 1.8rem) 3.8rem !important;
   border: none !important;
   box-shadow: none !important;
 }
@@ -122,10 +120,10 @@ section[data-testid="stSidebar"][aria-expanded="false"],
 }
 [data-testid="stCaptionContainer"] p, .hero p { color: var(--muted) !important; }
 
-/* --- Hero & Mascots (lebih ringkas + animasi utuh) --- */
+/* --- Hero & Mascots --- */
 .hero {
   text-align: center;
-  padding: clamp(0.6rem, 2.5vh, 1.4rem) 0 .35rem;
+  padding: clamp(0.6rem, 2.4vh, 1.35rem) 0 .35rem;
   margin-bottom: 0.45rem;
 }
 .hero h1 {
@@ -175,44 +173,16 @@ section[data-testid="stSidebar"][aria-expanded="false"],
   user-select: none;
   -webkit-user-drag: none;
 }
-.glass-sheen {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(118deg, transparent 34%, rgba(255, 255, 255, 0.34) 46%, rgba(255, 255, 255, 0.06) 52%, transparent 62%);
-  background-size: 240% 240%;
-  background-position: 145% -45%;
-  mix-blend-mode: soft-light;
-  opacity: 0.65;
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
-}
+.glass-sheen { display: none; }
 .shini-idle { animation: shini-breathe 5.4s ease-in-out infinite; }
-.shini-idle .glass-sheen { animation: bloop-glass-sweep 7.6s ease-in-out 0.3s infinite; }
 .arin-idle  { animation: arin-jelly 4.7s ease-in-out -1.2s infinite; }
-.arin-idle .glass-sheen { animation: bloop-glass-sweep 6.8s ease-in-out 2.1s infinite; }
 .nini-idle  { animation: nini-idle-pulse 6.1s ease-in-out -2.8s infinite; }
-.nini-idle .glass-sheen { animation: bloop-glass-sweep 8.2s ease-in-out 4.0s infinite; }
 .ami-idle   { animation: ami-laugh-pulse 4.2s ease-in-out -0.7s infinite; }
-.ami-idle .glass-sheen { animation: bloop-glass-sweep 6.2s ease-in-out 1.4s infinite; }
 
 @keyframes shini-breathe { 0%, 100% { transform: scale(1, 1); } 28% { transform: scale(1.014, 0.984); } 52% { transform: scale(0.99, 1.022); } 74% { transform: scale(1.01, 0.988); } }
 @keyframes arin-jelly { 0%, 100% { transform: scale(1, 1); } 25% { transform: scale(1.02, 0.978); } 50% { transform: scale(0.985, 1.02); } 75% { transform: scale(1.012, 0.987); } }
 @keyframes nini-idle-pulse { 0%, 100% { transform: scale(1, 1); } 18% { transform: scale(0.992, 1.014); } 32% { transform: scale(1.016, 0.982); } 48% { transform: scale(1, 1); } 78% { transform: scale(1.011, 0.989); } }
 @keyframes ami-laugh-pulse { 0%, 100% { transform: scale(1, 1); } 12% { transform: scale(1.022, 0.976); } 22% { transform: scale(0.986, 1.022); } 32% { transform: scale(1.016, 0.982); } 44% { transform: scale(1, 1); } 72% { transform: scale(0.992, 1.012); } }
-@keyframes bloop-glass-sweep { 0%, 62%, 100% { background-position: 145% -45%; } 30% { background-position: -45% 145%; } }
-
-.friends-cluster { position: relative; height: clamp(120px, 18vw, 175px); width: min(100%, 380px); margin: auto; }
-.friend-portrait { position: absolute; object-fit: cover; width: 34%; aspect-ratio: 1.09; top: 18%; border-radius: 43%; box-shadow: 0 8px 24px #20305024; border: 2px solid #ffffff80; transition: transform .2s; }
-.friend-portrait:hover { z-index: 6; transform: translateY(-6px); }
-.portrait-shini { left: 2%; top: 34%; transform: rotate(-11deg); }
-.portrait-arin { left: 22%; top: 4%; transform: rotate(-5deg); }
-.portrait-nini { left: 43%; top: 12%; transform: rotate(8deg); }
-.portrait-ami { left: 63%; top: 35%; transform: rotate(11deg); }
 
 /* --- Inputs & Popovers --- */
 [data-testid="stChatInput"] textarea,
@@ -255,7 +225,7 @@ button, [data-testid="stLinkButton"] a { border-radius: .85rem !important; color
   color: var(--fg) !important;
 }
 
-/* Sidebar nav */
+/* Sidebar nav: hanya bar yang aktif yang ikut warna aksen mode */
 [data-testid="stSidebar"] button,
 [data-testid="stSidebar"] [data-testid="stButton"] > button {
   background: transparent !important; border: 1px solid transparent !important; box-shadow: none !important;
@@ -267,8 +237,9 @@ button, [data-testid="stLinkButton"] a { border-radius: .85rem !important; color
   background: color-mix(in srgb, var(--accent) 12%, transparent) !important;
 }
 [data-testid="stSidebar"] [data-testid="stButton"] > button[kind="primary"] {
-  background: color-mix(in srgb, var(--accent) 18%, var(--surface)) !important;
-  border-color: color-mix(in srgb, var(--accent) 60%, transparent) !important; font-weight: 600 !important;
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface)) !important;
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent) !important;
+  font-weight: 600 !important;
 }
 [data-testid="stSidebar"] [data-testid="stTextInput"] > div > div { border-radius: 999px !important; }
 
@@ -287,13 +258,13 @@ button, [data-testid="stLinkButton"] a { border-radius: .85rem !important; color
 .chat-avatar-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .chat-speaker-tag { font-size: 0.72rem; font-weight: 600; color: var(--sp-color, var(--muted)); margin-bottom: 0.18rem; }
 
-/* Mini Rail */
+/* Mini Rail: navy konsisten */
 .st-key-mini_rail {
   position: fixed !important; left: 0 !important; top: 0 !important; bottom: 0 !important;
   height: 100dvh !important; width: 60px !important; z-index: 95 !important;
   display: flex !important; flex-direction: column !important; align-items: center !important; gap: 0.38rem !important;
   padding: 0.85rem 0.35rem 6.5rem !important;
-  background: var(--side) !important; border-right: 1px solid var(--edge) !important;
+  background: var(--side, #0b1426) !important; border-right: 1px solid var(--edge) !important;
 }
 .st-key-mini_rail [data-testid="stImage"] { display: flex !important; justify-content: center !important; margin-bottom: 0.3rem !important; }
 .st-key-mini_rail [data-testid="stImage"] img { width: 32px !important; height: 32px !important; object-fit: contain !important; }
@@ -313,19 +284,11 @@ button, [data-testid="stLinkButton"] a { border-radius: .85rem !important; color
 }
 [data-testid="stAppViewContainer"]:not(:has(.st-key-mini_rail)) [data-testid="stSidebarCollapsedControl"] { display: none !important; }
 
-/* Sembunyikan tombol expand >> yang nyangkut di tengah layar saat sidebar tertutup */
 [data-testid="stSidebarCollapsedControl"],
 [data-testid="stExpandSidebarButton"] {
-  position: fixed !important;
-  top: 0.72rem !important;
-  left: 10px !important;
-  width: 40px !important;
-  height: 40px !important;
-  min-width: 40px !important;
-  min-height: 40px !important;
-  z-index: 125 !important;
-  border-radius: 50% !important;
-  opacity: 0 !important;
+  position: fixed !important; top: 0.72rem !important; left: 10px !important;
+  width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important;
+  z-index: 125 !important; border-radius: 50% !important; opacity: 0 !important;
 }
 [data-testid="stSidebarCollapsedControl"]:hover,
 [data-testid="stExpandSidebarButton"]:hover { opacity: 1 !important; }
@@ -345,7 +308,7 @@ button, [data-testid="stLinkButton"] a { border-radius: .85rem !important; color
 /* Sidebar Footer */
 .st-key-sidebar_footer {
   margin-top: auto !important; position: sticky !important; bottom: 0 !important; z-index: 20 !important;
-  padding: 0.5rem 0.2rem 0.2rem !important; background: var(--side) !important;
+  padding: 0.5rem 0.2rem 0.2rem !important; background: var(--side, #0b1426) !important;
   border-top: 1px solid var(--edge); flex-shrink: 0 !important;
 }
 .sidebar-profile-row { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
@@ -387,18 +350,8 @@ button, [data-testid="stLinkButton"] a { border-radius: .85rem !important; color
 
 /* Mode pill */
 .st-key-modepicker [data-testid="stPopoverButton"] {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  min-height: 2rem !important;
-  height: 2rem !important;
-  padding: 0 0.5rem !important;
-  font-size: 0.8rem !important;
-  font-weight: 600 !important;
-  white-space: nowrap !important;
-}
-.st-key-modepicker [data-testid="stPopoverButton"]:hover {
-  background: color-mix(in srgb, var(--accent) 12%, transparent) !important;
+  min-height: 2rem !important; height: 2rem !important;
+  font-size: 0.8rem !important; font-weight: 600 !important; white-space: nowrap !important;
 }
 
 /* Upload [+] bulat */

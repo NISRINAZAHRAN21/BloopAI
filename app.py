@@ -824,17 +824,37 @@ if not _in_login_page and not on_studio:
         with _c_mode:
             _cur_mode = ss.mode if ss.mode in MODE_META else "ARIN"
             _cur_label, _cur_desc = MODE_META[_cur_mode]
+            _cur_hex = SPEAKER_HEX.get(_cur_mode, "#60a5fa")
+            _av_url = speaker_avatar_url(_cur_mode)
+            _pill_css = (
+                f'<style>'
+                f'.st-key-modepicker{{--mode-hex:{_cur_hex};}}'
+                f'.st-key-modepicker [data-testid="stPopoverButton"]{{'
+                f'position:relative;padding-left:2.05rem!important;'
+                f'border-color:color-mix(in srgb,{_cur_hex} 55%,var(--edge))!important;'
+                f'background:color-mix(in srgb,{_cur_hex} 14%,var(--surface))!important;}}'
+                + (
+                    f'.st-key-modepicker [data-testid="stPopoverButton"]::before{{'
+                    f'content:"";position:absolute;left:0.48rem;top:50%;transform:translateY(-50%);'
+                    f'width:20px;height:20px;border-radius:50%;'
+                    f'background:url("{_av_url}") center/contain no-repeat;}}'
+                    if _av_url
+                    else ""
+                )
+                + f'</style>'
+            )
+            st.html(_pill_css)
             with st.container(key="modepicker"):
-                with st.popover(f"{_cur_mode} · {_cur_label} ▾", use_container_width=True):
+                with st.popover(f"{_cur_mode} · {_cur_label}", use_container_width=True):
                     st.html('<div class="mode-menu-title">Pilih kedalaman jawaban</div>')
                     for _m_name, (_m_lvl, _m_desc) in MODE_META.items():
                         _is_active = _m_name == _cur_mode
                         _row_av, _row_btn = st.columns([0.16, 0.84], vertical_alignment="center", gap="small")
-                        _av_url = speaker_avatar_url(_m_name)
+                        _row_url = speaker_avatar_url(_m_name)
                         with _row_av:
-                            if _av_url:
+                            if _row_url:
                                 st.html(
-                                    f'<img class="mode-row-avatar" src="{_av_url}" alt="{html.escape(_m_name)}">'
+                                    f'<img class="mode-row-avatar" src="{_row_url}" alt="{html.escape(_m_name)}">'
                                 )
                         with _row_btn:
                             _btn_label = f"✓ {_m_lvl}" if _is_active else _m_lvl
