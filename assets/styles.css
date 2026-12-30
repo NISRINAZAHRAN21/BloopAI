@@ -1,31 +1,10 @@
-/* BloopAI: consistent navy theme, clean chrome, aligned profile footer, and smooth centering. */
+/* BloopAI: consistent navy sidebar, mode-colored active bars, and true centering. */
 html { font-size: var(--base-size, 15px) !important; }
 [data-testid="stAppViewContainer"], [data-testid="stMain"], .stApp {
   color: var(--fg);
   background: radial-gradient(ellipse at 54% 9%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 52%), var(--bg);
 }
-[data-testid="stHeader"] {
-  background: transparent !important;
-  height: 0 !important;
-  min-height: 0 !important;
-  overflow: visible !important;
-}
-
-/* Sembunyikan menu bawaan Streamlit (Deploy + titik tiga kanan atas) */
-[data-testid="stToolbar"],
-[data-testid="stDeployButton"],
-[data-testid="stMainMenu"],
-[data-testid="stMainMenuPopover"],
-#MainMenu {
-  display: none !important;
-  visibility: hidden !important;
-}
-
-/* Sembunyikan tombol opsi obrolan mengambang yang tidak dipakai */
-.st-key-top_chat_actions {
-  display: none !important;
-  visibility: hidden !important;
-}
+[data-testid="stHeader"] { background: transparent !important; }
 
 /* Shell utama */
 [data-testid="stAppViewContainer"] {
@@ -68,10 +47,10 @@ section[data-testid="stSidebar"][aria-expanded="false"],
   }
 }
 
-/* --- Sidebar terbuka: navy konsisten tanpa garis gradasi asing --- */
+/* --- Sidebar terbuka: kunci navy temanya --- */
 [data-testid="stSidebar"][aria-expanded="true"] {
   background: var(--side, #0b1426) !important;
-  border-right: 1px solid color-mix(in srgb, var(--fg) 10%, transparent) !important;
+  border-right: 1px solid var(--edge) !important;
   color: var(--fg) !important;
   width: clamp(252px, 21vw, 304px) !important;
   min-width: 252px !important;
@@ -80,7 +59,6 @@ section[data-testid="stSidebar"][aria-expanded="false"],
   height: 100dvh !important;
   overflow: hidden !important;
   z-index: 120 !important;
-  box-shadow: none !important;
 }
 [data-testid="stSidebar"] > div,
 [data-testid="stSidebarContent"] {
@@ -89,7 +67,6 @@ section[data-testid="stSidebar"][aria-expanded="false"],
   display: flex !important;
   flex-direction: column !important;
   overflow: hidden !important;
-  box-shadow: none !important;
 }
 [data-testid="stSidebarHeader"] {
   padding: 0.5rem 0.75rem 0.25rem !important;
@@ -98,7 +75,6 @@ section[data-testid="stSidebar"][aria-expanded="false"],
   align-items: center !important;
   justify-content: flex-end !important;
   flex-shrink: 0 !important;
-  background: var(--side, #0b1426) !important;
 }
 [data-testid="stHeader"] [data-testid="stLogo"],
 [data-testid="stSidebarHeader"] [data-testid="stLogo"] { display: none !important; }
@@ -111,7 +87,6 @@ section[data-testid="stSidebar"][aria-expanded="false"],
   display: flex !important;
   flex-direction: column !important;
   font-size: 0.84rem !important;
-  background: var(--side, #0b1426) !important;
 }
 [data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] {
   flex: 1 1 auto !important;
@@ -128,7 +103,7 @@ section[data-testid="stSidebar"][aria-expanded="false"],
   border-radius: 10px !important; padding: 0 !important; background: transparent !important; border: 1px solid transparent !important;
 }
 
-/* Main Container: center di sisa ruang layar */
+/* Main Container: center di sisa ruang layar (mirip Gemini & ChatGPT) */
 [data-testid="stMainBlockContainer"],
 .main .block-container,
 .block-container {
@@ -289,9 +264,7 @@ button, [data-testid="stLinkButton"] a { border-radius: .85rem !important; color
   height: 100dvh !important; width: 60px !important; z-index: 95 !important;
   display: flex !important; flex-direction: column !important; align-items: center !important; gap: 0.38rem !important;
   padding: 0.85rem 0.35rem 6.5rem !important;
-  background: var(--side, #0b1426) !important;
-  border-right: 1px solid color-mix(in srgb, var(--fg) 10%, transparent) !important;
-  box-shadow: none !important;
+  background: var(--side, #0b1426) !important; border-right: 1px solid var(--edge) !important;
 }
 .st-key-mini_rail [data-testid="stImage"] { display: flex !important; justify-content: center !important; margin-bottom: 0.3rem !important; }
 .st-key-mini_rail [data-testid="stImage"] img { width: 32px !important; height: 32px !important; object-fit: contain !important; }
@@ -307,7 +280,7 @@ button, [data-testid="stLinkButton"] a { border-radius: .85rem !important; color
 .rail-avatar {
   width: 32px; height: 32px; border-radius: 50%;
   background: var(--accent); color: #ffffff; font-size: 0.78rem; font-weight: 700;
-  display: flex; align-items: center; justify-content: center; margin: 0; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; margin: 0 auto;
 }
 [data-testid="stAppViewContainer"]:not(:has(.st-key-mini_rail)) [data-testid="stSidebarCollapsedControl"] { display: none !important; }
 
@@ -323,42 +296,26 @@ button, [data-testid="stLinkButton"] a { border-radius: .85rem !important; color
 /* Hide extra popover chevrons */
 .st-key-sidebar_footer [data-testid="stPopoverButton"] [data-testid="stPopoverChevron"],
 .st-key-mini_rail [data-testid="stPopoverButton"] [data-testid="stPopoverChevron"],
+.st-key-top_chat_actions [data-testid="stPopoverButton"] [data-testid="stPopoverChevron"],
 .st-key-sidebar_footer [data-testid="stPopoverButton"] svg:not(:first-child),
-.st-key-mini_rail [data-testid="stPopoverButton"] svg:not(:first-child) { display: none !important; }
+.st-key-mini_rail [data-testid="stPopoverButton"] svg:not(:first-child),
+.st-key-top_chat_actions [data-testid="stPopoverButton"] svg:not(:first-child) { display: none !important; }
 
-/* Sidebar Footer: rata kiri rapi */
+/* Top-right ⋮ menu */
+.st-key-top_chat_actions { position: fixed !important; top: 0.72rem !important; right: 1rem !important; z-index: 110 !important; }
+.st-key-top_chat_actions [data-testid="stPopoverButton"] { width: 36px !important; min-width: 36px !important; height: 36px !important; min-height: 36px !important; padding: 0 !important; border-radius: 50% !important; }
+
+/* Sidebar Footer */
 .st-key-sidebar_footer {
   margin-top: auto !important; position: sticky !important; bottom: 0 !important; z-index: 20 !important;
-  padding: 0.5rem 0.25rem 0.25rem !important; background: var(--side, #0b1426) !important;
-  border-top: 1px solid color-mix(in srgb, var(--fg) 10%, transparent); flex-shrink: 0 !important;
+  padding: 0.5rem 0.2rem 0.2rem !important; background: var(--side, #0b1426) !important;
+  border-top: 1px solid var(--edge); flex-shrink: 0 !important;
 }
-.st-key-sidebar_footer [data-testid="stHorizontalBlock"] {
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 0.35rem !important;
-}
-.sidebar-profile-row {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 0.6rem !important;
-  width: 100% !important;
-  min-width: 0 !important;
-}
-.sidebar-profile-meta {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
-  min-width: 0 !important;
-  line-height: 1.18 !important;
-  text-align: left !important;
-}
-.sidebar-profile-name { font-size: 0.82rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
-.sidebar-profile-sub { font-size: 0.7rem; color: var(--muted); text-align: left; }
-.st-key-sidebar_footer [data-testid="stPopoverButton"] {
-  width: 32px !important; min-width: 32px !important; height: 32px !important; min-height: 32px !important;
-  padding: 0 !important; border-radius: 50% !important; background: transparent !important; border: 1px solid transparent !important;
-}
+.sidebar-profile-row { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
+.sidebar-profile-meta { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.sidebar-profile-name { font-size: 0.82rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sidebar-profile-sub { font-size: 0.7rem; color: var(--muted); }
+.st-key-sidebar_footer [data-testid="stPopoverButton"] { width: 32px !important; min-width: 32px !important; height: 32px !important; min-height: 32px !important; padding: 0 !important; border-radius: 50% !important; background: transparent !important; border: 1px solid transparent !important; }
 
 /* Popover */
 .settings-section-label { font-size: 0.68rem; font-weight: 600; color: var(--muted); margin: 0.4rem 0 0.16rem; }
