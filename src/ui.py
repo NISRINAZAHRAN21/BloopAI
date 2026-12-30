@@ -56,6 +56,19 @@ def avatar(name):
     return str(portrait if portrait.is_file() else ASSETS / f"{name.lower()}.png")
 
 
+def speaker_avatar_url(name):
+    key = (name or "").upper()
+    if key not in FRIENDS:
+        key = "ARIN"
+    idle_path = ASSETS / "idle" / f"{key.lower()}_idle.png"
+    if idle_path.is_file():
+        return _media_url(idle_path, "image/png")
+    portrait = avatar(key)
+    if portrait and Path(portrait).is_file():
+        return _media_url(Path(portrait), "image/png")
+    return ""
+
+
 def _media_url(path, mime):
     """Serve only the selected local assets, without inlining videos on each rerun."""
     manager = runtime.get_instance().media_file_mgr
@@ -200,10 +213,36 @@ def style(mode, theme, font):
         ".tasks-page-title,[data-testid=stForm]{"
         "max-width:720px;}"
     )
+    chat_bubbles = (
+        ".chat-msg-row{display:flex;width:100%;margin:.45rem 0;}"
+        ".chat-msg-row.is-user{justify-content:flex-end;}"
+        ".chat-msg-row.is-assistant{justify-content:flex-start;align-items:flex-start;gap:.65rem;}"
+        ".chat-avatar-badge{flex:0 0 44px;width:44px;height:44px;border-radius:14px;"
+        "display:flex;align-items:center;justify-content:center;"
+        "border:1px solid color-mix(in srgb,var(--sp-color,var(--accent)) 48%,var(--edge));"
+        "background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--sp-color,var(--accent)) 30%,transparent),var(--surface));"
+        "box-shadow:0 8px 18px rgba(0,0,0,.22);margin-top:.12rem;}"
+        ".chat-avatar-badge img{width:36px;height:36px;object-fit:contain;display:block;}"
+        ".chat-assistant-col{flex:1 1 auto;min-width:0;max-width:min(820px,100%);}"
+        ".chat-speaker-tag{display:inline-flex;align-items:center;gap:.35rem;"
+        "font-size:.74rem;font-weight:700;letter-spacing:.01em;"
+        "color:color-mix(in srgb,var(--sp-color,var(--accent)) 78%,var(--fg));"
+        "margin-bottom:.28rem;}"
+        ".chat-bubble-user{max-width:min(76%,540px);padding:.72rem 1.05rem;"
+        "border-radius:20px 20px 6px 20px;"
+        "background:color-mix(in srgb,var(--accent) 20%,var(--surface));"
+        "border:1px solid color-mix(in srgb,var(--accent) 42%,var(--edge));"
+        "color:var(--fg);box-shadow:var(--shadow);line-height:1.55;}"
+        ".chat-bubble-ai{padding:.85rem 1.1rem;border-radius:6px 20px 20px 20px;"
+        "background:color-mix(in srgb,var(--sp-color,var(--accent)) 9%,var(--glass));"
+        "border:1px solid color-mix(in srgb,var(--sp-color,var(--accent)) 30%,var(--edge));"
+        "color:var(--fg);box-shadow:var(--shadow);line-height:1.6;}"
+        "[data-testid=stChatMessage]{display:none !important;}"
+    )
     base_css_path = ASSETS / "styles.css"
     base_css = base_css_path.read_text(encoding="utf-8") if base_css_path.is_file() else ""
     st.html(
-        f'<style id="bloop-theme-style">{vars_css}{base_css}{night}{gemini_bar}{fix_contrast}</style>'
+        f'<style id="bloop-theme-style">{vars_css}{base_css}{night}{gemini_bar}{fix_contrast}{chat_bubbles}</style>'
     )
 
 

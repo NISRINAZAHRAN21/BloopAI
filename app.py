@@ -15,7 +15,17 @@ from src.images import load_image, save_image
 from src.loaders import EXTENSIONS, safe_url
 from src.rag_engine import answer, is_followup
 from src.session_ui import require_account, sign_out
-from src.ui import avatar, hero, loading, plain_markdown, speech, studio_banner, style, voice_recorder
+from src.ui import (
+    avatar,
+    hero,
+    loading,
+    plain_markdown,
+    speaker_avatar_url,
+    speech,
+    studio_banner,
+    style,
+    voice_recorder,
+)
 from src.vector_store import VectorStore
 
 st.set_page_config(
@@ -30,6 +40,13 @@ MODE_META = {
     "ARIN": ("Biasa", "Sedang · Seimbang"),
     "NINI": ("Tinggi", "Kompleks · Limit lebih cepat"),
     "AMI": ("Sangat Tinggi", "Maksimal · Limit paling cepat"),
+}
+
+SPEAKER_HEX = {
+    "SHINI": "#4fd1c5",
+    "ARIN": "#60a5fa",
+    "NINI": "#a78bfa",
+    "AMI": "#f472b6",
 }
 
 STUDIO_PROMPTS = {
@@ -280,22 +297,78 @@ def show_sources(items, prefix):
 def render_messages(messages):
     for i, m in enumerate(messages):
         role = m.get("role")
-        with st.chat_message("user" if role == "user" else "assistant"):
-            if role == "assistant":
-                lvl = MODE_META.get(m.get("speaker", ""), ("", ""))[0]
-                st.caption(f"{m['speaker']} · {lvl}" if lvl else m.get("speaker", ""))
-            st.markdown(plain_markdown(m.get("content", "")))
+        content_md = plain_markdown(m.get("content", ""))
+        if role == "user":
+            safe_text = html.escape(content_md).replace("\n", "<br>")
+            st.html(
+                f'<div class="chat-msg-row is-user">'
+                f'<div class="chat-bubble-user">{safe_text}</div>'
+                f'</div>'
+            )
             for pic in m.get("images", []):
                 raw = load_image(pic["file"], STORAGE)
                 if raw:
                     encoded = base64.b64encode(raw).decode("ascii")
                     st.html(
+                        f'<div class="chat-msg-row is-user">'
                         f'<img src="data:image/jpeg;base64,{encoded}" '
-                        f'style="max-width:100%;width:300px;border-radius:16px" alt="Lampiran">'
+                        f'style="max-width:100%;width:280px;border-radius:16px" alt="Lampiran">'
+                        f'</div>'
                     )
             for doc in m.get("documents", []):
-                st.caption("📎 " + doc)
-            if role == "assistant":
+                st.html(
+                    f'<div class="chat-msg-row is-user">'
+                    f'<span class="composer-note">📎 {html.escape(doc)}</span>'
+                    f'</div>'
+                )
+        else:
+            speaker = (m.get("speaker") or ss.mode or "ARIN").upper()
+            lvl = MODE_META.get(speaker, ("", ""))[0]
+            hex_col = SPEAKER_HEX.get(speaker, "#60a5fa")
+            av_url = speaker_avatar_url(speaker)
+            badge_html = (
+                f'<div class="chat-avatar-badge" style="--sp-color:{hex_col};">'
+                f'<img src="{av_url}" alt="{html.escape(speaker)}">'
+                f'</div>'
+                if av_url
+                else ""
+            )
+            label_txt = f"{speaker} · {lvl}" if lvl else speaker
+            row_cols = st.columns([0.08, 0.92], vertical_alignment="top", gap="small")
+            with row_cols[0]:
+                st.html(
+                    f'<div class="chat-msg-row is-assistant" style="--sp-color:{hex_col};">'
+                    f'{badge_html}'
+                    f'</div>'
+                )
+            with row_cols[1]:
+                st.html(
+                    f'<div class="chat-assistant-col" style="--sp-color:{hex_col};">'
+                    f'<div class="chat-speaker-tag">{html.escape(label_txt)}</div>'
+                    f'</div>'
+                )
+                with st.container(key=f"ai_bubble_{ss.active}_{i}"):
+                    st.markdown(content_md)
+                st.html(
+                    f'<style>'
+                    f'.st-key-ai_bubble_{ss.active}_{i}{{'
+                    f'max-width:min(820px,100%);padding:.82rem 1.08rem;'
+                    f'border-radius:6px 20px 20px 20px;'
+                    f'background:color-mix(in srgb,{hex_col} 9%,var(--glass));'
+                    f'border:1px solid color-mix(in srgb,{hex_col} 30%,var(--edge));'
+                    f'box-shadow:var(--shadow);}}'
+                    f'</style>'
+                )
+                for pic in m.get("images", []):
+                    raw = load_image(pic["file"], STORAGE)
+                    if raw:
+                        encoded = base64.b64encode(raw).decode("ascii")
+                        st.html(
+                            f'<img src="data:image/jpeg;base64,{encoded}" '
+                            f'style="max-width:100%;width:300px;border-radius:16px;margin-top:.35rem" alt="Lampiran">'
+                        )
+                for doc in m.get("documents", []):
+                    st.caption("📎 " + doc)
                 speech(m["content"], f"{ss.active}_{i}")
                 if calc := m.get("calculation"):
                     with st.expander("Hasil kalkulator", expanded=True):

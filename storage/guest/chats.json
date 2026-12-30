@@ -9,41 +9,14 @@
   },
   "chats": [
     {
-      "id": "154bc090151243309736ae2762e04868",
-      "title": "hi",
-      "messages": [
-        {
-          "role": "user",
-          "content": "hi",
-          "images": [],
-          "documents": []
-        },
-        {
-          "role": "user",
-          "content": "Buatkan lirik, struktur verse/chorus, tempo, dan prompt musik untuk lagu tentang: Jingle ceria dan catchy buat opening podcast atau konten harian. | Genre lagu: Pop | Nuansa: Santai",
-          "images": [],
-          "documents": []
-        }
-      ],
+      "id": "7b492dc498c544458771a330e4828731",
+      "title": "Obrolan baru",
+      "messages": [],
       "pinned": false,
-      "date": "2026-12-30T20:24:22.006189"
+      "date": "2026-12-30T20:31:41.179151"
     },
     {
-      "id": "4162255ba9aa4308a56e5dc5ff9f099c",
-      "title": "Buatkan storyboard adegan per detik, gerakan …",
-      "messages": [
-        {
-          "role": "user",
-          "content": "Buatkan storyboard adegan per detik, gerakan kamera, dan prompt video untuk: ide bebas",
-          "images": [],
-          "documents": []
-        }
-      ],
-      "pinned": false,
-      "date": "2026-12-30T18:07:34.843206"
-    },
-    {
-      "id": "76bc51dff5f84aa6840786a6c7b4ab35",
+      "id": "f0795aa59c974c18bfc230974673c04b",
       "title": "halo",
       "messages": [
         {
@@ -54,21 +27,7 @@
         }
       ],
       "pinned": false,
-      "date": "2026-12-30T18:06:39.795703"
-    },
-    {
-      "id": "963081745b444e66b47d4a82941bc399",
-      "title": "Bantu aku membuat jadwal belajar.",
-      "messages": [
-        {
-          "role": "user",
-          "content": "Bantu aku membuat jadwal belajar.",
-          "images": [],
-          "documents": []
-        }
-      ],
-      "pinned": false,
-      "date": "2026-12-30T17:02:22.652409"
+      "date": "2026-12-30T20:28:19.311364"
     }
   ],
   "tasks": []
