@@ -161,7 +161,7 @@ style(ss.mode, profile["theme"], profile["font"])
 st.markdown(
     """
     <style>
-        /* Sidebar: struktur tetap seperti semula, footer akun menempel di bawah */
+        /* Sidebar: kolom scrollable untuk menu & riwayat, footer akun fixed di bawah */
         [data-testid="stSidebar"],
         [data-testid="stSidebar"] > div,
         [data-testid="stSidebarContent"] {
@@ -186,14 +186,57 @@ st.markdown(
             height: auto !important;
             object-fit: contain !important;
         }
+
+        /* Logo di tengah sidebar */
+        .st-key-sidebar_logo_wrap {
+            display: flex !important;
+            justify-content: center !important;
+            align-items: center !important;
+            width: 100% !important;
+            margin-bottom: 0.35rem !important;
+        }
+        .st-key-sidebar_logo_wrap [data-testid="stImage"],
+        .st-key-sidebar_logo_wrap [data-testid="stImage"] > div {
+            display: flex !important;
+            justify-content: center !important;
+            width: 100% !important;
+        }
+
+        /* Tombol & caption di sidebar rata kiri */
+        [data-testid="stSidebar"] .stButton button,
+        [data-testid="stSidebar"] [data-testid="stBaseButton-secondary"],
+        [data-testid="stSidebar"] [data-testid="stBaseButton-primary"] {
+            justify-content: flex-start !important;
+            text-align: left !important;
+            padding-left: 0.75rem !important;
+            padding-right: 0.75rem !important;
+        }
+        [data-testid="stSidebar"] .stButton button > div,
+        [data-testid="stSidebar"] .stButton button p {
+            justify-content: flex-start !important;
+            text-align: left !important;
+            width: 100% !important;
+        }
+        [data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+        [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
+            text-align: left !important;
+        }
+
+        /* Footer akun tetap di bawah saat riwayat di-scroll */
         .st-key-sidebar_footer {
-            position: sticky !important;
+            position: fixed !important;
             bottom: 0 !important;
-            margin-top: auto !important;
-            z-index: 20 !important;
-            padding: 0.6rem 0.25rem 0.45rem !important;
+            left: 0 !important;
+            width: var(--sidebar-width, 21rem) !important;
+            max-width: 100% !important;
+            z-index: 9999 !important;
+            padding: 0.6rem 0.85rem 0.7rem !important;
             background: var(--side, #111724) !important;
             border-top: 1px solid var(--edge, #334158) !important;
+            box-sizing: border-box !important;
+        }
+        [data-testid="stSidebar"][aria-expanded="false"] .st-key-sidebar_footer {
+            display: none !important;
         }
 
         [data-testid="stSidebarCollapsedControl"],
