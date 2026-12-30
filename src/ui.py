@@ -239,10 +239,27 @@ def style(mode, theme, font):
         "color:var(--fg);box-shadow:var(--shadow);line-height:1.6;}"
         "[data-testid=stChatMessage]{display:none !important;}"
     )
+    sidebar_guard = (
+        "[data-testid=stHeader]{"
+        "position:fixed !important;top:0 !important;left:0 !important;right:0 !important;"
+        "height:3.25rem !important;background:transparent !important;pointer-events:none !important;z-index:999 !important;}"
+        "[data-testid=stHeader] > *{pointer-events:auto !important;}"
+        "[data-testid=stSidebarCollapseButton],[data-testid=stSidebarCollapseButton] > button,"
+        "[data-testid=stSidebarCollapsedControl],[data-testid=stSidebarCollapsedControl] > button,"
+        "[data-testid=stExpandSidebarButton],[data-testid=stExpandSidebarButton] > button,"
+        "button[aria-label*='sidebar' i],button[title*='sidebar' i]{"
+        "display:inline-flex !important;align-items:center !important;justify-content:center !important;"
+        "opacity:1 !important;visibility:visible !important;pointer-events:auto !important;z-index:1001 !important;}"
+        "section[data-testid=stSidebar]:not([aria-expanded=false]){"
+        "position:fixed !important;top:0 !important;left:0 !important;bottom:0 !important;"
+        "width:clamp(256px,22vw,312px) !important;height:100dvh !important;overflow:hidden !important;z-index:500 !important;}"
+        "section[data-testid=stSidebar][aria-expanded=false]{"
+        "display:none !important;width:0 !important;min-width:0 !important;max-width:0 !important;}"
+    )
     base_css_path = ASSETS / "styles.css"
     base_css = base_css_path.read_text(encoding="utf-8") if base_css_path.is_file() else ""
     st.html(
-        f'<style id="bloop-theme-style">{vars_css}{base_css}{night}{gemini_bar}{fix_contrast}{chat_bubbles}</style>'
+        f'<style id="bloop-theme-style">{vars_css}{night}{gemini_bar}{fix_contrast}{chat_bubbles}{base_css}{sidebar_guard}</style>'
     )
 
 
