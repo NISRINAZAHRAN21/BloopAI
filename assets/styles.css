@@ -1,4 +1,4 @@
-/* BloopAI: sticky top & footer inside scrollable sidebar + visible toggle + clean nav */
+/* BloopAI: sidebar muncul lagi + scroll + sticky top/footer + clean nav */
 html {
   font-size: var(--base-size, 15px) !important;
   box-sizing: border-box;
@@ -16,7 +16,7 @@ html {
   color: var(--fg, #e6edf7);
 }
 
-/* Header & tombol buka/tutup sidebar selalu kelihatan dan bisa diklik */
+/* Header & tombol buka/tutup sidebar */
 [data-testid="stHeader"] {
   position: fixed !important;
   top: 0 !important;
@@ -61,10 +61,12 @@ html {
   overflow-x: hidden !important;
 }
 
-/* Sidebar: scroll di level konten sidebar, top & footer sticky */
+/* Sidebar terbuka: PAKAI display: block/flex eksplisit & jangan di-override */
 section[data-testid="stSidebar"] {
-  position: relative !important;
-  flex: 0 0 clamp(256px, 22vw, 312px) !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  bottom: 0 !important;
   width: clamp(256px, 22vw, 312px) !important;
   min-width: 256px !important;
   max-width: 312px !important;
@@ -73,15 +75,30 @@ section[data-testid="stSidebar"] {
   border-right: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
-  z-index: 300 !important;
+  z-index: 450 !important;
+  transform: none !important;
 }
 
+/* Sidebar tertutup */
 section[data-testid="stSidebar"][aria-expanded="false"] {
   display: none !important;
   width: 0 !important;
   min-width: 0 !important;
   max-width: 0 !important;
-  flex: 0 0 0 !important;
+  transform: translateX(-100%) !important;
+}
+
+/* Geser main area saat sidebar terbuka */
+[data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"]:not([aria-expanded="false"])) [data-testid="stMain"] {
+  margin-left: clamp(256px, 22vw, 312px) !important;
+  width: calc(100vw - clamp(256px, 22vw, 312px)) !important;
+}
+
+@media (max-width: 768px) {
+  [data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"]:not([aria-expanded="false"])) [data-testid="stMain"] {
+    margin-left: 0 !important;
+    width: 100vw !important;
+  }
 }
 
 section[data-testid="stSidebar"] > div,
@@ -89,11 +106,12 @@ section[data-testid="stSidebar"] > div:first-child,
 [data-testid="stSidebarContent"],
 [data-testid="stSidebarUserContent"] {
   background: var(--side, #111724) !important;
-  min-height: 100dvh !important;
+  height: auto !important;
+  min-height: 100% !important;
   overflow: visible !important;
 }
 
-/* Header sidebar: tombol panah collapse tetap di kanan atas */
+/* Header sidebar: tombol panah collapse selalu kelihatan */
 [data-testid="stSidebarHeader"] {
   position: sticky !important;
   top: 0 !important;
@@ -166,12 +184,12 @@ button[title*="sidebar" i] {
   color: currentColor !important;
 }
 
-/* Logo BloopAI utuh (tidak ter-crop) */
+/* Logo BloopAI utuh */
 .st-key-sidebar_logo_wrap {
   position: sticky !important;
   top: 0 !important;
   margin: 0 0 0.25rem 0.1rem !important;
-  padding: 0.2rem 0 !important;
+  padding: 0.15rem 0 !important;
   background: var(--side, #111724) !important;
   z-index: 40 !important;
 }
@@ -183,7 +201,7 @@ button[title*="sidebar" i] {
   display: block;
 }
 
-/* Menu atas tetap nempel di atas saat Studio & Semua di-scroll */
+/* Menu atas tetap nempel */
 .st-key-open_login,
 .st-key-side_new_chat,
 .st-key-side_academic,
@@ -193,7 +211,7 @@ button[title*="sidebar" i] {
   z-index: 35 !important;
 }
 
-/* Footer akun: selalu nempel di paling bawah */
+/* Footer akun tetap nempel di bawah */
 .st-key-sidebar_footer {
   position: sticky !important;
   bottom: 0 !important;
@@ -312,7 +330,7 @@ button[title*="sidebar" i] {
 .rail-logo-wrap img { width: 32px !important; height: 32px !important; object-fit: contain !important; pointer-events: none !important; }
 .rail-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--accent, #3b82f6); color: #fff; font-size: 0.8rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
 
-/* Main area (biarkan radial-gradient dari src/ui.py tetap utuh) */
+/* Main area */
 [data-testid="stMain"] {
   flex: 1 1 auto !important;
   min-width: 0 !important;
