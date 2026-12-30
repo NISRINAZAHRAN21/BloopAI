@@ -84,8 +84,8 @@ st.markdown(
             width: 280px !important;
             min-width: 270px !important;
             max-width: 340px !important;
-            overflow: visible !important;
-            z-index: 999 !important;
+            overflow: hidden !important;
+            z-index: 120 !important;
         }
         [data-testid="stSidebar"] img {
             max-width: 100% !important;
@@ -328,10 +328,13 @@ def _render_settings_menu(prefix):
             st.rerun()
 
 
+academic = False
+academic_sources = []
+
 with st.sidebar:
     if _logo_full.is_file():
         with st.container(key="sidebar_logo_wrap"):
-            st.image(str(_logo_full), width=140)
+            st.image(str(_logo_full), width=132)
     else:
         st.markdown("## BloopAI")
 
@@ -340,159 +343,157 @@ with st.sidebar:
         if st.button("Kembali ke obrolan", icon=":material/arrow_back:", key="back_to_chat", width="stretch"):
             ss.show_login = False
             st.rerun()
-        st.stop()
+    else:
+        st.button("Percakapan baru", icon=":material/edit_square:", key="side_new_chat", type="primary", width="stretch", on_click=new_chat)
+        st.button("Mode & Teman", icon=":material/grid_view:", key="side_modes", width="stretch", on_click=lambda: ss.update(panel="Obrolan"))
+        st.button("Tugas", icon=":material/schedule:", key="side_tasks", width="stretch", on_click=_rail_go_tasks)
+        st.button("Pelajar (PDF)", icon=":material/school:", key="side_academic", width="stretch", on_click=_rail_toggle_academic)
 
-    st.button("Percakapan baru", icon=":material/edit_square:", key="side_new_chat", type="primary", width="stretch", on_click=new_chat)
-    st.button("Mode & Teman", icon=":material/grid_view:", key="side_modes", width="stretch", on_click=lambda: ss.update(panel="Obrolan"))
-    st.button("Tugas", icon=":material/schedule:", key="side_tasks", width="stretch", on_click=_rail_go_tasks)
-    st.button("Pelajar (PDF)", icon=":material/school:", key="side_academic", width="stretch", on_click=_rail_toggle_academic)
+        query = st.text_input("Cari obrolan", placeholder="Cari riwayat", label_visibility="collapsed")
+        for title, pinned in [("Disematkan", True), ("Semua", False)]:
+            group = [
+                c for c in db["chats"]
+                if c.get("pinned", False) == pinned and query.casefold() in c["title"].casefold()
+            ]
+            if group:
+                st.caption(title)
+                for ch in group[:30]:
+                    if st.button(ch["title"], key="open_" + ch["id"], icon=":material/chat_bubble_outline:", width="stretch"):
+                        ss.active = ch["id"]
+                        ss.error = ""
+                        ss.panel = "Obrolan"
+                        st.rerun()
 
-    query = st.text_input("Cari obrolan", placeholder="Cari riwayat", label_visibility="collapsed")
-    for title, pinned in [("Disematkan", True), ("Semua", False)]:
-        group = [
-            c for c in db["chats"]
-            if c.get("pinned", False) == pinned and query.casefold() in c["title"].casefold()
-        ]
-        if group:
-            st.caption(title)
-            for ch in group[:30]:
-                if st.button(ch["title"], key="open_" + ch["id"], icon=":material/chat_bubble_outline:", width="stretch"):
-                    ss.active = ch["id"]
-                    ss.error = ""
-                    ss.panel = "Obrolan"
-                    st.rerun()
-
-    current = chat()
-    with st.popover("Kelola obrolan", icon=":material/more_horiz:", width="stretch"):
-        title = st.text_input("Judul", current["title"], key="title_" + current["id"], max_chars=100)
-        if st.button("Simpan judul", key="rename"):
-            current["title"] = title.strip() or "Obrolan"
-            save()
-            st.rerun()
-        if st.button("Lepas sematan" if current.get("pinned") else "Sematkan"):
-            current["pinned"] = not current.get("pinned", False)
-            save()
-            st.rerun()
-        if st.checkbox("Konfirmasi hapus obrolan", key="confirm_" + current["id"]):
-            if st.button("Hapus obrolan ini"):
-                db["chats"].remove(current)
-                new_chat()
+        current = chat()
+        with st.popover("Kelola obrolan", icon=":material/more_horiz:", width="stretch"):
+            title = st.text_input("Judul", current["title"], key="title_" + current["id"], max_chars=100)
+            if st.button("Simpan judul", key="rename"):
+                current["title"] = title.strip() or "Obrolan"
                 save()
                 st.rerun()
-
-    with st.expander("Pengaturan Admin", icon=":material/settings:"):
-        st.caption("Sumber pribadi akun ini")
-        st.text_input("API key Gemini", type="password", key="api_key", placeholder="Gunakan key dari .env atau isi di sini")
-        st.caption("API key .env tersedia." if KEY else "API key diperlukan untuk percakapan AI.")
-        model_options = list(dict.fromkeys([*MODELS, "gemini-4-carbon", "ID model lain"]))
-        selected_model = st.selectbox(
-            "Model Gemini",
-            model_options,
-            index=model_options.index(ss.model) if ss.model in model_options else len(model_options) - 1,
-            key="model_select",
-        )
-        ss.model = (
-            st.text_input("ID model", value=ss.model if ss.model not in model_options else "", key="custom_model").strip()
-            if selected_model == "ID model lain"
-            else selected_model
-        )
-        st.selectbox(
-            "Pencarian internet",
-            ["Otomatis", "Selalu", "Mati"],
-            key="search",
-            disabled=ss.docs_only,
-            help="Otomatis untuk fakta publik dan verifikasi bila Gemini belum yakin. Google dapat memproses pertanyaan dan konteks. Tidak digunakan saat uji akademik.",
-        )
-        docs = st.file_uploader(
-            "Tambah sumber dokumen",
-            type=["pdf", "docx", "txt", "md", "csv"],
-            accept_multiple_files=True,
-            key="docs" + str(ss.file_version),
-        )
-        if st.button("Pelajari dokumen", disabled=not docs, width="stretch"):
-            try:
-                for file in docs:
-                    safe_upload(file)
-                with st.spinner("Mempelajari dokumen…"):
-                    sync_ui()
-            except Exception as e:
-                st.error(str(e))
-        urls = st.text_area("Situs web (satu URL per baris)", placeholder="https://contoh.id/artikel")
-        if st.button("Pelajari situs", disabled=not urls.strip(), width="stretch"):
-            bad = indexer.add_urls(urls.splitlines())
-            if bad:
-                st.warning("Beberapa URL tidak valid dan dilewati.")
-            with st.spinner("Mempelajari situs…"):
-                sync_ui()
-        entries = indexer.inventory()
-        st.caption(f"{len(entries)} sumber tersimpan")
-        manifest = indexer.manifest()
-        if manifest.get("errors"):
-            st.warning(f"{len(manifest['errors'])} sumber bermasalah. Gunakan Pelajari ulang untuk mencoba kembali.")
-        if entries:
-            options = dict(entries)
-            choice = st.selectbox("Pilih sumber", list(options), format_func=lambda x: options[x])
-            if st.button("Hapus sumber terpilih"):
-                indexer.remove(choice)
-                with st.spinner("Memperbarui pengetahuan…"):
-                    sync_ui()
-                ss.file_version += 1
+            if st.button("Lepas sematan" if current.get("pinned") else "Sematkan"):
+                current["pinned"] = not current.get("pinned", False)
+                save()
                 st.rerun()
-        if st.button("Pelajari ulang semua sumber", width="stretch"):
-            with st.spinner("Membangun pengetahuan…"):
-                sync_ui(True)
+            if st.checkbox("Konfirmasi hapus obrolan", key="confirm_" + current["id"]):
+                if st.button("Hapus obrolan ini"):
+                    db["chats"].remove(current)
+                    new_chat()
+                    save()
+                    st.rerun()
 
-    with st.expander("Sumber jawaban", expanded=ss.docs_only):
-        academic = st.toggle(
-            "Mode uji akademik · PDF saja",
-            key="docs_only",
-            help="Jawaban dibatasi pada PDF pedoman akademik yang dipilih. Situs, sumber lain, gambar, dan pengetahuan umum tidak digunakan.",
-        )
-        academic_sources = []
-        if academic:
-            pdf_options = {
-                key: label
-                for key, label in indexer.inventory()
-                if key.startswith("file:") and key.lower().endswith(".pdf")
-            }
-            academic_sources = st.multiselect(
-                "PDF pedoman akademik",
-                list(pdf_options),
-                default=list(pdf_options) if len(pdf_options) == 1 else [],
-                format_func=lambda key: pdf_options[key],
-                key="academic_pdf",
+        with st.expander("Pengaturan Admin", icon=":material/settings:"):
+            st.caption("Sumber pribadi akun ini")
+            st.text_input("API key Gemini", type="password", key="api_key", placeholder="Gunakan key dari .env atau isi di sini")
+            st.caption("API key .env tersedia." if KEY else "API key diperlukan untuk percakapan AI.")
+            model_options = list(dict.fromkeys([*MODELS, "gemini-4-carbon", "ID model lain"]))
+            selected_model = st.selectbox(
+                "Model Gemini",
+                model_options,
+                index=model_options.index(ss.model) if ss.model in model_options else len(model_options) - 1,
+                key="model_select",
             )
-            if not academic_sources:
-                st.info("Unggah PDF pedoman akademik di Pengaturan Admin, lalu pilih PDF di sini.")
+            ss.model = (
+                st.text_input("ID model", value=ss.model if ss.model not in model_options else "", key="custom_model").strip()
+                if selected_model == "ID model lain"
+                else selected_model
+            )
+            st.selectbox(
+                "Pencarian internet",
+                ["Otomatis", "Selalu", "Mati"],
+                key="search",
+                disabled=ss.docs_only,
+                help="Otomatis untuk fakta publik dan verifikasi bila Gemini belum yakin. Google dapat memproses pertanyaan dan konteks. Tidak digunakan saat uji akademik.",
+            )
+            docs = st.file_uploader(
+                "Tambah sumber dokumen",
+                type=["pdf", "docx", "txt", "md", "csv"],
+                accept_multiple_files=True,
+                key="docs" + str(ss.file_version),
+            )
+            if st.button("Pelajari dokumen", disabled=not docs, width="stretch"):
+                try:
+                    for file in docs:
+                        safe_upload(file)
+                    with st.spinner("Mempelajari dokumen…"):
+                        sync_ui()
+                except Exception as e:
+                    st.error(str(e))
+            urls = st.text_area("Situs web (satu URL per baris)", placeholder="https://contoh.id/artikel")
+            if st.button("Pelajari situs", disabled=not urls.strip(), width="stretch"):
+                bad = indexer.add_urls(urls.splitlines())
+                if bad:
+                    st.warning("Beberapa URL tidak valid dan dilewati.")
+                with st.spinner("Mempelajari situs…"):
+                    sync_ui()
+            entries = indexer.inventory()
+            st.caption(f"{len(entries)} sumber tersimpan")
+            manifest = indexer.manifest()
+            if manifest.get("errors"):
+                st.warning(f"{len(manifest['errors'])} sumber bermasalah. Gunakan Pelajari ulang untuk mencoba kembali.")
+            if entries:
+                options = dict(entries)
+                choice = st.selectbox("Pilih sumber", list(options), format_func=lambda x: options[x])
+                if st.button("Hapus sumber terpilih"):
+                    indexer.remove(choice)
+                    with st.spinner("Memperbarui pengetahuan…"):
+                        sync_ui()
+                    ss.file_version += 1
+                    st.rerun()
+            if st.button("Pelajari ulang semua sumber", width="stretch"):
+                with st.spinner("Membangun pengetahuan…"):
+                    sync_ui(True)
+
+        with st.expander("Sumber jawaban", expanded=ss.docs_only):
+            academic = st.toggle(
+                "Mode uji akademik · PDF saja",
+                key="docs_only",
+                help="Jawaban dibatasi pada PDF pedoman akademik yang dipilih. Situs, sumber lain, gambar, dan pengetahuan umum tidak digunakan.",
+            )
+            if academic:
+                pdf_options = {
+                    key: label
+                    for key, label in indexer.inventory()
+                    if key.startswith("file:") and key.lower().endswith(".pdf")
+                }
+                academic_sources = st.multiselect(
+                    "PDF pedoman akademik",
+                    list(pdf_options),
+                    default=list(pdf_options) if len(pdf_options) == 1 else [],
+                    format_func=lambda key: pdf_options[key],
+                    key="academic_pdf",
+                )
+                if not academic_sources:
+                    st.info("Unggah PDF pedoman akademik di Pengaturan Admin, lalu pilih PDF di sini.")
+                else:
+                    st.caption("Uji akademik aktif · sumber hanya PDF terpilih · internet mati")
             else:
-                st.caption("Uji akademik aktif · sumber hanya PDF terpilih · internet mati")
+                st.caption("Mode umum · dokumen, pengetahuan umum, dan pencarian internet sesuai pengaturan")
+
+        st.divider()
+        if is_guest:
+            if st.button("Masuk / Daftar", key="open_login", icon=":material/login:", width="stretch"):
+                ss.show_login = True
+                st.rerun()
         else:
-            st.caption("Mode umum · dokumen, pengetahuan umum, dan pencarian internet sesuai pengaturan")
+            st.button("Keluar dari akun", key="sign_out", icon=":material/logout:", on_click=sign_out, width="stretch")
 
-    st.divider()
-    if is_guest:
-        if st.button("Masuk / Daftar", key="open_login", icon=":material/login:", width="stretch"):
-            ss.show_login = True
-            st.rerun()
-    else:
-        st.button("Keluar dari akun", key="sign_out", icon=":material/logout:", on_click=sign_out, width="stretch")
-
-    with st.container(key="sidebar_footer"):
-        _fc1, _fc2 = st.columns([4.4, 1], vertical_alignment="center")
-        _initials = "".join(w[0].upper() for w in profile["name"].split()[:2]) or "P"
-        _sub_label = "Mode tamu" if is_guest else "Akun lokal"
-        with _fc1:
-            st.html(
-                f'<div class="sidebar-profile-row">'
-                f'<div class="rail-avatar">{_initials}</div>'
-                f'<div class="sidebar-profile-meta">'
-                f'<div class="sidebar-profile-name">{html.escape(profile["name"])}</div>'
-                f'<div class="sidebar-profile-sub">{_sub_label}</div>'
-                f'</div></div>'
-            )
-        with _fc2:
-            with st.popover("", icon=":material/settings:", help="Pengaturan"):
-                _render_settings_menu("side")
+        with st.container(key="sidebar_footer"):
+            _fc1, _fc2 = st.columns([4.4, 1], vertical_alignment="center")
+            _initials = "".join(w[0].upper() for w in profile["name"].split()[:2]) or "P"
+            _sub_label = "Mode tamu" if is_guest else "Akun lokal"
+            with _fc1:
+                st.html(
+                    f'<div class="sidebar-profile-row">'
+                    f'<div class="rail-avatar">{_initials}</div>'
+                    f'<div class="sidebar-profile-meta">'
+                    f'<div class="sidebar-profile-name">{html.escape(profile["name"])}</div>'
+                    f'<div class="sidebar-profile-sub">{_sub_label}</div>'
+                    f'</div></div>'
+                )
+            with _fc2:
+                with st.popover("", icon=":material/settings:", help="Pengaturan"):
+                    _render_settings_menu("side")
 
 if _in_login_page:
     require_account()
