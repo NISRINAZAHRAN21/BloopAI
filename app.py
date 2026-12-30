@@ -4,6 +4,7 @@ import html
 from pathlib import Path
 import re
 import streamlit as st
+import streamlit.components.v1 as components
 
 from src import chat_history as history
 from src.accounts import Account as _Account
@@ -679,6 +680,7 @@ if _in_login_page:
     require_account()
 
 with st.container(key="mini_rail"):
+    st.button("", key="rail_expand", icon=":material/menu:", help="Buka sidebar")
     if _logo_icon.is_file():
         st.image(str(_logo_icon), width=32)
     st.button("", key="rail_new", icon=":material/edit_square:", help="Obrolan baru", on_click=_rail_go_chat)
@@ -691,6 +693,24 @@ with st.container(key="mini_rail"):
             _render_settings_menu("rail")
         _rail_init = "".join(w[0].upper() for w in profile["name"].split()[:2]) or "P"
         st.html(f'<div class="rail-avatar" title="{html.escape(profile["name"])}">{_rail_init}</div>')
+
+if ss.get("rail_expand"):
+    components.html(
+        """
+        <script>
+        (function() {
+          const doc = window.parent.document;
+          const btn =
+            doc.querySelector('[data-testid="stSidebarCollapsedControl"] button') ||
+            doc.querySelector('[data-testid="stExpandSidebarButton"] button') ||
+            doc.querySelector('[data-testid="stSidebarCollapsedControl"]') ||
+            doc.querySelector('[data-testid="stExpandSidebarButton"]');
+          if (btn) btn.click();
+        })();
+        </script>
+        """,
+        height=0,
+    )
 
 
 @st.fragment(run_every=60)
