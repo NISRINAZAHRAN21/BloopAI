@@ -15,7 +15,7 @@ from src.images import load_image, save_image
 from src.loaders import EXTENSIONS, safe_url
 from src.rag_engine import answer, is_followup
 from src.session_ui import require_account, sign_out
-from src.ui import avatar, hero, loading, plain_markdown, speech, style, voice_recorder
+from src.ui import avatar, hero, loading, plain_markdown, speech, studio_banner, style, voice_recorder
 from src.vector_store import VectorStore
 
 st.set_page_config(
@@ -36,6 +36,12 @@ STUDIO_PROMPTS = {
     "Lagu": "Buatkan lirik, struktur verse/chorus, tempo, dan prompt musik untuk lagu tentang: ",
     "Gambar": "Buatkan prompt gambar detail (gaya visual, pencahayaan, komposisi, rasio) untuk: ",
     "Video": "Buatkan storyboard adegan per detik, gerakan kamera, dan prompt video untuk: ",
+}
+
+STUDIO_BANNER_KEY = {
+    "Lagu": "song",
+    "Gambar": "image",
+    "Video": "video",
 }
 
 ss = st.session_state
@@ -70,6 +76,7 @@ if "database" not in ss:
 ss.setdefault("voice_version", 0)
 ss.setdefault("panel", "Obrolan")
 ss.setdefault("studio_kind", "Gambar")
+ss.setdefault("nav_view", "learn" if ss.get("docs_only") else ("studio_" + ss.get("studio_kind", "Gambar") if ss.get("panel") == "Studio" else "chat"))
 ss.setdefault("search", "Otomatis")
 ss.setdefault("academic_pdf", [])
 if ss.get("friends") not in FRIENDS:
@@ -158,6 +165,8 @@ def save():
 
 def new_chat():
     ss.panel = "Obrolan"
+    ss.docs_only = False
+    ss.nav_view = "chat"
     for ch in db["chats"]:
         if not ch["messages"]:
             ss.active = ch["id"]
@@ -182,6 +191,8 @@ def choose_mode(name):
 def _open_studio(kind):
     ss.studio_kind = kind
     ss.panel = "Studio"
+    ss.docs_only = False
+    ss.nav_view = f"studio_{kind}"
 
 
 def safe_upload(upload):
@@ -268,6 +279,7 @@ def _rail_go_chat():
 def _rail_toggle_academic():
     ss.panel = "Obrolan"
     ss.docs_only = not ss.docs_only
+    ss.nav_view = "learn" if ss.docs_only else "chat"
 
 
 def _sync_pref(field, source_key):
@@ -425,7 +437,7 @@ with st.sidebar:
             "Percakapan baru",
             icon=":material/edit_square:",
             key="side_new_chat",
-            type="primary",
+            type="primary" if ss.nav_view == "chat" else "secondary",
             width="stretch",
             on_click=new_chat,
         )
@@ -433,7 +445,7 @@ with st.sidebar:
             "Belajar",
             icon=":material/school:",
             key="side_academic",
-            type="primary" if ss.docs_only else "secondary",
+            type="primary" if ss.nav_view == "learn" else "secondary",
             width="stretch",
             on_click=_rail_toggle_academic,
         )
@@ -443,7 +455,7 @@ with st.sidebar:
                 kind,
                 icon=ic,
                 key=f"side_studio_{kind.lower()}",
-                type="primary" if ss.panel == "Studio" and ss.studio_kind == kind else "secondary",
+                type="primary" if ss.nav_view == f"studio_{kind}" else "secondary",
                 width="stretch",
                 on_click=_open_studio,
                 args=(kind,),
@@ -460,7 +472,7 @@ with st.sidebar:
             if group:
                 st.caption(title)
                 for ch in group[:30]:
-                    _active = ch["id"] == ss.active and ss.panel == "Obrolan"
+                    _active = ch["id"] == ss.active and ss.nav_view == "chat"
                     if st.button(
                         ch["title"],
                         key="open_" + ch["id"],
@@ -470,6 +482,8 @@ with st.sidebar:
                         ss.active = ch["id"]
                         ss.error = ""
                         ss.panel = "Obrolan"
+                        ss.docs_only = False
+                        ss.nav_view = "chat"
                         st.rerun()
 
         if is_guest:
@@ -554,7 +568,7 @@ if not current["messages"] and not on_studio:
 submission = None
 if on_studio:
     kind = ss.studio_kind
-    st.subheader(f"Studio {kind}")
+    studio_banner(STUDIO_BANNER_KEY.get(kind, "song"), animate=profile["animations"])
     st.caption("Pembangun draf prompt & arahan kreatif sebelum dikirim ke obrolan utama.")
     with st.form("studio_form", clear_on_submit=False):
         topic = st.text_input(f"Topik {kind.lower()}", placeholder="Contoh: lo-fi hujan malam, poster minimalis, teaser 15 detik…")
@@ -564,6 +578,8 @@ if on_studio:
             extra = f" | Gaya: {style_note.strip()}" if style_note.strip() else ""
             ss.pending = f"{base}{topic.strip() or 'ide bebas'}{extra}"
             ss.panel = "Obrolan"
+            ss.docs_only = False
+            ss.nav_view = "chat"
             st.rerun()
 else:
     if ss.error:
