@@ -12,41 +12,42 @@ from .calendar_id import greeting
 STUDIO_META = {
     "song": {
         "title": "Studio Lagu",
-        "badge": "🎵 Studio Kreatif",
-        "subtitle": "Arin & Ami siap racik beat, lirik, dan nuansa lagu sebelum masuk ke obrolan.",
+        "badge": "🎵 Hiasan Panggung",
+        "subtitle": "Formasi band mini buat pemanis sebelum kirim ide lagu.",
         "cast": (
-            ("ARIN", "DJ / Beat", "🎧"),
-            ("AMI", "Synth / Hook", "🎹"),
-            ("SHINI", "Chime / Vocal", "✨"),
+            ("SHINI", "Biola", "🎻", "pos-left-back"),
+            ("ARIN", "Drum", "🥁", "pos-mid-left"),
+            ("NINI", "Synth", "🎹", "pos-mid-right"),
+            ("AMI", "Mic", "🎤", "pos-right-front"),
         ),
         "frames": (),
     },
     "image": {
         "title": "Studio Gambar",
-        "badge": "🎨 Studio Kreatif",
-        "subtitle": "Tiap karakter pegang media beda—dari kanvas lukis, monitor edit, kertas sketsa, sampai tablet.",
+        "badge": "🎨 Pojok Karya",
+        "subtitle": "Karakter tersebar di meja kerja masing-masing sebagai hiasan.",
         "cast": (
-            ("SHINI", "Kanvas Lukis", "🖌️"),
-            ("AMI", "Edit Komputer", "🖥️"),
-            ("NINI", "Sketsa Kertas", "📄"),
-            ("ARIN", "Tablet / Pad", "✏️"),
+            ("SHINI", "Kanvas", "🖼️", "pos-left-back"),
+            ("NINI", "Sketsa", "📄", "pos-mid-left"),
+            ("AMI", "Monitor", "🖥️", "pos-mid-right"),
+            ("ARIN", "Tablet", "✏️", "pos-right-front"),
         ),
         "frames": (),
     },
     "video": {
         "title": "Studio Video",
-        "badge": "🎬 Studio Kreatif",
-        "subtitle": "Diakalin jadi blok storyboard 3 adegan—opening, highlight, dan outro—biar alurnya kebayang.",
+        "badge": "🎬 Set Syuting",
+        "subtitle": "Suasana set kecil dengan properti syuting di tiap sudut.",
         "cast": (
-            ("SHINI", "Scene 1 · Buka", "00:00"),
-            ("ARIN", "Scene 2 · Gerak", "00:05"),
-            ("NINI", "Scene 3 · Twist", "00:10"),
-            ("AMI", "Scene 4 · Tutup", "00:14"),
+            ("SHINI", "Clapper", "🎬", "pos-left-back"),
+            ("NINI", "Lampu", "💡", "pos-mid-left"),
+            ("AMI", "Naskah", "📋", "pos-mid-right"),
+            ("ARIN", "Kamera", "📹", "pos-right-front"),
         ),
         "frames": (
-            ("Opening", "Shot lebar + judul"),
-            ("Highlight", "Zoom karakter & aksi"),
-            ("Outro", "Cut transisi + CTA"),
+            ("Opening", "00:00 · Shot lebar"),
+            ("Highlight", "00:05 · Zoom aksi"),
+            ("Outro", "00:12 · Cut & tutup"),
         ),
     },
 }
@@ -153,37 +154,46 @@ def style(mode, theme, font):
         ".record-tools-inline button:hover{background:rgba(124,92,255,.18);border-color:var(--accent);}"
         ".record-tools-inline button.is-recording{"
         "background:rgba(239,68,68,.22);border-color:#ef4444;color:#fecaca;}"
-        ".studio-hero{display:flex;flex-direction:column;gap:.9rem;"
-        "padding:1.05rem 1.25rem;border-radius:1.3rem;border:1px solid var(--edge);"
-        "background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--surface)),var(--glass));"
-        "margin-bottom:1rem;}"
-        ".studio-hero-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;}"
-        ".studio-hero-badge{display:inline-block;font-size:.76rem;font-weight:600;"
-        "padding:.2rem .65rem;border-radius:999px;border:1px solid var(--edge);"
-        "background:color-mix(in srgb,var(--accent) 14%,transparent);margin-bottom:.4rem;}"
-        ".studio-hero-copy h2{margin:0 0 .25rem;font-size:1.35rem;}"
-        ".studio-hero-copy p{margin:0;color:var(--muted);font-size:.9rem;}"
-        ".studio-cast-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:.55rem;width:100%;}"
-        ".studio-cast-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:.25rem;"
-        "padding:.5rem .45rem .45rem;border-radius:1rem;border:1px solid var(--edge);"
-        "background:color-mix(in srgb,var(--surface) 78%,transparent);}"
-        ".studio-cast-tool{position:absolute;top:.35rem;right:.42rem;font-size:.72rem;font-weight:600;"
-        "color:var(--muted);background:color-mix(in srgb,var(--bg) 65%,transparent);"
-        "padding:.08rem .38rem;border-radius:999px;border:1px solid var(--edge);}"
-        ".studio-cast-card .bounce-frame{width:54px;height:54px;}"
-        ".studio-cast-name{font-size:.78rem;color:var(--fg);font-weight:700;}"
-        ".studio-cast-role{font-size:.7rem;color:var(--muted);text-align:center;line-height:1.2;}"
-        ".studio-hero-image .studio-cast-card{border-style:dashed;}"
-        ".studio-storyboard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;}"
-        ".studio-shot{position:relative;overflow:hidden;padding:.55rem .7rem;border-radius:.9rem;"
-        "border:1px solid var(--edge);background:color-mix(in srgb,var(--bg) 55%,var(--surface));}"
-        ".studio-shot strong{display:block;font-size:.78rem;color:var(--fg);}"
-        ".studio-shot span{display:block;font-size:.71rem;color:var(--muted);}"
+        ".studio-hero{display:flex;flex-direction:column;gap:.85rem;"
+        "padding:1.05rem 1.25rem 1.15rem;border-radius:1.35rem;border:1px solid var(--edge);"
+        "background:radial-gradient(circle at 86% 78%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 55%),"
+        "linear-gradient(145deg,color-mix(in srgb,var(--accent) 10%,var(--surface)),var(--glass));"
+        "margin-bottom:1rem;position:relative;overflow:hidden;}"
+        ".studio-hero-badge{display:inline-block;font-size:.74rem;font-weight:600;"
+        "padding:.18rem .6rem;border-radius:999px;border:1px solid var(--edge);"
+        "background:color-mix(in srgb,var(--accent) 14%,transparent);margin-bottom:.35rem;}"
+        ".studio-hero-copy h2{margin:0 0 .2rem;font-size:1.32rem;}"
+        ".studio-hero-copy p{margin:0;color:var(--muted);font-size:.88rem;}"
+        ".studio-stage{position:relative;display:flex;align-items:flex-end;justify-content:space-between;"
+        "gap:.4rem;min-height:142px;padding:1.1rem .4rem .25rem;}"
+        ".studio-stage::after{content:'';position:absolute;left:4%;right:4%;bottom:0;height:2px;"
+        "background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--edge) 85%,transparent),transparent);}"
+        ".studio-deco{position:relative;display:flex;flex-direction:column;align-items:center;"
+        "background:transparent;border:none;padding:0;}"
+        ".studio-deco-wrap{position:relative;display:flex;align-items:flex-end;justify-content:center;}"
+        ".studio-deco .bounce-frame{width:76px;height:76px;}"
+        ".studio-prop{position:absolute;right:-10px;bottom:4px;font-size:1.45rem;"
+        "line-height:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35));transform:rotate(-8deg);pointer-events:none;}"
+        ".studio-deco-label{margin-top:.2rem;font-size:.7rem;color:var(--muted);font-weight:600;white-space:nowrap;}"
+        ".studio-deco.pos-left-back{transform:translateY(-10px) rotate(-5deg);}"
+        ".studio-deco.pos-mid-left{transform:translateY(3px) rotate(-2deg);}"
+        ".studio-deco.pos-mid-right{transform:translateY(-5px) rotate(3deg);}"
+        ".studio-deco.pos-right-front{transform:translateY(7px) scale(1.08) rotate(4deg);z-index:2;}"
+        ".studio-hero-video .studio-prop{font-size:1.25rem;right:-8px;bottom:6px;}"
+        ".studio-storyboard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin-top:.15rem;}"
+        ".studio-shot{position:relative;overflow:hidden;padding:.5rem .65rem;border-radius:.85rem;"
+        "border:1px solid var(--edge);background:color-mix(in srgb,var(--bg) 52%,var(--surface));}"
+        ".studio-shot strong{display:block;font-size:.76rem;color:var(--fg);}"
+        ".studio-shot span{display:block;font-size:.7rem;color:var(--muted);}"
         ".studio-shot::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:35%;"
         "background:var(--accent);animation:studio-playhead 3.2s ease-in-out infinite;}"
         ".studio-shot:nth-child(2)::after{animation-delay:.9s;}"
         ".studio-shot:nth-child(3)::after{animation-delay:1.8s;}"
         "@keyframes studio-playhead{0%{width:0;opacity:.35;}50%{width:100%;opacity:1;}100%{width:100%;opacity:0;}}"
+        "@media (max-width:680px){"
+        ".studio-stage{flex-wrap:wrap;justify-content:center;gap:.85rem;}"
+        ".studio-deco .bounce-frame{width:62px;height:62px;}"
+        "}"
     )
     fix_contrast = (
         "[data-testid=stChatMessageAvatarCustom],"
@@ -261,8 +271,8 @@ def hero(theme="Gelap", animate=True, name=""):
 
 def studio_banner(kind, animate=True):
     meta = STUDIO_META.get(kind, STUDIO_META["song"])
-    cards = []
-    for n, role, tool in meta["cast"]:
+    decorations = []
+    for n, role, prop, pos_cls in meta["cast"]:
         idle_path = ASSETS / "idle" / f"{n.lower()}_idle.png"
         avatar_path = avatar(n)
         src_path = idle_path if (animate and idle_path.is_file()) else (Path(avatar_path) if avatar_path else None)
@@ -271,12 +281,13 @@ def studio_banner(kind, animate=True):
             url = _media_url(src_path, mime)
             key = n.lower()
             anim_cls = f"bounce-frame jump-{key}" if animate else "bounce-frame"
-            cards.append(
-                f'<div class="studio-cast-card">'
-                f'<span class="studio-cast-tool">{html.escape(tool)}</span>'
+            decorations.append(
+                f'<div class="studio-deco {pos_cls}">'
+                f'<div class="studio-deco-wrap">'
                 f'<div class="{anim_cls}"><img src="{url}" alt="{html.escape(n)}"></div>'
-                f'<span class="studio-cast-name">{html.escape(n.title())}</span>'
-                f'<span class="studio-cast-role">{html.escape(role)}</span>'
+                f'<span class="studio-prop" aria-hidden="true">{html.escape(prop)}</span>'
+                f'</div>'
+                f'<span class="studio-deco-label">{html.escape(n.title())} · {html.escape(role)}</span>'
                 f'</div>'
             )
     shots_html = ""
@@ -288,14 +299,12 @@ def studio_banner(kind, animate=True):
         shots_html = f'<div class="studio-storyboard">{shots}</div>'
     st.html(
         f'<div class="studio-hero studio-hero-{html.escape(kind)}">'
-        f'<div class="studio-hero-top">'
         f'<div class="studio-hero-copy">'
         f'<div class="studio-hero-badge">{html.escape(meta["badge"])}</div>'
         f'<h2>{html.escape(meta["title"])}</h2>'
         f'<p>{html.escape(meta["subtitle"])}</p>'
         f'</div>'
-        f'</div>'
-        f'<div class="studio-cast-row">{"".join(cards)}</div>'
+        f'<div class="studio-stage">{"".join(decorations)}</div>'
         f'{shots_html}'
         f'</div>'
     )

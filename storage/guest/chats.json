@@ -10,8 +10,15 @@
   "chats": [
     {
       "id": "4162255ba9aa4308a56e5dc5ff9f099c",
-      "title": "Obrolan baru",
-      "messages": [],
+      "title": "Buatkan storyboard adegan per detik, gerakan …",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Buatkan storyboard adegan per detik, gerakan kamera, dan prompt video untuk: ide bebas",
+          "images": [],
+          "documents": []
+        }
+      ],
       "pinned": false,
       "date": "2026-12-30T18:07:34.843206"
     },
