@@ -198,16 +198,25 @@ profile.setdefault("animations", True)
 
 style(ss.mode, profile["theme"], profile["font"])
 
-# Load the sidebar stylesheet from src/style.css so the revised sidebar
-# layout is actually applied by the Streamlit app.
-_STYLE_CSS_PATH = Path(__file__).resolve().parent / "src" / "style.css"
-if _STYLE_CSS_PATH.is_file():
+# Load the sidebar stylesheet from the project's assets folder.
+_PROJECT_DIR = Path(__file__).resolve().parent
+_CSS_CANDIDATES = (
+    _PROJECT_DIR / "assets" / "styles.css",
+    _PROJECT_DIR / "styles.css",  # fallback if the stylesheet is placed beside app.py
+)
+_STYLE_CSS_PATH = next((path for path in _CSS_CANDIDATES if path.is_file()), None)
+
+if _STYLE_CSS_PATH is not None:
     st.markdown(
         f"<style>\n{_STYLE_CSS_PATH.read_text(encoding='utf-8')}\n</style>",
         unsafe_allow_html=True,
     )
 else:
-    st.warning(f"File CSS tidak ditemukan: {_STYLE_CSS_PATH}")
+    st.warning(
+        "File CSS tidak ditemukan. Pastikan styles.css berada di folder assets "
+        "atau di folder yang sama dengan app.py. Lokasi yang dicek: "
+        f"{_CSS_CANDIDATES[0]} dan {_CSS_CANDIDATES[1]}"
+    )
 
 st.markdown(
     """
