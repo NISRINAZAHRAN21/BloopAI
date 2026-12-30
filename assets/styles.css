@@ -37,8 +37,7 @@ html {
 [data-testid="stMainMenu"],
 [data-testid="stMainMenuPopover"],
 #MainMenu,
-.st-key-top_chat_actions,
-#bloop-sb-toggle {
+.st-key-top_chat_actions {
   display: none !important;
   visibility: hidden !important;
 }
@@ -170,11 +169,11 @@ button[title*="sidebar" i] {
 
 /* Flex column penuh di dalam sidebar */
 [data-testid="stSidebarUserContent"] {
-  flex: 1 1 auto !important;
+  flex: 1 1 0% !important;
   min-height: 0 !important;
-  height: 100% !important;
-  max-height: 100% !important;
-  padding: 0.1rem 0.65rem 0.55rem !important;
+  height: auto !important;
+  max-height: none !important;
+  padding: 0.1rem 0.65rem max(0.45rem, env(safe-area-inset-bottom)) !important;
   display: flex !important;
   flex-direction: column !important;
   overflow: hidden !important;
@@ -182,7 +181,7 @@ button[title*="sidebar" i] {
 }
 
 [data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] {
-  flex: 1 1 auto !important;
+  flex: 1 1 0% !important;
   min-height: 0 !important;
   height: 100% !important;
   max-height: 100% !important;
@@ -219,31 +218,45 @@ button[title*="sidebar" i] {
   flex: 0 0 auto !important;
 }
 
-/* Area scroll otomatis sesuai isi (Studio + Cari + Semua/history) */
-.st-key-side_scroll_area {
-  flex: 1 1 auto !important;
+
+/* Header/menu atas: satu blok tetap, tidak ikut scroll */
+.st-key-sidebar_fixed_top {
+  flex: 0 0 auto !important;
   min-height: 0 !important;
+  width: 100% !important;
+  overflow: visible !important;
+}
+.st-key-sidebar_fixed_top > [data-testid="stVerticalBlock"] {
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+  gap: 0.2rem !important;
+}
+
+/* Area tengah adalah satu-satunya area sidebar yang boleh scroll */
+.st-key-side_scroll_area {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
   overscroll-behavior: contain !important;
-  padding-right: 4px;
+  padding-right: 4px !important;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--fg, #e6edf7) 22%, transparent) transparent;
 }
-
-.st-key-side_scroll_area::-webkit-scrollbar {
-  width: 6px;
-}
-.st-key-side_scroll_area::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--fg, #e6edf7) 22%, transparent);
-  border-radius: 999px;
+.st-key-side_scroll_area > [data-testid="stVerticalBlock"] {
+  min-height: min-content !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
 }
 
-/* Footer akun terkunci di bawah, tidak ikut ke-scroll */
+/* Footer akun: selalu berada di bawah dan tidak terpotong */
 .st-key-sidebar_footer {
   flex: 0 0 auto !important;
+  min-height: 3.6rem !important;
   margin-top: auto !important;
-  padding: 0.55rem 0.25rem 0.25rem !important;
+  padding: 0.55rem 0.25rem max(0.35rem, env(safe-area-inset-bottom)) !important;
   background: var(--side, #111724) !important;
   border-top: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent);
   z-index: 30 !important;

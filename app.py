@@ -640,43 +640,45 @@ _account_email = getattr(account, "email", "") or profile.get("email", "")
 _sub_label = _account_email or ("Mode tamu" if is_guest else "Akun lokal")
 
 with st.sidebar:
-    if _logo_full.is_file():
-        with st.container(key="sidebar_logo_wrap"):
-            st.image(str(_logo_full), width=116)
-    else:
-        st.markdown("## BloopAI")
+    with st.container(key="sidebar_fixed_top"):
+        if _logo_full.is_file():
+            with st.container(key="sidebar_logo_wrap"):
+                st.image(str(_logo_full), width=116)
+        else:
+            st.markdown("## BloopAI")
 
-    if _in_login_page:
-        st.caption("Halaman akun lokal")
-        if st.button("Kembali ke obrolan", icon=":material/arrow_back:", key="back_to_chat", width="stretch"):
-            ss.show_login = False
-            st.rerun()
-    else:
-        if is_guest:
+        if _in_login_page:
+            st.caption("Halaman akun lokal")
+            if st.button("Kembali ke obrolan", icon=":material/arrow_back:", key="back_to_chat", width="stretch"):
+                ss.show_login = False
+                st.rerun()
+        else:
+            if is_guest:
+                st.button(
+                    "Masuk / Daftar",
+                    key="open_login",
+                    icon=":material/login:",
+                    width="stretch",
+                    on_click=lambda: ss.update(show_login=True),
+                )
             st.button(
-                "Masuk / Daftar",
-                key="open_login",
-                icon=":material/login:",
+                "Percakapan baru",
+                icon=":material/edit_square:",
+                key="side_new_chat",
+                type="primary" if ss.nav_view == "chat" else "secondary",
                 width="stretch",
-                on_click=lambda: ss.update(show_login=True),
+                on_click=new_chat,
             )
-        st.button(
-            "Percakapan baru",
-            icon=":material/edit_square:",
-            key="side_new_chat",
-            type="primary" if ss.nav_view == "chat" else "secondary",
-            width="stretch",
-            on_click=new_chat,
-        )
-        st.button(
-            "Belajar",
-            icon=":material/school:",
-            key="side_academic",
-            type="primary" if ss.nav_view == "learn" else "secondary",
-            width="stretch",
-            on_click=_rail_toggle_academic,
-        )
+            st.button(
+                "Belajar",
+                icon=":material/school:",
+                key="side_academic",
+                type="primary" if ss.nav_view == "learn" else "secondary",
+                width="stretch",
+                on_click=_rail_toggle_academic,
+            )
 
+    if not _in_login_page:
         with st.container(key="side_scroll_area"):
             st.caption("Studio")
             for kind, ic in (("Lagu", ":material/music_note:"), ("Gambar", ":material/image:"), ("Video", ":material/movie:")):
