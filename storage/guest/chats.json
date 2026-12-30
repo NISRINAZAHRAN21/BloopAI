@@ -9,25 +9,11 @@
   },
   "chats": [
     {
-      "id": "7b492dc498c544458771a330e4828731",
+      "id": "9d7dd8bdc1d440df98a14ce6b5cd49e0",
       "title": "Obrolan baru",
       "messages": [],
       "pinned": false,
-      "date": "2026-12-30T20:31:41.179151"
-    },
-    {
-      "id": "f0795aa59c974c18bfc230974673c04b",
-      "title": "halo",
-      "messages": [
-        {
-          "role": "user",
-          "content": "halo",
-          "images": [],
-          "documents": []
-        }
-      ],
-      "pinned": false,
-      "date": "2026-12-30T20:28:19.311364"
+      "date": "2026-12-30T20:33:34.521488"
     }
   ],
   "tasks": []

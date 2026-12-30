@@ -191,6 +191,37 @@ st.markdown(
             display: block !important;
             min-height: auto !important;
             overflow-x: clip !important;
+            max-width: 860px !important;
+            margin-inline: auto !important;
+            transition: max-width .22s ease, padding .22s ease;
+        }
+        /* Saat sidebar ditutup: area utama melebar proporsional & tetap aman dari mini-rail kiri */
+        [data-testid="stSidebar"][aria-expanded="false"] ~ .stApp .main .block-container,
+        section[data-testid="stSidebar"][aria-expanded="false"] + div .main .block-container,
+        body:has([data-testid="stSidebar"][aria-expanded="false"]) .main .block-container {
+            max-width: min(1080px, calc(100vw - 116px)) !important;
+            padding-left: 1.5rem !important;
+            padding-right: 1.5rem !important;
+        }
+        body:has([data-testid="stSidebar"][aria-expanded="false"]) .st-key-composer,
+        body:has([data-testid="stSidebar"][aria-expanded="false"]) .studio-chat-stage,
+        body:has([data-testid="stSidebar"][aria-expanded="false"]) .studio-composer-wrap,
+        body:has([data-testid="stSidebar"][aria-expanded="false"]) .composer-note {
+            max-width: 960px !important;
+            margin-inline: auto !important;
+        }
+        body:has([data-testid="stSidebar"][aria-expanded="false"]) .chat-bubble-user {
+            max-width: min(72%, 680px) !important;
+        }
+        body:has([data-testid="stSidebar"][aria-expanded="false"]) .chat-assistant-col {
+            max-width: min(940px, 100%) !important;
+        }
+        @media (max-width: 768px) {
+            body:has([data-testid="stSidebar"][aria-expanded="false"]) .main .block-container {
+                max-width: 100% !important;
+                padding-left: 0.75rem !important;
+                padding-right: 0.75rem !important;
+            }
         }
         [data-testid="stChatMessageAvatarCustom"],
         [data-testid="stChatMessageAvatarUser"],
@@ -352,7 +383,7 @@ def render_messages(messages):
                 st.html(
                     f'<style>'
                     f'.st-key-ai_bubble_{ss.active}_{i}{{'
-                    f'max-width:min(820px,100%);padding:.82rem 1.08rem;'
+                    f'max-width:min(940px,100%);padding:.82rem 1.08rem;'
                     f'border-radius:6px 20px 20px 20px;'
                     f'background:color-mix(in srgb,{hex_col} 9%,var(--glass));'
                     f'border:1px solid color-mix(in srgb,{hex_col} 30%,var(--edge));'
