@@ -27,8 +27,6 @@ st.set_page_config(
 
 ss = st.session_state
 _in_login_page = bool(ss.get("show_login") and "account" not in ss)
-if _in_login_page:
-    require_account()
 
 is_guest = "account" not in ss
 account = ss["account"] if not is_guest else _Account("guest", "Tamu")
@@ -71,40 +69,52 @@ profile.setdefault("animations", True)
 
 style(ss.mode, profile["theme"], profile["font"])
 
-if not _in_login_page:
-    st.markdown(
-        """
-        <style>
-            [data-testid="stSidebar"],
-            [data-testid="stSidebar"] > div,
-            [data-testid="stSidebarContent"] {
-                display: flex !important;
-                visibility: visible !important;
-                opacity: 1 !important;
-            }
-            [data-testid="stSidebar"] {
-                min-width: 270px !important;
-                max-width: 340px !important;
-            }
-            [data-testid="stSidebar"][aria-expanded="true"] ~ .stApp .st-key-mini_rail,
-            section[data-testid="stSidebar"][aria-expanded="true"] + div .st-key-mini_rail {
-                display: none !important;
-            }
-            [data-testid="stSidebarCollapsedControl"],
-            [data-testid="collapsedControl"] {
-                display: flex !important;
-                visibility: visible !important;
-                opacity: 1 !important;
-                z-index: 99999 !important;
-            }
-            .main .block-container {
-                display: block !important;
-                min-height: auto !important;
-            }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
+# CSS gaya Gemini: sidebar & tombol buka/tutup selalu responsif, tanpa crop
+st.markdown(
+    """
+    <style>
+        [data-testid="stSidebar"],
+        [data-testid="stSidebar"] > div,
+        [data-testid="stSidebarContent"] {
+            display: flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        [data-testid="stSidebar"] {
+            width: 280px !important;
+            min-width: 270px !important;
+            max-width: 340px !important;
+            overflow: visible !important;
+            z-index: 999 !important;
+        }
+        [data-testid="stSidebar"] img {
+            max-width: 100% !important;
+            height: auto !important;
+            object-fit: contain !important;
+        }
+        [data-testid="stSidebarCollapsedControl"],
+        [data-testid="collapsedControl"],
+        [data-testid="stSidebarCollapseButton"],
+        [data-testid="stSidebarCollapseButton"] button {
+            display: flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            z-index: 100000 !important;
+        }
+        [data-testid="stSidebar"][aria-expanded="true"] ~ .stApp .st-key-mini_rail,
+        section[data-testid="stSidebar"][aria-expanded="true"] + div .st-key-mini_rail {
+            display: none !important;
+        }
+        .main .block-container {
+            display: block !important;
+            min-height: auto !important;
+            overflow-x: clip !important;
+        }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
 _logo_icon = ASSETS / "logo_icon.png"
 _logo_full = ASSETS / ("logo_full_light.png" if profile["theme"] == "Terang" else "logo_full_dark.png")
@@ -318,26 +328,19 @@ def _render_settings_menu(prefix):
             st.rerun()
 
 
-with st.container(key="mini_rail"):
-    if _logo_icon.is_file():
-        st.image(str(_logo_icon), width=34)
-    st.button("", key="rail_new", icon=":material/edit_square:", help="Obrolan baru", on_click=_rail_go_chat)
-    st.button("", key="rail_search", icon=":material/search:", help="Cari obrolan", on_click=lambda: ss.update(panel="Obrolan"))
-    st.button("", key="rail_modes", icon=":material/grid_view:", help="Mode & Teman", on_click=lambda: ss.update(panel="Obrolan"))
-    st.button("", key="rail_tasks", icon=":material/schedule:", help="Tugas & Riwayat", on_click=_rail_go_tasks)
-    st.button("", key="rail_academic", icon=":material/school:", help="Mode uji akademik (PDF)", on_click=_rail_toggle_academic)
-    with st.container(key="mini_rail_bottom"):
-        with st.popover("", icon=":material/settings:", help="Pengaturan"):
-            _render_settings_menu("rail")
-        _rail_init = "".join(w[0].upper() for w in profile["name"].split()[:2]) or "P"
-        st.html(f'<div class="rail-avatar" title="{html.escape(profile["name"])}">{_rail_init}</div>')
-
 with st.sidebar:
     if _logo_full.is_file():
         with st.container(key="sidebar_logo_wrap"):
-            st.image(str(_logo_full), width=155)
+            st.image(str(_logo_full), width=140)
     else:
         st.markdown("## BloopAI")
+
+    if _in_login_page:
+        st.caption("Halaman akun lokal")
+        if st.button("Kembali ke obrolan", icon=":material/arrow_back:", key="back_to_chat", width="stretch"):
+            ss.show_login = False
+            st.rerun()
+        st.stop()
 
     st.button("Percakapan baru", icon=":material/edit_square:", key="side_new_chat", type="primary", width="stretch", on_click=new_chat)
     st.button("Mode & Teman", icon=":material/grid_view:", key="side_modes", width="stretch", on_click=lambda: ss.update(panel="Obrolan"))
@@ -490,6 +493,23 @@ with st.sidebar:
         with _fc2:
             with st.popover("", icon=":material/settings:", help="Pengaturan"):
                 _render_settings_menu("side")
+
+if _in_login_page:
+    require_account()
+
+with st.container(key="mini_rail"):
+    if _logo_icon.is_file():
+        st.image(str(_logo_icon), width=34)
+    st.button("", key="rail_new", icon=":material/edit_square:", help="Obrolan baru", on_click=_rail_go_chat)
+    st.button("", key="rail_search", icon=":material/search:", help="Cari obrolan", on_click=lambda: ss.update(panel="Obrolan"))
+    st.button("", key="rail_modes", icon=":material/grid_view:", help="Mode & Teman", on_click=lambda: ss.update(panel="Obrolan"))
+    st.button("", key="rail_tasks", icon=":material/schedule:", help="Tugas & Riwayat", on_click=_rail_go_tasks)
+    st.button("", key="rail_academic", icon=":material/school:", help="Mode uji akademik (PDF)", on_click=_rail_toggle_academic)
+    with st.container(key="mini_rail_bottom"):
+        with st.popover("", icon=":material/settings:", help="Pengaturan"):
+            _render_settings_menu("rail")
+        _rail_init = "".join(w[0].upper() for w in profile["name"].split()[:2]) or "P"
+        st.html(f'<div class="rail-avatar" title="{html.escape(profile["name"])}">{_rail_init}</div>')
 
 
 @st.fragment(run_every=60)

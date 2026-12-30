@@ -19,7 +19,7 @@ def _load_logo_data_uri() -> str | None:
 
 
 def _inject_login_styles() -> None:
-    """Apply responsive glassmorphism styling and hide sidebar/rail on login page."""
+    """Responsive glassmorphism card while keeping sidebar toggle clickable."""
     st.markdown(
         """
         <style>
@@ -27,14 +27,36 @@ def _inject_login_styles() -> None:
             [data-testid="stToolbar"],
             [data-testid="stDecoration"],
             [data-testid="stStatusWidget"],
-            [data-testid="stSidebar"],
-            [data-testid="stSidebarCollapsedControl"],
-            [data-testid="collapsedControl"],
-            .st-key-mini_rail,
             #MainMenu,
             footer {
                 display: none !important;
-                visibility: hidden !important;
+            }
+
+            /* Sidebar & tombol buka/tutup tetap tampil dan bisa diklik */
+            [data-testid="stSidebar"],
+            [data-testid="stSidebar"] > div,
+            [data-testid="stSidebarContent"],
+            [data-testid="stSidebarCollapsedControl"],
+            [data-testid="collapsedControl"],
+            [data-testid="stSidebarCollapseButton"],
+            [data-testid="stSidebarCollapseButton"] button {
+                display: flex !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                pointer-events: auto !important;
+                z-index: 100000 !important;
+            }
+
+            [data-testid="stSidebar"] {
+                width: 280px !important;
+                min-width: 280px !important;
+                max-width: 320px !important;
+                overflow: visible !important;
+            }
+
+            /* Sembunyikan mini_rail di halaman login agar tidak tumpang tindih */
+            .st-key-mini_rail {
+                display: none !important;
             }
 
             .stApp {
@@ -47,10 +69,8 @@ def _inject_login_styles() -> None:
                 display: flex;
                 flex-direction: column;
                 justify-content: center;
-                padding-top: clamp(1rem, 3.5vh, 2.25rem) !important;
-                padding-bottom: clamp(1.25rem, 4vh, 2.75rem) !important;
-                padding-left: clamp(0.75rem, 4vw, 2rem) !important;
-                padding-right: clamp(0.75rem, 4vw, 2rem) !important;
+                padding: clamp(1rem, 3.5vh, 2.25rem) clamp(1rem, 4vw, 2.5rem) !important;
+                overflow-x: clip !important;
             }
 
             .bloop-auth-shell {
@@ -67,7 +87,7 @@ def _inject_login_styles() -> None:
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
-                padding: 0.45rem 0.95rem;
+                padding: 0.45rem 1rem;
                 border-radius: 999px;
                 background: rgba(255, 255, 255, 0.06);
                 border: 1px solid rgba(255, 255, 255, 0.14);
@@ -75,9 +95,9 @@ def _inject_login_styles() -> None:
             }
 
             .bloop-brand-top img {
-                max-height: clamp(32px, 5.5vw, 42px);
+                max-height: clamp(32px, 5vw, 42px);
                 width: auto;
-                max-width: min(220px, 66vw);
+                max-width: min(220px, 65vw);
                 object-fit: contain;
                 display: block;
             }
@@ -93,12 +113,12 @@ def _inject_login_styles() -> None:
                 width: 100%;
                 max-width: 460px;
                 margin: 0.35rem auto 0 auto !important;
-                padding: clamp(1.15rem, 3.6vw, 1.85rem) !important;
+                padding: clamp(1.15rem, 3.5vw, 1.85rem) !important;
                 border-radius: 24px !important;
                 background: linear-gradient(
                     160deg,
-                    rgba(30, 41, 59, 0.72) 0%,
-                    rgba(15, 23, 42, 0.62) 100%
+                    rgba(30, 41, 59, 0.76) 0%,
+                    rgba(15, 23, 42, 0.66) 100%
                 ) !important;
                 backdrop-filter: blur(18px) saturate(150%);
                 -webkit-backdrop-filter: blur(18px) saturate(150%);
@@ -243,6 +263,7 @@ def require_account():
                         if signup
                         else accounts.login(username, password)
                     )
+                    ss.show_login = False
                     st.rerun()
                 except ValueError as exc:
                     st.error(str(exc))

@@ -8,11 +8,13 @@ from streamlit import runtime
 from .config import ASSETS, FRIENDS
 from .calendar_id import greeting
 
+
 def avatar(name):
     if name not in FRIENDS:
         return None
     portrait = ASSETS / "gambar" / f"{name.title()}_3D.png"
     return str(portrait if portrait.is_file() else ASSETS / f"{name.lower()}.png")
+
 
 def _media_url(path, mime):
     """Serve only the selected local assets, without inlining videos on each rerun."""
@@ -20,22 +22,60 @@ def _media_url(path, mime):
     url = manager.add(str(path), mime, f"mascot-{path.name}")
     return html.escape(url, quote=True)
 
-THEMES={
-    "Terang": ("#f7f8fc","#ffffffeb","#182239","#536178","#d5dceb","#ffffff","#eef2f8"),
-    "Gelap": ("#0b0e18","#202126ed","#f0f4ff","#bbc7da","#3f4c62","#202838","#181f2e"),
+
+THEMES = {
+    "Terang": ("#f7f8fc", "#ffffffeb", "#182239", "#536178", "#d5dceb", "#ffffff", "#eef2f8"),
+    "Gelap": ("#0b0e18", "#202126ed", "#f0f4ff", "#bbc7da", "#3f4c62", "#202838", "#181f2e"),
 }
+
+
 def style(mode, theme, font):
-    if theme not in THEMES: theme = "Gelap"
-    if mode not in FRIENDS: mode = "ARIN"
-    dark=theme!="Terang"; bg,glass,fg,muted,border,surface,sidebar=THEMES[theme]
-    accent=FRIENDS[mode].dark if dark else FRIENDS[mode].color
-    scale={"Normal":"16px","Besar":"18px","Sangat Besar":"21px"}[font]
-    vars=f":root{{--bg:{bg};--glass:{glass};--fg:{fg};--muted:{muted};--edge:{border};--surface:{surface};--side:{sidebar};--accent:{accent};--base-size:{scale};--shadow:'0 12px 32px #1c284814';color-scheme:{'dark' if dark else 'light'};}}"
+    if theme not in THEMES:
+        theme = "Gelap"
+    if mode not in FRIENDS:
+        mode = "ARIN"
+    dark = theme != "Terang"
+    bg, glass, fg, muted, border, surface, sidebar = THEMES[theme]
+    accent = FRIENDS[mode].dark if dark else FRIENDS[mode].color
+    scale = {"Normal": "16px", "Besar": "18px", "Sangat Besar": "21px"}[font]
+    vars_css = (
+        f":root{{"
+        f"--bg:{bg};--glass:{glass};--fg:{fg};--muted:{muted};"
+        f"--edge:{border};--surface:{surface};--side:{sidebar};"
+        f"--accent:{accent};--base-size:{scale};"
+        f"--shadow:'0 12px 32px #1c284814';"
+        f"color-scheme:{'dark' if dark else 'light'};"
+        f"}}"
+    )
     if theme == "Gelap":
-        night = ".stApp, [data-testid=stMain] {background:radial-gradient(ellipse at 51% 88%,#1b306b,transparent 78%),linear-gradient(160deg,#090b12,#111a35);}"
+        night = (
+            ".stApp, [data-testid=stMain] {"
+            "background:radial-gradient(ellipse at 51% 88%,#1b306b,transparent 78%),"
+            "linear-gradient(160deg,#090b12,#111a35);"
+            "}"
+        )
     else:
-        night = ".stApp, [data-testid=stMain] {background:radial-gradient(ellipse at 50% 0%,#e8effd,transparent 55%),linear-gradient(180deg,#f7f8fc,#f2f5fb);}"
-    st.html("<style>"+vars+(ASSETS/"styles.css").read_text(encoding="utf-8")+night+"</style>")
+        night = (
+            ".stApp, [data-testid=stMain] {"
+            "background:radial-gradient(ellipse at 50% 0%,#e8effd,transparent 55%),"
+            "linear-gradient(180deg,#f7f8fc,#f2f5fb);"
+            "}"
+        )
+    layout_guard = (
+        ".hero{max-width:100%;overflow:visible;padding-inline:clamp(0.25rem,2vw,1rem);}"
+        ".hero h1{max-width:100%;overflow-wrap:anywhere;}"
+        ".bloop-idle-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;"
+        "gap:clamp(0.5rem,2vw,1.25rem);max-width:100%;}"
+        ".mascot-idle-frame{flex:0 1 auto;max-width:min(165px,24vw);}"
+        ".mascot-idle-frame img,.welcome-still,.welcome-art img,.friend-portrait{"
+        "max-width:100%;height:auto;object-fit:contain;}"
+        ".friends-cluster{display:flex;flex-wrap:wrap;justify-content:center;gap:0.65rem;max-width:100%;}"
+    )
+    base_css = (ASSETS / "styles.css").read_text(encoding="utf-8")
+    st.html(
+        f'<style id="bloop-theme-style">{vars_css}{base_css}{night}{layout_guard}</style>'
+    )
+
 
 def hero(theme="Gelap", animate=True, name=""):
     idle_order = ("SHINI", "ARIN", "NINI", "AMI")
@@ -54,24 +94,31 @@ def hero(theme="Gelap", animate=True, name=""):
                 f'<div class="glass-sheen" style="{mask}"></div>'
                 f'</div>'
             )
-        visual = f'<div class="bloop-idle-row" role="img" aria-label="Shini, Arin, Nini, dan Ami dari BloopAI">{"".join(items)}</div>'
+        visual = (
+            '<div class="bloop-idle-row" role="img" '
+            f'aria-label="Shini, Arin, Nini, dan Ami dari BloopAI">{"".join(items)}</div>'
+        )
     elif animate and gif.is_file():
         animated = _media_url(gif, "image/gif")
         still = _media_url(ASSETS / "mascot_master.webp", "image/webp")
-        visual = f"""<picture class="welcome-art">
-            <source media="(prefers-reduced-motion: reduce)" srcset="{still}">
-            <img src="{animated}" alt="Shini, Arin, Nini, dan Ami dari BloopAI">
-        </picture>"""
+        visual = (
+            f'<picture class="welcome-art">'
+            f'<source media="(prefers-reduced-motion: reduce)" srcset="{still}">'
+            f'<img src="{animated}" alt="Shini, Arin, Nini, dan Ami dari BloopAI">'
+            f'</picture>'
+        )
     elif optional.is_file():
         visual = f'<img class="welcome-still" src="{_media_url(optional, "image/png")}" alt="BloopAI">'
     else:
         photos = "".join(
-            f'<img class="friend-portrait portrait-{n.lower()}" src="{_media_url(Path(avatar(n)), "image/png")}" alt="{n}">'
+            f'<img class="friend-portrait portrait-{n.lower()}" '
+            f'src="{_media_url(Path(avatar(n)), "image/png")}" alt="{n}">'
             for n in FRIENDS
         )
         visual = f'<div class="friends-cluster">{photos}</div>'
-    label=html.escape(greeting(name))
+    label = html.escape(greeting(name))
     st.html(f'<div class="hero"><h1>{label}</h1>{visual}</div>')
+
 
 def _loading_mascot(name, animate):
     poster = _media_url(Path(avatar(name)), "image/png")
@@ -81,11 +128,17 @@ def _loading_mascot(name, animate):
             path = ASSETS / "video" / f"{name.title()}_Loading.{ext}"
             if path.is_file():
                 url = _media_url(path, f"video/{ext}")
-                sources.append(f'<source src="{url}" type="video/{ext}" media="(prefers-reduced-motion: no-preference)">')
+                sources.append(
+                    f'<source src="{url}" type="video/{ext}" media="(prefers-reduced-motion: no-preference)">'
+                )
     if not sources:
         return f'<img src="{poster}" alt="">'
-    return (f'<video poster="{poster}" autoplay muted loop playsinline aria-hidden="true">'
-            + "".join(sources) + "</video>")
+    return (
+        f'<video poster="{poster}" autoplay muted loop playsinline aria-hidden="true">'
+        + "".join(sources)
+        + "</video>"
+    )
+
 
 def loading(speakers, animate=True):
     order = ("SHINI", "ARIN", "NINI", "AMI")
@@ -116,14 +169,18 @@ def loading(speakers, animate=True):
         )
         return
     visuals = "".join(_loading_mascot(n, animate) for n in names)
-    st.html(f'<div class="mascot-loading" role="status">'
-            f'<div class="loading-friends">{visuals}</div>'
-            f'<span>{label} sedang menyiapkan jawaban…</span></div>')
+    st.html(
+        f'<div class="mascot-loading" role="status">'
+        f'<div class="loading-friends">{visuals}</div>'
+        f'<span>{label} sedang menyiapkan jawaban…</span></div>'
+    )
 
-def speech(content,key):
-    encoded=base64.b64encode(content.encode("utf-8")).decode("ascii")
-    safe_id=re.sub(r"[^a-z0-9_]","",key.lower())
-    st.html(f"""<div class="speech-tools" id="voice-{safe_id}">
+
+def speech(content, key):
+    encoded = base64.b64encode(content.encode("utf-8")).decode("ascii")
+    safe_id = re.sub(r"[^a-z0-9_]", "", key.lower())
+    st.html(
+        f"""<div class="speech-tools" id="voice-{safe_id}">
     <button type="button" data-speak aria-label="Bacakan jawaban">🔊 Bacakan</button>
     <button type="button" data-stop aria-label="Hentikan bacaan">⏹ Stop</button><span role="status"></span></div>
     <script>(()=>{{const root=document.getElementById("voice-{safe_id}");if(!root||root.dataset.init)return;root.dataset.init="1";
@@ -134,7 +191,11 @@ def speech(content,key):
     const v=window.speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith("id"));if(v)u.voice=v;
     u.onstart=()=>label.textContent="Membaca…";u.onend=()=>label.textContent="Selesai";u.onerror=()=>label.textContent="Pembacaan berhenti.";window.speechSynthesis.speak(u);}};
     root.querySelector('[data-stop]').onclick=()=>{{if(window.speechSynthesis)window.speechSynthesis.cancel();label.textContent="Berhenti";}};
-    }})();</script>""", unsafe_allow_javascript=True)
+    }})();</script>""",
+        unsafe_allow_javascript=True,
+    )
+
+
 def plain_markdown(text):
     # Remove remote image embeds from model output; raw HTML is escaped by Streamlit.
-    return re.sub(r"!\[([^\]]*)\]\([^)]*\)",r"[Gambar: \1]",text)
+    return re.sub(r"!\[([^\]]*)\]\([^)]*\)", r"[Gambar: \1]", text)
