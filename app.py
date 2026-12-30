@@ -198,6 +198,17 @@ profile.setdefault("animations", True)
 
 style(ss.mode, profile["theme"], profile["font"])
 
+# Load the sidebar stylesheet from src/style.css so the revised sidebar
+# layout is actually applied by the Streamlit app.
+_STYLE_CSS_PATH = Path(__file__).resolve().parent / "src" / "style.css"
+if _STYLE_CSS_PATH.is_file():
+    st.markdown(
+        f"<style>\n{_STYLE_CSS_PATH.read_text(encoding='utf-8')}\n</style>",
+        unsafe_allow_html=True,
+    )
+else:
+    st.warning(f"File CSS tidak ditemukan: {_STYLE_CSS_PATH}")
+
 st.markdown(
     """
     <style>
