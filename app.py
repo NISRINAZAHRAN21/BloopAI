@@ -640,43 +640,45 @@ _account_email = getattr(account, "email", "") or profile.get("email", "")
 _sub_label = _account_email or ("Mode tamu" if is_guest else "Akun lokal")
 
 with st.sidebar:
-    if _logo_full.is_file():
-        with st.container(key="sidebar_logo_wrap"):
-            st.image(str(_logo_full), width=116)
-    else:
-        st.markdown("## BloopAI")
+    with st.container(key="sidebar_top"):
+        if _logo_full.is_file():
+            with st.container(key="sidebar_logo_wrap"):
+                st.image(str(_logo_full), width=116)
+        else:
+            st.markdown("## BloopAI")
 
-    if _in_login_page:
-        st.caption("Halaman akun lokal")
-        if st.button("Kembali ke obrolan", icon=":material/arrow_back:", key="back_to_chat", width="stretch"):
-            ss.show_login = False
-            st.rerun()
-    else:
-        if is_guest:
+        if _in_login_page:
+            st.caption("Halaman akun lokal")
+            if st.button("Kembali ke obrolan", icon=":material/arrow_back:", key="back_to_chat", width="stretch"):
+                ss.show_login = False
+                st.rerun()
+        else:
+            if is_guest:
+                st.button(
+                    "Masuk / Daftar",
+                    key="open_login",
+                    icon=":material/login:",
+                    width="stretch",
+                    on_click=lambda: ss.update(show_login=True),
+                )
             st.button(
-                "Masuk / Daftar",
-                key="open_login",
-                icon=":material/login:",
+                "Percakapan baru",
+                icon=":material/edit_square:",
+                key="side_new_chat",
+                type="primary" if ss.nav_view == "chat" else "secondary",
                 width="stretch",
-                on_click=lambda: ss.update(show_login=True),
+                on_click=new_chat,
             )
-        st.button(
-            "Percakapan baru",
-            icon=":material/edit_square:",
-            key="side_new_chat",
-            type="primary" if ss.nav_view == "chat" else "secondary",
-            width="stretch",
-            on_click=new_chat,
-        )
-        st.button(
-            "Belajar",
-            icon=":material/school:",
-            key="side_academic",
-            type="primary" if ss.nav_view == "learn" else "secondary",
-            width="stretch",
-            on_click=_rail_toggle_academic,
-        )
+            st.button(
+                "Belajar",
+                icon=":material/school:",
+                key="side_academic",
+                type="primary" if ss.nav_view == "learn" else "secondary",
+                width="stretch",
+                on_click=_rail_toggle_academic,
+            )
 
+    if not _in_login_page:
         with st.container(key="side_scroll_area"):
             st.caption("Studio")
             for kind, ic in (("Lagu", ":material/music_note:"), ("Gambar", ":material/image:"), ("Video", ":material/movie:")):
@@ -836,205 +838,140 @@ if not _in_login_page and not on_studio:
         _pdf_note = f"{_pdf_count} PDF pedoman dipilih" if _pdf_count else "Semua materi lokal terindeks"
         st.html(
             f'<div class="learn-banner">'
-            f'<div class="learn-banner-title">Mode Belajar · Tutor Akademik</div>'
-            f'<div class="learn-banner-sub">Jawaban diprioritaskan ke materi/PDF lokal tanpa pencarian internet bebas · {_pdf_note}</div>'
+            f'<div class="learn-banner-title">Mode Belajar · Fokus Materi &amp; PDF</div>'
+            f'<div class="learn-banner-sub">{html.escape(_pdf_note)}</div>'
             f'</div>'
         )
-        _lp_cols = st.columns(len(LEARN_PRESETS), gap="small")
-        for _idx, (_lp_label, _lp_prefix) in enumerate(LEARN_PRESETS.items()):
-            if _lp_cols[_idx].button(
-                f"{'✓ ' if ss.learn_style == _lp_label else ''}{_lp_label}",
-                key=f"learn_preset_{_idx}",
-                type="primary" if ss.learn_style == _lp_label else "secondary",
-                width="stretch",
-            ):
-                ss.learn_style = _lp_label
+        _preset_cols = st.columns(len(LEARN_PRESETS), gap="small")
+        for idx, label in enumerate(LEARN_PRESETS):
+            if _preset_cols[idx].button(label, key=f"learn_preset_{idx}", width="stretch"):
+                ss.learn_style = label
                 st.rerun()
 
+    staged = ss.get("staged_uploads", [])
+    if staged:
+        _pills = "".join(f'<span class="composer-note">📎 {html.escape(item["name"])}</span>' for item in staged)
+        st.html(f'<div class="composer-staged-row">{_pills}</div>')
+
     with st.container(key="composer"):
-        if ss.staged_uploads:
-            chips = "".join(
-                f'<span class="composer-note">'
-                f'{"🖼️" if item.get("is_img") else ("🎬" if item.get("is_vid") else "📎")} '
-                f'{html.escape(item["name"])}</span>'
-                for item in ss.staged_uploads
+        c_up, c_mode, c_in, c_voice = st.columns([0.08, 0.24, 0.59, 0.09], vertical_alignment="center", gap="small")
+        with c_up:
+            uploaded_files = st.file_uploader(
+                "Lampiran",
+                type=sorted(set(EXTENSIONS) | IMAGE_EXTS | VIDEO_EXTS),
+                accept_multiple_files=True,
+                key=f"composer_direct_upload_{ss.file_version}",
+                label_visibility="collapsed",
             )
-            st.html(f'<div class="composer-staged-row">{chips}</div>')
-
-        _c_file, _c_input, _c_mode, _c_voice = st.columns(
-            [0.065, 0.595, 0.25, 0.09],
-            vertical_alignment="center",
-            gap="small",
-        )
-        with _c_file:
-            with st.container(key="composer_direct_upload"):
-                all_exts = sorted(
-                    {ext.lstrip(".") for ext in (set(EXTENSIONS) | IMAGE_EXTS | VIDEO_EXTS)}
-                )
-                uploads = st.file_uploader(
-                    "+",
-                    type=all_exts,
-                    accept_multiple_files=True,
-                    label_visibility="collapsed",
-                    key=f"up_{ss.file_version}",
-                )
-                if uploads:
-                    n_docs = sum(1 for f in uploads if Path(f.name).suffix.lower() not in (IMAGE_EXTS | VIDEO_EXTS))
-                    n_imgs = sum(1 for f in uploads if Path(f.name).suffix.lower() in IMAGE_EXTS)
-                    n_vids = sum(1 for f in uploads if Path(f.name).suffix.lower() in VIDEO_EXTS)
-
-                    if n_docs > LIMIT_DOCS:
-                        st.warning(f"Maksimal {LIMIT_DOCS} dokumen sekali kirim.")
-                    elif n_imgs > LIMIT_IMAGES:
-                        st.warning(f"Maksimal {LIMIT_IMAGES} gambar sekali kirim.")
-                    elif n_vids > LIMIT_VIDEOS:
-                        st.warning(f"Maksimal {LIMIT_VIDEOS} video sekali kirim.")
-                    else:
-                        staged = []
-                        for up in uploads:
-                            try:
-                                staged.append(safe_upload(up))
-                            except ValueError as exc:
-                                st.warning(str(exc))
-                        ss.staged_uploads = staged
-
-        with _c_input:
-            prompt = st.chat_input(
-                "Tanya materi / minta latihan di Mode Belajar…" if academic else "Ketik pesan di BloopAI…",
-                key=f"chat_in_{ss.voice_version}",
-            )
-
-        with _c_mode:
+        with c_mode:
             _cur_mode = ss.mode if ss.mode in MODE_META else "ARIN"
-            _cur_label, _cur_desc = MODE_META[_cur_mode]
-            _cur_hex = SPEAKER_HEX.get(_cur_mode, "#60a5fa")
-            _av_url = speaker_avatar_url(_cur_mode)
-            _pill_css = (
-                f'<style>'
-                f'.st-key-modepicker{{--mode-hex:{_cur_hex};}}'
-                f'.st-key-modepicker [data-testid="stPopoverButton"]{{'
-                f'position:relative;padding-left:2.05rem!important;'
-                f'border-color:color-mix(in srgb,{_cur_hex} 55%,var(--edge))!important;'
-                f'background:color-mix(in srgb,{_cur_hex} 14%,var(--surface))!important;}}'
-                + (
-                    f'.st-key-modepicker [data-testid="stPopoverButton"]::before{{'
-                    f'content:"";position:absolute;left:0.48rem;top:50%;transform:translateY(-50%);'
-                    f'width:20px;height:20px;border-radius:50%;'
-                    f'background:url("{_av_url}") center/contain no-repeat;}}'
-                    if _av_url
-                    else ""
-                )
-                + f'</style>'
+            with st.popover(f"{_cur_mode} · {MODE_META[_cur_mode][0]}", key="modepicker", width="stretch"):
+                st.html('<div class="mode-menu-title">Pilih kedalaman jawaban</div>')
+                for m_name, (m_title, m_desc) in MODE_META.items():
+                    av = speaker_avatar_url(m_name)
+                    row_l, row_m, row_r = st.columns([0.16, 0.62, 0.22], vertical_alignment="center", gap="small")
+                    with row_l:
+                        if av:
+                            st.html(f'<img src="{av}" class="mode-row-avatar" alt="{m_name}">')
+                    with row_m:
+                        st.markdown(f"**{m_name}** · {m_title}")
+                        st.caption(m_desc)
+                    with row_r:
+                        if st.button(
+                            "Aktif" if ss.mode == m_name else "Pilih",
+                            key=f"pick_mode_{m_name}",
+                            type="primary" if ss.mode == m_name else "secondary",
+                            width="stretch",
+                        ):
+                            choose_mode(m_name)
+                            st.rerun()
+        with c_in:
+            prompt_text = st.chat_input(
+                "Tanya apa saja…" if not academic else "Tanya materi atau PDF…",
+                key="main_chat_input",
             )
-            st.html(_pill_css)
-            with st.container(key="modepicker"):
-                with st.popover(f"{_cur_mode} · {_cur_label}", use_container_width=True):
-                    st.html('<div class="mode-menu-title">Pilih kedalaman jawaban</div>')
-                    for _m_name, (_m_lvl, _m_desc) in MODE_META.items():
-                        _is_active = _m_name == _cur_mode
-                        _row_av, _row_btn = st.columns([0.16, 0.84], vertical_alignment="center", gap="small")
-                        _row_url = speaker_avatar_url(_m_name)
-                        with _row_av:
-                            if _row_url:
-                                st.html(
-                                    f'<img class="mode-row-avatar" src="{_row_url}" alt="{html.escape(_m_name)}">'
-                                )
-                        with _row_btn:
-                            _btn_label = f"✓ {_m_lvl}" if _is_active else _m_lvl
-                            if st.button(
-                                _btn_label,
-                                key=f"mode_pick_{_m_name}",
-                                type="primary" if _is_active else "secondary",
-                                use_container_width=True,
-                            ):
-                                choose_mode(_m_name)
-                                style(ss.mode, profile["theme"], profile["font"])
-                                st.rerun()
-                            st.caption(_m_desc)
-
-        with _c_voice:
+        with c_voice:
             voice_recorder(key=f"voice_{ss.voice_version}")
 
-    if ss.pending and not prompt:
-        prompt = ss.pending
+    if uploaded_files:
+        new_staged = list(ss.get("staged_uploads", []))
+        existing_names = {item["name"] for item in new_staged}
+        for up in uploaded_files:
+            if up.name not in existing_names:
+                try:
+                    new_staged.append(safe_upload(up))
+                    existing_names.add(up.name)
+                except ValueError as exc:
+                    st.toast(str(exc))
+        ss.staged_uploads = new_staged
+        ss.file_version += 1
+        st.rerun()
+
+    pending_prompt = ss.pending.strip()
+    user_text = (prompt_text or "").strip() or pending_prompt
+    if user_text:
         ss.pending = ""
+        staged_now = list(ss.get("staged_uploads", []))
+        ss.staged_uploads = []
 
-    if prompt:
-        current = chat()
-        if not current["messages"]:
-            current["title"] = prompt[:48].strip() or "Obrolan baru"
-
-        images_meta = []
-        images_payload = []
-        docs_meta = []
-        doc_keys = []
-        for item in ss.staged_uploads:
+        user_images = []
+        user_docs = []
+        for item in staged_now:
             if item.get("is_img") and item.get("image"):
-                images_meta.append(item["image"])
-                raw = load_image(item["image"]["file"], STORAGE)
-                if raw:
-                    images_payload.append((item["name"], raw))
+                user_images.append({"file": item["image"], "name": item["name"]})
             else:
-                docs_meta.append(item["name"])
-                if item.get("rel"):
-                    doc_keys.append(item["rel"])
-
-        effective_prompt = (
-            f"{LEARN_PRESETS.get(ss.learn_style, '')}{prompt}"
-            if academic and not prompt.startswith(tuple(LEARN_PRESETS.values()))
-            else prompt
-        )
+                user_docs.append(item["name"])
 
         current["messages"].append(
             {
                 "role": "user",
-                "content": prompt,
-                "images": images_meta,
-                "documents": docs_meta,
+                "content": user_text,
+                "images": user_images,
+                "documents": user_docs,
             }
         )
-        ss.staged_uploads = []
-        ss.file_version += 1
+        if current["title"] == "Obrolan baru":
+            current["title"] = user_text[:48]
         save()
 
         with stage.container():
-            loading(ss.mode, profile["animations"])
+            loading(profile["animations"], "Menyiapkan jawaban…")
 
-        reply = answer(
-            effective_prompt,
-            store=store,
-            history=current["messages"][:-1],
-            images=images_payload,
-            api_key=ss.api_key or KEY,
-            model=ss.model,
-            mode=ss.mode,
-            friends=ss.friends,
-            simple=profile["simple"],
-            docs_only=academic,
-            search="Mati" if academic else ss.search,
-            document_keys=doc_keys,
-            allowed_sources=allowed_pdf_keys if academic else None,
+        use_web = False if academic else (ss.search != "Mati")
+        force_web = False if academic else (ss.search == "Selalu")
+        speaker = ss.mode if ss.mode in MODES else "ARIN"
+
+        try:
+            reply_text, sources, web_info = answer(
+                user_text,
+                current["messages"][:-1],
+                store,
+                mode=speaker,
+                docs_only=academic,
+                allowed_files=allowed_pdf_keys if academic else None,
+                use_web=use_web,
+                force_web=force_web,
+                simple=bool(profile.get("simple", False)),
+                api_key=ss.get("api_key", "") or KEY,
+                model=ss.get("model", MODEL),
+            )
+        except Exception as exc:
+            reply_text = f"Maaf, terjadi kendala saat memproses permintaan: {exc}"
+            sources = []
+            web_info = {}
+
+        current["messages"].append(
+            {
+                "role": "assistant",
+                "speaker": speaker,
+                "content": reply_text,
+                "sources": sources,
+                "web_suggestions": web_info.get("suggestions", []),
+                "web_failed": bool(web_info.get("failed", False)),
+                "web_requested": bool(web_info.get("requested", False)),
+                "web_found": bool(web_info.get("found", False)),
+                "grounded": bool(sources),
+            }
         )
-        stage.empty()
-        if isinstance(reply, dict):
-            msgs = reply.get("messages") or []
-            if msgs:
-                for m in msgs:
-                    m_copy = dict(m)
-                    m_copy.setdefault("role", "assistant")
-                    m_copy.setdefault("speaker", ss.mode)
-                    if reply.get("sources"):
-                        m_copy.setdefault("sources", reply["sources"])
-                    if reply.get("calculation"):
-                        m_copy.setdefault("calculation", reply["calculation"])
-                    m_copy.setdefault("web_requested", reply.get("web_requested", False))
-                    m_copy.setdefault("web_found", reply.get("web_found", False))
-                    m_copy.setdefault("web_suggestions", reply.get("web_suggestions", []))
-                    m_copy.setdefault("web_failed", reply.get("web_failed", False))
-                    current["messages"].append(m_copy)
-            else:
-                current["messages"].append({"role": "assistant", "content": str(reply), "speaker": ss.mode})
-        else:
-            current["messages"].append({"role": "assistant", "content": str(reply), "speaker": ss.mode})
         save()
         st.rerun()

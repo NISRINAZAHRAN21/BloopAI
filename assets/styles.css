@@ -73,6 +73,8 @@ section[data-testid="stSidebar"] {
   background: var(--side, #111724) !important;
   border-right: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
   overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
   z-index: 450 !important;
   transform: none !important;
 }
@@ -89,6 +91,8 @@ section[data-testid="stSidebar"] > div,
 section[data-testid="stSidebar"] > div:first-child,
 [data-testid="stSidebarContent"] {
   background: var(--side, #111724) !important;
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
   height: 100% !important;
   max-height: 100% !important;
   display: flex !important;
@@ -170,7 +174,7 @@ button[title*="sidebar" i] {
 
 /* Flex column penuh di dalam sidebar */
 [data-testid="stSidebarUserContent"] {
-  flex: 1 1 auto !important;
+  flex: 1 1 0 !important;
   min-height: 0 !important;
   height: 100% !important;
   max-height: 100% !important;
@@ -181,8 +185,9 @@ button[title*="sidebar" i] {
   font-size: 0.84rem !important;
 }
 
+[data-testid="stSidebarUserContent"] > div,
 [data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] {
-  flex: 1 1 auto !important;
+  flex: 1 1 0 !important;
   min-height: 0 !important;
   height: 100% !important;
   max-height: 100% !important;
@@ -190,6 +195,14 @@ button[title*="sidebar" i] {
   flex-direction: column !important;
   gap: 0.2rem !important;
   overflow: hidden !important;
+}
+
+/* Area atas terkunci */
+.st-key-sidebar_top {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.18rem !important;
 }
 
 /* Logo BloopAI di tengah sidebar, tidak ter-crop */
@@ -221,7 +234,7 @@ button[title*="sidebar" i] {
 
 /* Area scroll otomatis sesuai isi (Studio + Cari + Semua/history) */
 .st-key-side_scroll_area {
-  flex: 1 1 auto !important;
+  flex: 1 1 0 !important;
   min-height: 0 !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
