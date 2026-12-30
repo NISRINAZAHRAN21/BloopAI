@@ -354,3 +354,84 @@ section[data-testid="stSidebar"] {
   visibility: visible !important;
   opacity: 1 !important;
 }
+
+/* Kunci tinggi sidebar ke layar & jadikan flex column */
+section[data-testid="stSidebar"] {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+}
+
+section[data-testid="stSidebar"] > div:first-child,
+section[data-testid="stSidebar"] [data-testid="stSidebarContent"],
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"],
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+}
+
+/* Menu atas & footer akun diam di tempat */
+section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sidebar_fixed_top),
+section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sidebar_footer),
+.st-key-sidebar_fixed_top,
+.st-key-sidebar_footer {
+  flex: 0 0 auto !important;
+}
+
+/* Area scroll khusus riwayat chat di tengah */
+section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-side_scroll_area) {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+.st-key-side_scroll_area {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain !important;
+  padding-right: 4px !important;
+}
+
+/* Footer akun menempel di dasar sidebar */
+.st-key-sidebar_footer {
+  margin-top: auto !important;
+  padding: 0.45rem 0.25rem max(0.35rem, env(safe-area-inset-bottom)) !important;
+  background: var(--side, #111724) !important;
+  border-top: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
+}
+
+/* Tombol buka-tutup sidebar selalu terlihat di atas */
+[data-testid="stHeader"] {
+  background: transparent !important;
+  pointer-events: none !important;
+  z-index: 1200 !important;
+}
+
+[data-testid="stSidebarHeader"],
+[data-testid="stSidebarCollapseButton"],
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="stExpandSidebarButton"] {
+  pointer-events: auto !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  z-index: 1250 !important;
+}
+
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="stExpandSidebarButton"] {
+  position: fixed !important;
+  top: 0.6rem !important;
+  left: 0.65rem !important;
+}
