@@ -17,6 +17,8 @@ html {
 }
 
 /* Sembunyikan menu deploy/hamburger saja — JANGAN sembunyikan stToolbar supaya tombol sidebar aman */
+[data-testid="stAppDeployButton"],
+.stAppDeployButton,
 [data-testid="stDeployButton"],
 [data-testid="stMainMenu"],
 [data-testid="stMainMenuPopover"],
@@ -91,7 +93,7 @@ section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
 .st-key-side_scroll_area {
   flex: 1 1 auto !important;
   min-height: 0 !important;
-  max-height: 55vh !important;
+  max-height: calc(100vh - 340px) !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
   overscroll-behavior: contain !important;
@@ -144,6 +146,8 @@ section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
   width: 100% !important;
 }
 
+/* Hilangkan panah kecil (v) di sebelah ikon gear footer */
+.st-key-sidebar_footer [data-testid="stPopoverButton"] svg,
 .st-key-sidebar_footer [data-testid="stPopoverButton"] [data-testid="stPopoverChevron"],
 .st-key-sidebar_footer [data-testid="stPopoverButton"] svg:last-child {
   display: none !important;
@@ -182,11 +186,12 @@ section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  width: 32px !important;
-  min-width: 32px !important;
-  height: 32px !important;
-  min-height: 32px !important;
+  width: 34px !important;
+  min-width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
   padding: 0 !important;
+  gap: 0 !important;
   border-radius: 50% !important;
   background: transparent !important;
   border: 1px solid transparent !important;
@@ -316,7 +321,15 @@ button, [data-testid="stLinkButton"] a { border-radius: 0.85rem !important; colo
 
 [data-testid="stSidebar"] [data-testid="stButton"] > button > div,
 [data-testid="stSidebar"] [data-testid="stButton"] > button span,
-[data-testid="stSidebar"] [data-testid="stButton"] > button p {
+[data-testid="stSidebar"] [data-testid="stButton"] > button p,
+.st-key-side_scroll_area [data-testid="stButton"] > button > div,
+.st-key-side_scroll_area [data-testid="stButton"] > button span,
+.st-key-side_scroll_area [data-testid="stButton"] > button p {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  display: block !important;
+  max-width: 100% !important;
   justify-content: flex-start !important;
   text-align: left !important;
 }
