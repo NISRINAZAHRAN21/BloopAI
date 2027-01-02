@@ -50,27 +50,12 @@ section[data-testid="stSidebar"] {
   border-right: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 8%, transparent) !important;
   visibility: visible !important;
   opacity: 1 !important;
-
-  width: 260px !important;
   min-width: 248px !important;
   max-width: 272px !important;
-
-  transition:
-    width 280ms ease,
-    min-width 280ms ease,
-    max-width 280ms ease,
-    opacity 180ms ease !important;
-  will-change: width;
 }
 
-/* Jangan biarkan min-width sidebar menghalangi kondisi collapsed Streamlit. */
-section[data-testid="stSidebar"][aria-expanded="false"] {
-  width: 0 !important;
+[data-testid="stSidebar"][aria-expanded="false"] {
   min-width: 0 !important;
-  max-width: 0 !important;
-  border-right: 0 !important;
-  opacity: 0 !important;
-  overflow: hidden !important;
 }
 
 [data-testid="stSidebarCollapsedControl"],
@@ -87,9 +72,7 @@ section[data-testid="stSidebar"][aria-expanded="false"] {
 section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
   display: flex !important;
   flex-direction: column !important;
-  height: 100vh !important;
   height: 100dvh !important;
-  min-height: 0 !important;
   max-height: 100dvh !important;
   overflow: hidden !important;
   background-color: var(--side, #111724) !important;
@@ -100,20 +83,9 @@ section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
   display: flex !important;
   flex-direction: column !important;
   flex: 1 1 auto !important;
-  height: 100% !important;
   min-height: 0 !important;
   overflow: hidden !important;
-  padding: 0.35rem 0.7rem 0 !important;
-}
-
-/* Pastikan wrapper tiga zona memenuhi tinggi sidebar. */
-section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div[data-testid="stVerticalBlock"] {
-  display: flex !important;
-  flex-direction: column !important;
-  flex: 1 1 auto !important;
-  height: 100% !important;
-  min-height: 0 !important;
-  overflow: hidden !important;
+  padding: 0.35rem 0.7rem 0.45rem !important;
 }
 
 section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
@@ -154,9 +126,9 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
 
 /* Zona 2: hanya history yang scroll, sisakan ruang footer */
 .st-key-side_scroll_area {
-  flex: 1 1 0% !important;
+  flex: 1 1 auto !important;
   min-height: 0 !important;
-  max-height: none !important;
+  max-height: calc(100dvh - 415px) !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
   overscroll-behavior: contain !important;
@@ -257,16 +229,11 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
 
 /* Zona 3: footer akun terkunci di bawah */
 .st-key-sidebar_footer {
-  position: relative !important;
   flex: 0 0 auto !important;
-  flex-shrink: 0 !important;
-  width: 100% !important;
   margin-top: auto !important;
-  padding: 0.6rem 0.2rem max(0.6rem, env(safe-area-inset-bottom)) !important;
+  padding: 0.5rem 0.2rem max(0.35rem, env(safe-area-inset-bottom)) !important;
   border-top: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
   background: var(--side, #111724) !important;
-  box-sizing: border-box !important;
-  z-index: 10 !important;
 }
 
 .st-key-sidebar_footer [data-testid="stHorizontalBlock"] {
@@ -349,23 +316,19 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
    2. MAIN AREA: normal saat ada chat, terpusat saat hero
    ========================================================= */
 [data-testid="stMain"] {
-  flex: 1 1 0% !important;
-  width: 100% !important;
+  flex: 1 1 auto !important;
   min-width: 0 !important;
   display: flex !important;
   flex-direction: column !important;
-  min-height: 100vh !important;
   min-height: 100dvh !important;
-  transition: width 280ms ease !important;
 }
 
 [data-testid="stMainBlockContainer"],
 .main .block-container,
 .block-container {
   width: 100% !important;
-  max-width: min(1100px, 96%) !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
+  max-width: min(820px, 92%) !important;
+  margin-inline: auto !important;
   padding: 1.8rem clamp(1rem, 2.5vw, 1.8rem) 5.5rem !important;
   display: flex !important;
   flex-direction: column !important;
@@ -373,8 +336,6 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
   align-items: stretch !important;
   border: none !important;
   box-shadow: none !important;
-  box-sizing: border-box !important;
-  transition: max-width 280ms ease, padding 280ms ease !important;
 }
 
 [data-testid="stMainBlockContainer"]:has(.hero) {
@@ -471,26 +432,96 @@ button, [data-testid="stLinkButton"] a { border-radius: 0.85rem !important; colo
 .bounce-frame img { width: 100%; height: 100%; object-fit: contain; border-radius: 20%; }
 
 /* =========================================================
-   5. SIDEBAR TOGGLE: tetap terlihat dan bisa diklik
+   PERBAIKAN LAYOUT: tempel di PALING BAWAH CSS BloopAI
    ========================================================= */
-[data-testid="stSidebarCollapsedControl"],
-[data-testid="stExpandSidebarButton"],
-[data-testid="collapsedControl"],
-[data-testid="stSidebarCollapseButton"] {
+
+/* 1. Footer selalu di dasar viewport (termasuk garisnya) */
+
+/* Semua pembungkus di atas footer ikut jadi flex column setinggi sidebar */
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] div:has(.st-key-sidebar_footer) {
   display: flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
-  z-index: 999999 !important;
+  flex-direction: column !important;
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
 }
 
-/* Hormati preferensi pengguna yang mengurangi animasi. */
+/* Pembungkus langsung footer: setinggi isinya, didorong ke bawah */
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] div:has(> .st-key-sidebar_footer) {
+  flex: 0 0 auto !important;
+  margin-top: auto !important;
+}
+
+/* Riwayat mengisi sisa ruang, tanpa angka tebakan 415px */
+section[data-testid="stSidebar"] div:has(> .st-key-side_scroll_area):not(:has(.st-key-sidebar_footer)),
+section[data-testid="stSidebar"] .st-key-side_scroll_area {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+
+.st-key-side_scroll_area > * {
+  flex-shrink: 0 !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
+  padding-bottom: 0 !important;
+}
+
+/* 2. Tombol << selalu di atas dan bisa diklik */
+
+/* z-index hanya bekerja pada elemen yang punya position */
+section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] {
+  position: relative !important;
+  z-index: 1000 !important;
+  flex: 0 0 auto !important;
+}
+
+[data-testid="stSidebarCollapseButton"],
+[data-testid="stSidebarCollapseButton"] button,
+[data-testid="stExpandSidebarButton"] {
+  position: relative !important;
+  z-index: 1001 !important;
+  pointer-events: auto !important;
+}
+
+/* 3. Sidebar tertutup: area utama melebar dengan halus */
+section[data-testid="stSidebar"] {
+  transition: width .25s ease, min-width .25s ease, max-width .25s ease,
+              transform .25s ease, visibility 0s !important;
+}
+
+section[data-testid="stSidebar"][aria-expanded="false"] {
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: 0 !important;
+  overflow: hidden !important;
+  border-right-width: 0 !important;
+  visibility: hidden !important;
+  transition: width .25s ease, min-width .25s ease, max-width .25s ease,
+              transform .25s ease, visibility 0s .25s !important;
+}
+
+[data-testid="stMainBlockContainer"],
+.st-key-composer {
+  transition: max-width .25s ease !important;
+}
+
+.stApp:has(section[data-testid="stSidebar"][aria-expanded="false"]) [data-testid="stMainBlockContainer"] {
+  max-width: min(1100px, 94%) !important;
+}
+
+.stApp:has(section[data-testid="stSidebar"][aria-expanded="false"]) .st-key-composer {
+  max-width: 1000px !important;
+  width: 100% !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   section[data-testid="stSidebar"],
-  [data-testid="stMain"],
+  section[data-testid="stSidebar"][aria-expanded="false"],
   [data-testid="stMainBlockContainer"],
-  .main .block-container,
-  .block-container {
+  .st-key-composer {
     transition: none !important;
   }
 }
