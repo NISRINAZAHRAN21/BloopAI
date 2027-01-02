@@ -45,6 +45,12 @@ html {
   z-index: 999990 !important;
 }
 
+[data-testid="stHeader"] [data-testid="stSidebarCollapseButton"],
+[data-testid="stHeader"] [data-testid="stSidebarCollapseButton"] button,
+[data-testid="stHeader"] [data-testid="stSidebarCollapsedControl"],
+[data-testid="stHeader"] [data-testid="stSidebarCollapsedControl"] button,
+[data-testid="stHeader"] [data-testid="stExpandSidebarButton"],
+[data-testid="stHeader"] [data-testid="stExpandSidebarButton"] button,
 [data-testid="stSidebarCollapseButton"],
 [data-testid="stSidebarCollapseButton"] button,
 [data-testid="stSidebarCollapsedControl"],
@@ -68,12 +74,7 @@ section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
 
 section[data-testid="stSidebar"] {
   border-right: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
-  visibility: visible !important;
   opacity: 1 !important;
-}
-
-section[data-testid="stSidebar"][aria-expanded="false"] {
-  visibility: hidden !important;
 }
 
 section[data-testid="stSidebar"] > div:first-child,
@@ -228,6 +229,7 @@ section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sid
 
 /* Paksa mini_rail keluar dari flow utama & sembunyikan total */
 [data-testid="stLayoutWrapper"]:has(.st-key-mini_rail),
+[data-testid="stElementContainer"]:has(.st-key-mini_rail),
 .st-key-mini_rail,
 .st-key-mini_rail_bottom {
   display: none !important;
@@ -275,8 +277,19 @@ section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sid
   display: flex !important;
   flex-direction: column !important;
   justify-content: flex-start !important;
+  align-items: stretch !important;
   border: none !important;
   box-shadow: none !important;
+}
+
+/* Tengah beneran saat halaman awal (ada .hero) */
+[data-testid="stMainBlockContainer"]:has(.hero),
+.main .block-container:has(.hero),
+.block-container:has(.hero) {
+  min-height: calc(100dvh - 1.5rem) !important;
+  margin-block: auto !important;
+  justify-content: center !important;
+  padding-bottom: 3rem !important;
 }
 
 [data-testid="stMarkdownContainer"],
