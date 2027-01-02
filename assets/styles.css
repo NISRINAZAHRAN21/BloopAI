@@ -1,4 +1,4 @@
-/* BloopAI: Gemini-style 3-zone sidebar, horizontal icon+text, clean footer */
+/* BloopAI: locked 3-zone sidebar, Gemini-style single-row nav */
 html {
   font-size: clamp(13px, 0.92vw, 15px) !important;
   box-sizing: border-box;
@@ -16,7 +16,7 @@ html {
   color: var(--fg, #e6edf7);
 }
 
-/* Sembunyikan menu deploy/hamburger saja — tombol sidebar tetap aman */
+/* Sembunyikan Deploy & MainMenu saja — tombol toggle sidebar tetap aman */
 [data-testid="stAppDeployButton"],
 .stAppDeployButton,
 [data-testid="stDeployButton"],
@@ -28,7 +28,6 @@ html {
   visibility: hidden !important;
 }
 
-/* Bikin header transparan biar tidak ada bar hitam di atas */
 header[data-testid="stHeader"] {
   background: transparent !important;
 }
@@ -111,7 +110,6 @@ section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
   display: block;
 }
 
-/* Label section ("Studio", "Disematkan", "Semua") */
 section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
   padding: 0.55rem 0.5rem 0.15rem !important;
   margin: 0 !important;
@@ -127,7 +125,7 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
 .st-key-side_scroll_area {
   flex: 1 1 auto !important;
   min-height: 0 !important;
-  max-height: calc(100vh - 360px) !important;
+  max-height: calc(100vh - 340px) !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
   overscroll-behavior: contain !important;
@@ -139,13 +137,12 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
 .st-key-side_scroll_area::-webkit-scrollbar {
   width: 5px;
 }
-
 .st-key-side_scroll_area::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--fg, #e6edf7) 22%, transparent);
   border-radius: 999px;
 }
 
-/* Search input di sidebar */
+/* Search input */
 [data-testid="stSidebar"] [data-testid="stTextInput"] > div > div {
   border-radius: 999px !important;
   background: color-mix(in srgb, var(--fg, #e6edf7) 6%, transparent) !important;
@@ -157,7 +154,7 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
   padding: 0.38rem 0.75rem !important;
 }
 
-/* Tombol navigasi sidebar: IKON + TEKS SEJAJAR 1 BARIS (kayak Gemini) */
+/* Tombol navigasi sidebar: IKON + TEKS SEJAJAR 1 BARIS */
 [data-testid="stSidebar"] [data-testid="stButton"] > button,
 [data-testid="stSidebar"] [data-testid="stBaseButton-secondary"],
 [data-testid="stSidebar"] [data-testid="stBaseButton-primary"],
@@ -177,7 +174,7 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
   box-shadow: none !important;
 }
 
-/* Wrapper di dalam tombol Streamlit tetap flex-row agar ikon tidak turun */
+/* Wrapper dalam tombol tetap flex-row */
 [data-testid="stSidebar"] [data-testid="stButton"] > button > div {
   display: inline-flex !important;
   flex-direction: row !important;
@@ -188,7 +185,7 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
   min-width: 0 !important;
 }
 
-/* Teks di dalam tombol yang pakai ellipsis */
+/* Ellipsis hanya pada teks, bukan merusak posisi ikon */
 [data-testid="stSidebar"] [data-testid="stButton"] > button [data-testid="stMarkdownContainer"],
 [data-testid="stSidebar"] [data-testid="stButton"] > button [data-testid="stMarkdownContainer"] p,
 .st-key-side_scroll_area [data-testid="stButton"] > button p {
@@ -283,7 +280,7 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
   flex-shrink: 0;
 }
 
-/* Tombol gear footer: buang panah v di kanan */
+/* Tombol gear footer: sembunyikan chevron kanan saja */
 .st-key-sidebar_footer [data-testid="stPopoverButton"] {
   display: inline-flex !important;
   align-items: center !important;
@@ -302,7 +299,7 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
   background: color-mix(in srgb, var(--fg, #e6edf7) 8%, transparent) !important;
 }
 .st-key-sidebar_footer [data-testid="stPopoverButton"] [data-testid="stPopoverChevron"],
-.st-key-sidebar_footer [data-testid="stPopoverButton"] svg {
+.st-key-sidebar_footer [data-testid="stPopoverButton"] svg:last-of-type {
   display: none !important;
 }
 
