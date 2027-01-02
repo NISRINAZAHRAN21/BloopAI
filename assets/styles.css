@@ -1,4 +1,4 @@
-/* BloopAI: locked top & footer, scrollable history only, safe native sidebar toggle */
+/* BloopAI: locked 3-zone sidebar, Gemini-style single-row nav */
 html {
   font-size: clamp(13px, 0.92vw, 15px) !important;
   box-sizing: border-box;
@@ -16,8 +16,9 @@ html {
   color: var(--fg, #e6edf7);
 }
 
-/* Sembunyikan toolbar bawaan tanpa menyentuh tombol sidebar */
-[data-testid="stToolbar"],
+/* Sembunyikan Deploy & MainMenu saja — tombol toggle sidebar tetap aman */
+[data-testid="stAppDeployButton"],
+.stAppDeployButton,
 [data-testid="stDeployButton"],
 [data-testid="stMainMenu"],
 [data-testid="stMainMenuPopover"],
@@ -25,6 +26,10 @@ html {
 .st-key-top_chat_actions {
   display: none !important;
   visibility: hidden !important;
+}
+
+header[data-testid="stHeader"] {
+  background: transparent !important;
 }
 
 [data-testid="stImage"] button,
@@ -37,19 +42,26 @@ html {
 }
 
 /* =========================================================
-   1. SIDEBAR: aman untuk toggle bawaan Streamlit + 3 zona
+   1. SIDEBAR: 3 zona (atas tetap, history scroll, footer tetap)
    ========================================================= */
 section[data-testid="stSidebar"] {
   background-color: var(--side, #111724) !important;
   color: var(--fg, #e6edf7) !important;
-  border-right: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
+  border-right: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 8%, transparent) !important;
   visibility: visible !important;
   opacity: 1 !important;
+  min-width: 248px !important;
+  max-width: 272px !important;
+}
+
+[data-testid="stSidebar"][aria-expanded="false"] {
+  min-width: 0 !important;
 }
 
 [data-testid="stSidebarCollapsedControl"],
 [data-testid="stExpandSidebarButton"],
-[data-testid="collapsedControl"] {
+[data-testid="collapsedControl"],
+[data-testid="stSidebarCollapseButton"] {
   display: flex !important;
   visibility: visible !important;
   opacity: 1 !important;
@@ -57,19 +69,14 @@ section[data-testid="stSidebar"] {
   z-index: 999999 !important;
 }
 
-section[data-testid="stSidebar"] > div,
-section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
-  background-color: var(--side, #111724) !important;
-  color: var(--fg, #e6edf7) !important;
-}
-
-section[data-testid="stSidebar"] > div:first-child,
 section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
   display: flex !important;
   flex-direction: column !important;
   height: 100dvh !important;
   max-height: 100dvh !important;
   overflow: hidden !important;
+  background-color: var(--side, #111724) !important;
+  color: var(--fg, #e6edf7) !important;
 }
 
 section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
@@ -78,19 +85,11 @@ section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
   flex: 1 1 auto !important;
   min-height: 0 !important;
   overflow: hidden !important;
-  padding: 0.25rem 0.65rem 0.35rem !important;
-}
-
-section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div {
-  display: flex !important;
-  flex-direction: column !important;
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
-  overflow: hidden !important;
+  padding: 0.35rem 0.7rem 0.45rem !important;
 }
 
 section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
-  gap: 0.14rem !important;
+  gap: 0.16rem !important;
 }
 
 /* Zona 1: atas terkunci */
@@ -98,22 +97,41 @@ section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
   flex: 0 0 auto !important;
 }
 
-/* Zona 2: hanya history yang scroll */
-section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-side_scroll_area) {
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
+.st-key-sidebar_logo_wrap {
   display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  width: 100% !important;
+  padding: 0.1rem 0.25rem 0.45rem !important;
+  margin: 0 !important;
 }
 
+.st-key-sidebar_logo_wrap img {
+  max-height: 30px !important;
+  width: auto !important;
+  object-fit: contain !important;
+  display: block;
+}
+
+section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
+  padding: 0.5rem 0.5rem 0.14rem !important;
+  margin: 0 !important;
+}
+section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
+  font-size: 0.73rem !important;
+  font-weight: 600 !important;
+  color: var(--muted, #8fa3bf) !important;
+  letter-spacing: 0.01em;
+}
+
+/* Zona 2: hanya history yang scroll, sisakan ruang footer */
 .st-key-side_scroll_area {
   flex: 1 1 auto !important;
   min-height: 0 !important;
+  max-height: calc(100dvh - 415px) !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
   overscroll-behavior: contain !important;
-  scrollbar-gutter: stable !important;
   padding-right: 4px !important;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--fg, #e6edf7) 22%, transparent) transparent;
@@ -122,35 +140,100 @@ section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sid
 .st-key-side_scroll_area::-webkit-scrollbar {
   width: 5px;
 }
-
 .st-key-side_scroll_area::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--fg, #e6edf7) 22%, transparent);
   border-radius: 999px;
+}
+
+/* Search input: tetap nempel di atas daftar riwayat */
+.st-key-side_scroll_area [data-testid="stTextInput"] {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 5 !important;
+  background: var(--side, #111724) !important;
+  padding-bottom: 0.25rem !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stTextInput"] > div > div {
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--fg, #e6edf7) 6%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
+}
+[data-testid="stSidebar"] [data-testid="stTextInput"] input {
+  background: transparent !important;
+  font-size: 0.82rem !important;
+  padding: 0.38rem 0.75rem !important;
+}
+
+/* Tombol navigasi sidebar: IKON + TEKS SEJAJAR 1 BARIS */
+[data-testid="stSidebar"] [data-testid="stButton"] > button,
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"],
+[data-testid="stSidebar"] [data-testid="stBaseButton-primary"],
+.st-key-side_scroll_area [data-testid="stButton"] > button {
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  text-align: left !important;
+  gap: 0.55rem !important;
+  font-size: 0.84rem !important;
+  padding: 0.36rem 0.68rem !important;
+  min-height: 2.1rem !important;
+  height: auto !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stButton"] > button > div {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 0.55rem !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stButton"] > button [data-testid="stMarkdownContainer"],
+[data-testid="stSidebar"] [data-testid="stButton"] > button [data-testid="stMarkdownContainer"] p,
+.st-key-side_scroll_area [data-testid="stButton"] > button p {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  text-align: left !important;
+  margin: 0 !important;
+  line-height: 1.3 !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stButton"] > button[kind="secondary"],
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"] {
+  background-color: transparent !important;
+  color: var(--fg, #e6edf7) !important;
+  border: 1px solid transparent !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stButton"] > button[kind="secondary"]:hover {
+  background: color-mix(in srgb, var(--fg, #e6edf7) 8%, transparent) !important;
+  border-color: transparent !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stButton"] > button[kind="primary"],
+[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] {
+  background: color-mix(in srgb, var(--accent, #3b82f6) 22%, var(--surface, #161f30)) !important;
+  border: 1px solid transparent !important;
+  font-weight: 600 !important;
 }
 
 /* Zona 3: footer akun terkunci di bawah */
 .st-key-sidebar_footer {
   flex: 0 0 auto !important;
   margin-top: auto !important;
-  padding: 0.45rem 0.25rem max(0.35rem, env(safe-area-inset-bottom)) !important;
+  padding: 0.5rem 0.2rem max(0.35rem, env(safe-area-inset-bottom)) !important;
   border-top: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
   background: var(--side, #111724) !important;
-}
-
-.st-key-sidebar_logo_wrap {
-  display: flex !important;
-  justify-content: center !important;
-  align-items: center !important;
-  width: 100% !important;
-  margin: 0 0 0.2rem 0 !important;
-}
-
-.st-key-sidebar_logo_wrap img {
-  max-height: 34px !important;
-  width: auto !important;
-  object-fit: contain !important;
-  margin: 0 auto !important;
-  display: block;
 }
 
 .st-key-sidebar_footer [data-testid="stHorizontalBlock"] {
@@ -163,17 +246,10 @@ section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sid
   width: 100% !important;
 }
 
-.st-key-sidebar_footer [data-testid="stPopoverButton"] [data-testid="stPopoverChevron"],
-.st-key-mini_rail [data-testid="stPopoverButton"] [data-testid="stPopoverChevron"],
-.st-key-sidebar_footer [data-testid="stPopoverButton"] svg:last-child,
-.st-key-mini_rail [data-testid="stPopoverButton"] svg:last-child {
-  display: none !important;
-}
-
 .sidebar-profile-row {
   display: flex !important;
   align-items: center !important;
-  gap: 0.55rem !important;
+  gap: 0.6rem !important;
   min-width: 0 !important;
   flex: 1 1 auto !important;
 }
@@ -183,11 +259,11 @@ section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sid
   flex-direction: column !important;
   align-items: flex-start !important;
   min-width: 0 !important;
-  line-height: 1.15 !important;
+  line-height: 1.2 !important;
 }
 
 .sidebar-profile-name {
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -196,35 +272,7 @@ section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sid
 
 .sidebar-profile-sub {
   font-size: 0.7rem;
-  color: var(--muted, #b8c6dc);
-}
-
-.st-key-sidebar_footer [data-testid="stPopoverButton"] {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 32px !important;
-  min-width: 32px !important;
-  height: 32px !important;
-  min-height: 32px !important;
-  padding: 0 !important;
-  border-radius: 50% !important;
-  background: transparent !important;
-  border: 1px solid transparent !important;
-}
-
-/* Paksa mini_rail keluar dari flow utama & sembunyikan total */
-[data-testid="stLayoutWrapper"]:has(.st-key-mini_rail),
-[data-testid="stElementContainer"]:has(.st-key-mini_rail),
-.st-key-mini_rail,
-.st-key-mini_rail_bottom {
-  display: none !important;
-  visibility: hidden !important;
-  width: 0 !important;
-  height: 0 !important;
-  position: fixed !important;
-  left: -9999px !important;
-  pointer-events: none !important;
+  color: var(--muted, #8fa3bf);
 }
 
 .rail-avatar {
@@ -238,17 +286,40 @@ section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sid
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Tombol gear footer: sembunyikan chevron kanan saja, pertahankan ikon gear */
+.st-key-sidebar_footer [data-testid="stPopoverButton"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 34px !important;
+  min-width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+}
+.st-key-sidebar_footer [data-testid="stPopoverButton"]:hover {
+  background: color-mix(in srgb, var(--fg, #e6edf7) 8%, transparent) !important;
+}
+.st-key-sidebar_footer [data-testid="stPopoverButton"] [data-testid="stPopoverChevron"],
+.st-key-sidebar_footer [data-testid="stPopoverButton"] > div > span:last-child:not([data-testid="stIconMaterial"]) {
+  display: none !important;
 }
 
 /* =========================================================
-   2. MAIN AREA: otomatis menyesuaikan ke tengah saat sidebar buka/tutup
+   2. MAIN AREA: normal saat ada chat, terpusat saat hero
    ========================================================= */
 [data-testid="stMain"] {
   flex: 1 1 auto !important;
   min-width: 0 !important;
   display: flex !important;
   flex-direction: column !important;
-  min-height: 100vh !important;
   min-height: 100dvh !important;
 }
 
@@ -257,16 +328,19 @@ section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sid
 .block-container {
   width: 100% !important;
   max-width: min(820px, 92%) !important;
-  min-height: 100dvh !important;
   margin-inline: auto !important;
-  margin-block: auto !important;
-  padding: 2.2rem clamp(1rem, 2.5vw, 1.8rem) 3rem !important;
+  padding: 1.8rem clamp(1rem, 2.5vw, 1.8rem) 5.5rem !important;
   display: flex !important;
   flex-direction: column !important;
-  justify-content: center !important;
+  justify-content: flex-start !important;
   align-items: stretch !important;
   border: none !important;
   box-shadow: none !important;
+}
+
+[data-testid="stMainBlockContainer"]:has(.hero) {
+  min-height: calc(100dvh - 5rem) !important;
+  justify-content: center !important;
 }
 
 [data-testid="stMarkdownContainer"],
@@ -324,56 +398,6 @@ button, [data-testid="stLinkButton"] a { border-radius: 0.85rem !important; colo
   background: color-mix(in srgb, var(--accent, #3b82f6) 26%, var(--surface, #161f30)) !important; border: 1px solid var(--accent, #3b82f6) !important; color: var(--fg, #e6edf7) !important;
 }
 
-/* Sidebar nav */
-[data-testid="stSidebar"] [data-testid="stButton"] > button,
-[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"],
-[data-testid="stSidebar"] [data-testid="stBaseButton-primary"],
-.st-key-side_scroll_area [data-testid="stButton"] > button {
-  width: 100% !important;
-  display: flex !important;
-  justify-content: flex-start !important;
-  align-items: center !important;
-  text-align: left !important;
-  gap: 0.52rem !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  font-size: 0.82rem !important;
-  padding: 0.28rem 0.62rem !important;
-  min-height: 1.92rem !important;
-  height: auto !important;
-  border-radius: 0.7rem !important;
-  box-shadow: none !important;
-}
-
-[data-testid="stSidebar"] [data-testid="stButton"] > button > div,
-[data-testid="stSidebar"] [data-testid="stButton"] > button span,
-[data-testid="stSidebar"] [data-testid="stButton"] > button p {
-  justify-content: flex-start !important;
-  text-align: left !important;
-}
-
-[data-testid="stSidebar"] [data-testid="stButton"] > button[kind="secondary"],
-[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"] {
-  background-color: transparent !important;
-  color: var(--fg, #e6edf7) !important;
-  border: 1px solid transparent !important;
-}
-
-[data-testid="stSidebar"] [data-testid="stButton"] > button[kind="secondary"]:hover {
-  background: color-mix(in srgb, var(--fg, #e6edf7) 7%, transparent) !important;
-  border-color: transparent !important;
-}
-
-[data-testid="stSidebar"] [data-testid="stButton"] > button[kind="primary"],
-[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] {
-  background: color-mix(in srgb, var(--accent, #3b82f6) 22%, var(--surface, #161f30)) !important;
-  border: 1px solid color-mix(in srgb, var(--accent, #3b82f6) 75%, transparent) !important;
-  font-weight: 600 !important;
-}
-
-[data-testid="stSidebar"] [data-testid="stTextInput"] > div > div { border-radius: 999px !important; }
-
 /* Chat stream, Popover, Composer, Upload, Loading */
 .chat-msg-row { display: flex; align-items: flex-start; gap: 0.55rem; margin: 0.4rem 0; }
 .chat-msg-row.is-user { justify-content: flex-end; }
@@ -387,7 +411,7 @@ button, [data-testid="stLinkButton"] a { border-radius: 0.85rem !important; colo
 [data-testid="stPopoverBody"] [data-testid="stButton"] button { min-height: 1.95rem !important; padding: 0.15rem 0.6rem !important; font-size: 0.82rem !important; }
 [data-testid="stPopoverBody"] [data-testid="stCaptionContainer"] p { font-size: 0.68rem !important; line-height: 1.2 !important; }
 
-.st-key-composer { background: var(--surface, #161f30) !important; border: 1px solid var(--edge, #334158) !important; border-radius: 999px !important; padding: 0.24rem 0.45rem 0.24rem 0.5rem !important; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14) !important; max-width: 740px !important; margin: 0 auto !important; }
+.st-key-composer { background: var(--surface, #161f30) !important; border: 1px solid var(--edge, #334158) !important; border-radius: 999px !important; padding: 0.24rem 0.45rem 0.24rem 0.5rem !important; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14) !important; max-width: 740px !important; margin: 0.75rem auto 0 !important; }
 .st-key-composer [data-testid="stHorizontalBlock"] { align-items: center !important; gap: 0.28rem !important; }
 .st-key-composer [data-testid="stChatInput"], .st-key-composer [data-testid="stChatInput"] > div, .st-key-composer [data-testid="stChatInput"] [data-baseweb="textarea"], .st-key-composer [data-testid="stChatInput"] [data-baseweb="base-input"] { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; }
 .st-key-composer [data-testid="stChatInput"] textarea { background: transparent !important; padding: 0.38rem 0.2rem !important; }
@@ -406,3 +430,220 @@ button, [data-testid="stLinkButton"] a { border-radius: 0.85rem !important; colo
 .bloop-bounce-row { display: inline-flex; align-items: flex-end; gap: 2px; }
 .bounce-frame { width: 42px; height: 42px; }
 .bounce-frame img { width: 100%; height: 100%; object-fit: contain; border-radius: 20%; }
+
+/* =========================================================
+   PERBAIKAN LAYOUT: tempel di PALING BAWAH CSS BloopAI
+   ========================================================= */
+
+/* 1. Footer selalu di dasar viewport (termasuk garisnya) */
+
+/* Semua pembungkus di atas footer ikut jadi flex column setinggi sidebar */
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] div:has(.st-key-sidebar_footer) {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+}
+
+/* Pembungkus langsung footer: setinggi isinya, didorong ke bawah */
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] div:has(> .st-key-sidebar_footer) {
+  flex: 0 0 auto !important;
+  margin-top: auto !important;
+}
+
+/* Riwayat mengisi sisa ruang, tanpa angka tebakan 415px */
+section[data-testid="stSidebar"] div:has(> .st-key-side_scroll_area):not(:has(.st-key-sidebar_footer)),
+section[data-testid="stSidebar"] .st-key-side_scroll_area {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+
+.st-key-side_scroll_area > * {
+  flex-shrink: 0 !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
+  padding-bottom: 0 !important;
+}
+
+/* 2. Tombol << selalu di atas dan bisa diklik */
+
+/* z-index hanya bekerja pada elemen yang punya position */
+section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] {
+  position: relative !important;
+  z-index: 1000 !important;
+  flex: 0 0 auto !important;
+}
+
+[data-testid="stSidebarCollapseButton"],
+[data-testid="stSidebarCollapseButton"] button,
+[data-testid="stExpandSidebarButton"] {
+  position: relative !important;
+  z-index: 1001 !important;
+  pointer-events: auto !important;
+}
+
+/* 3. Sidebar tertutup: bilah ikon seperti Gemini */
+section[data-testid="stSidebar"],
+[data-testid="stMainBlockContainer"] {
+  transition: width .25s ease, min-width .25s ease, max-width .25s ease !important;
+}
+
+@media (min-width: 769px) {
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] {
+    flex: 0 0 64px !important;
+    width: 64px !important;
+    min-width: 64px !important;
+    max-width: 64px !important;
+    margin: 0 !important;
+    left: 0 !important;
+    transform: none !important;
+    overflow: hidden !important;
+    z-index: 999980 !important; /* di bawah header agar >> tidak tertutup */
+  }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) [data-testid="stSidebarContent"] { width: 64px !important; }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] { padding: 0.35rem 0 0 !important; }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] [data-testid="stSidebarHeader"],
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] * {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) .st-key-side_scroll_area { visibility: hidden !important; }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] .st-key-sidebar_logo_wrap,
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] [data-testid="stElementContainer"]:has([data-testid="stCaptionContainer"]),
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) .sidebar-profile-meta,
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] button [data-testid="stMarkdownContainer"],
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) .st-key-sidebar_footer [data-testid="stPopoverButton"] > div > div[aria-hidden="true"] {
+    display: none !important;
+  }
+
+  /* Semua ikon di tengah bilah */
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] .st-key-sidebar_fixed_top [data-testid="stElementContainer"],
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] .st-key-sidebar_fixed_top [data-testid="stButton"] {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+  }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] .st-key-sidebar_fixed_top [data-testid="stButton"] > button {
+    width: 42px !important;
+    height: 42px !important;
+    padding: 0 !important;
+  }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] button,
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] button > div,
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] button > div > div,
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] button > div span {
+    justify-content: center !important;
+    gap: 0 !important;
+    margin: 0 !important;
+  }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] button [data-testid="stIconMaterial"] { font-size: 1.25rem !important; }
+
+  /* Gear di atas avatar */
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) .st-key-sidebar_footer { border-top-color: transparent !important; padding-inline: 0 !important; }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] .st-key-sidebar_footer [data-testid="stHorizontalBlock"] { flex-direction: column-reverse !important; }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) .st-key-sidebar_footer [data-testid="stColumn"] {
+    width: 100% !important;
+    min-width: 0 !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+  }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) .st-key-sidebar_footer .sidebar-profile-row { gap: 0 !important; }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) .st-key-sidebar_footer [data-testid="stPopoverButton"] > div { width: auto !important; }
+}
+
+@media (max-width: 768px) {
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] {
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    overflow: hidden !important;
+  }
+}
+
+/* 4. Hero dan composer di tengah layar */
+[data-testid="stMainBlockContainer"]:has(.hero) {
+  min-height: 100dvh !important;
+  padding-block: 3rem !important;
+  justify-content: center !important;
+}
+
+[data-testid="stMainBlockContainer"]:has(.hero) > div {
+  flex: 0 0 auto !important;
+  height: auto !important;
+  margin-block: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  section[data-testid="stSidebar"],
+  [data-testid="stMainBlockContainer"] { transition: none !important; }
+}
+
+@media (min-width: 769px) {
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] [data-testid="stSidebarContent"] { padding-inline: 0 !important; }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"],
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] div:not(.rail-avatar):not([aria-hidden]):not(.sidebar-profile-meta) {
+    width: 100% !important;
+    min-width: 0 !important;
+    align-self: stretch !important;
+  }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] [data-testid="stCaptionContainer"],
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] .st-key-sidebar_footer [data-testid="stPopoverButton"] div[aria-hidden="true"] {
+    display: none !important;
+  }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) [data-testid="stExpandSidebarButton"],
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) [data-testid="stSidebarCollapsedControl"] {
+    position: fixed !important;
+    top: 0.75rem !important;
+    left: 14px !important;
+    width: 36px !important;
+    height: 36px !important;
+    justify-content: center !important;
+  }
+}
+
+/* 6. Bilah ikon: tombol settings hanya menggambar satu gear */
+@media (min-width: 769px) {
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] .st-key-sidebar_footer [data-testid="stPopoverButton"] {
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 40px !important;
+    margin-inline: auto !important;
+    overflow: hidden !important;
+  }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] .st-key-sidebar_footer [data-testid="stPopoverButton"] > * {
+    display: none !important;
+  }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] .st-key-sidebar_footer [data-testid="stPopoverButton"]::after {
+    content: "settings";
+    font-family: "Material Symbols Rounded";
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] .st-key-sidebar_footer [data-testid="stPopover"] {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+  }
+}
+
+@media (min-width: 769px) {
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] .st-key-sidebar_footer {
+    padding-bottom: 1.25rem !important;
+  }
+}
+
+@media (min-width: 769px) {
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] .st-key-sidebar_footer [data-testid="stMarkdownContainer"],
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] .st-key-sidebar_footer [data-testid="stMarkdownContainer"] p {
+    width: 100% !important;
+    margin: 0 !important;
+  }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] .st-key-sidebar_footer .sidebar-profile-row {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+}

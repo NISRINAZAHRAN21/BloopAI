@@ -9,6 +9,27 @@
   },
   "chats": [
     {
+      "id": "9a049f23203245f2b5785f31701fbdc7",
+      "title": "Obrolan baru",
+      "messages": [],
+      "pinned": false,
+      "date": "2027-01-03T02:07:36.448132"
+    },
+    {
+      "id": "c0f585ada56e4c4880816fde7eca26af",
+      "title": "halo",
+      "messages": [
+        {
+          "role": "user",
+          "content": "halo",
+          "images": [],
+          "documents": []
+        }
+      ],
+      "pinned": false,
+      "date": "2027-01-03T01:03:48.567334"
+    },
+    {
       "id": "c974156f438d40808348c0b980321f0c",
       "title": "sdfasccea",
       "messages": [
