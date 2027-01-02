@@ -551,12 +551,6 @@ section[data-testid="stSidebar"],
     flex: 0 0 auto !important;
     align-items: center !important;
   }
-  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) .st-key-sidebar_footer [data-testid="stColumn"] div:not(.rail-avatar):not(.sidebar-profile-meta) {
-    width: 100% !important;
-    display: flex !important;
-    justify-content: center !important;
-    margin: 0 !important;
-  }
   .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) .st-key-sidebar_footer .sidebar-profile-row { gap: 0 !important; }
   .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) .st-key-sidebar_footer [data-testid="stPopoverButton"] > div { width: auto !important; }
 }
@@ -607,6 +601,49 @@ section[data-testid="stSidebar"],
     left: 14px !important;
     width: 36px !important;
     height: 36px !important;
+    justify-content: center !important;
+  }
+}
+
+/* 6. Bilah ikon: tombol settings hanya menggambar satu gear */
+@media (min-width: 769px) {
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] .st-key-sidebar_footer [data-testid="stPopoverButton"] {
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 40px !important;
+    margin-inline: auto !important;
+    overflow: hidden !important;
+  }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] .st-key-sidebar_footer [data-testid="stPopoverButton"] > * {
+    display: none !important;
+  }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] .st-key-sidebar_footer [data-testid="stPopoverButton"]::after {
+    content: "settings";
+    font-family: "Material Symbols Rounded";
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] .st-key-sidebar_footer [data-testid="stPopover"] {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+  }
+}
+
+@media (min-width: 769px) {
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] .st-key-sidebar_footer {
+    padding-bottom: 1.25rem !important;
+  }
+}
+
+@media (min-width: 769px) {
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] .st-key-sidebar_footer [data-testid="stMarkdownContainer"],
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] .st-key-sidebar_footer [data-testid="stMarkdownContainer"] p {
+    width: 100% !important;
+    margin: 0 !important;
+  }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] .st-key-sidebar_footer .sidebar-profile-row {
+    width: 100% !important;
     justify-content: center !important;
   }
 }
