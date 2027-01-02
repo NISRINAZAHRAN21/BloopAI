@@ -578,3 +578,52 @@ section[data-testid="stSidebar"],
   section[data-testid="stSidebar"],
   [data-testid="stMainBlockContainer"] { transition: none !important; }
 }
+
+/* 5. Rapikan bilah ikon: tidak terpotong dan berada di tengah */
+@media (min-width: 769px) {
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] [data-testid="stSidebarContent"],
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] [data-testid="stSidebarContent"] div:not(.rail-avatar) {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    left: 0 !important;
+  }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] [data-testid="stVerticalBlock"],
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] [data-testid="stButton"],
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] [data-testid="stPopover"] {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+  }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] button {
+    margin-inline: auto !important;
+  }
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"] .sidebar-profile-row {
+    width: 100% !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Sembunyikan chevron di samping gear */
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) .st-key-sidebar_footer [data-testid="stPopoverButton"] > div:last-child:not(:first-child),
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) .st-key-sidebar_footer [data-testid="stPopoverButton"] svg {
+    display: none !important;
+  }
+
+  /* Tombol >> masuk ke dalam bilah */
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) [data-testid="stExpandSidebarButton"],
+  .stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) [data-testid="stSidebarCollapsedControl"] {
+    position: fixed !important;
+    top: 0.75rem !important;
+    left: 14px !important;
+    width: 36px !important;
+    height: 36px !important;
+    justify-content: center !important;
+  }
+}
