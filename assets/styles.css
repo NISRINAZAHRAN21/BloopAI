@@ -42,7 +42,7 @@ header[data-testid="stHeader"] {
 }
 
 /* =========================================================
-   1. SIDEBAR: 3 zona (atas tetap, history scroll, footer tetap)
+   1. SIDEBAR: 3 zona (atas tetap, history scroll, footer mentok bawah)
    ========================================================= */
 section[data-testid="stSidebar"] {
   background-color: var(--side, #111724) !important;
@@ -52,10 +52,14 @@ section[data-testid="stSidebar"] {
   opacity: 1 !important;
   min-width: 248px !important;
   max-width: 272px !important;
+  transition: width 0.22s ease, min-width 0.22s ease, max-width 0.22s ease !important;
 }
 
-[data-testid="stSidebar"][aria-expanded="false"] {
+section[data-testid="stSidebar"][aria-expanded="false"] {
   min-width: 0 !important;
+  max-width: 0 !important;
+  width: 0 !important;
+  border-right: none !important;
 }
 
 [data-testid="stSidebarCollapsedControl"],
@@ -83,9 +87,10 @@ section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
   display: flex !important;
   flex-direction: column !important;
   flex: 1 1 auto !important;
+  height: 100% !important;
   min-height: 0 !important;
   overflow: hidden !important;
-  padding: 0.35rem 0.7rem 0.45rem !important;
+  padding: 0.35rem 0.7rem 0 !important;
 }
 
 section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
@@ -124,15 +129,16 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
   letter-spacing: 0.01em;
 }
 
-/* Zona 2: hanya history yang scroll, sisakan ruang footer */
+/* Zona 2: isi sisa tinggi device otomatis (tidak memotong footer) */
 .st-key-side_scroll_area {
   flex: 1 1 auto !important;
   min-height: 0 !important;
-  max-height: calc(100dvh - 415px) !important;
+  max-height: none !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
   overscroll-behavior: contain !important;
   padding-right: 4px !important;
+  padding-bottom: 0.5rem !important;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--fg, #e6edf7) 22%, transparent) transparent;
 }
@@ -227,11 +233,11 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
   font-weight: 600 !important;
 }
 
-/* Zona 3: footer akun terkunci di bawah */
+/* Zona 3: footer akun mentok bawah sesuai tinggi device */
 .st-key-sidebar_footer {
   flex: 0 0 auto !important;
   margin-top: auto !important;
-  padding: 0.5rem 0.2rem max(0.35rem, env(safe-area-inset-bottom)) !important;
+  padding: 0.55rem 0.2rem calc(0.55rem + env(safe-area-inset-bottom, 0px)) !important;
   border-top: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
   background: var(--side, #111724) !important;
 }
@@ -313,14 +319,16 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
 }
 
 /* =========================================================
-   2. MAIN AREA: normal saat ada chat, terpusat saat hero
+   2. MAIN AREA: bergeser mulus saat sidebar ditutup/dibuka
    ========================================================= */
 [data-testid="stMain"] {
   flex: 1 1 auto !important;
   min-width: 0 !important;
+  width: 100% !important;
   display: flex !important;
   flex-direction: column !important;
   min-height: 100dvh !important;
+  transition: margin-left 0.22s ease, width 0.22s ease !important;
 }
 
 [data-testid="stMainBlockContainer"],
