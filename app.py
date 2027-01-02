@@ -196,7 +196,7 @@ profile.setdefault("font", "Normal")
 profile.setdefault("simple", False)
 profile.setdefault("animations", True)
 
-# CSS utama, termasuk assets/styles.css, cukup di-load lewat style()
+# CSS tema & base di-load lewat style()
 style(ss.mode, profile["theme"], profile["font"])
 
 st.html(
@@ -680,23 +680,24 @@ with st.sidebar:
                 with st.popover("", icon=":material/settings:", help="Pengaturan"):
                     _render_settings_menu("side")
 
-with st.container(key="mini_rail"):
-    if _logo_icon.is_file():
-        st.html(
-            f'<div class="rail-logo-wrap">'
-            f'<img src="data:image/png;base64,{base64.b64encode(_logo_icon.read_bytes()).decode("ascii")}" alt="BloopAI">'
-            f'</div>'
-        )
-    st.button("", key="rail_new", icon=":material/edit_square:", help="Obrolan baru", on_click=_rail_go_chat)
-    st.button("", key="rail_academic", icon=":material/school:", help="Belajar (PDF)", on_click=_rail_toggle_academic)
-    st.button("", key="rail_song", icon=":material/music_note:", help="Studio Lagu", on_click=_open_studio, args=("Lagu",))
-    st.button("", key="rail_image", icon=":material/image:", help="Studio Gambar", on_click=_open_studio, args=("Gambar",))
-    st.button("", key="rail_video", icon=":material/movie:", help="Studio Video", on_click=_open_studio, args=("Video",))
-    with st.container(key="mini_rail_bottom"):
-        with st.popover("", icon=":material/settings:", help="Pengaturan"):
-            _render_settings_menu("rail")
-        _rail_init = "".join(w[0].upper() for w in profile["name"].split()[:2]) or "P"
-        st.html(f'<div class="rail-avatar" title="{html.escape(profile["name"])}">{_rail_init}</div>')
+if False:
+    with st.container(key="mini_rail"):
+        if _logo_icon.is_file():
+            st.html(
+                f'<div class="rail-logo-wrap">'
+                f'<img src="data:image/png;base64,{base64.b64encode(_logo_icon.read_bytes()).decode("ascii")}" alt="BloopAI">'
+                f'</div>'
+            )
+        st.button("", key="rail_new", icon=":material/edit_square:", help="Obrolan baru", on_click=_rail_go_chat)
+        st.button("", key="rail_academic", icon=":material/school:", help="Belajar (PDF)", on_click=_rail_toggle_academic)
+        st.button("", key="rail_song", icon=":material/music_note:", help="Studio Lagu", on_click=_open_studio, args=("Lagu",))
+        st.button("", key="rail_image", icon=":material/image:", help="Studio Gambar", on_click=_open_studio, args=("Gambar",))
+        st.button("", key="rail_video", icon=":material/movie:", help="Studio Video", on_click=_open_studio, args=("Video",))
+        with st.container(key="mini_rail_bottom"):
+            with st.popover("", icon=":material/settings:", help="Pengaturan"):
+                _render_settings_menu("rail")
+            _rail_init = "".join(w[0].upper() for w in profile["name"].split()[:2]) or "P"
+            st.html(f'<div class="rail-avatar" title="{html.escape(profile["name"])}">{_rail_init}</div>')
 
 if _in_login_page:
     require_account()
