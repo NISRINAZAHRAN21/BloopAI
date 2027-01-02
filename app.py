@@ -199,24 +199,9 @@ profile.setdefault("animations", True)
 # CSS utama, termasuk assets/styles.css, cukup di-load lewat style()
 style(ss.mode, profile["theme"], profile["font"])
 
-st.markdown(
+st.html(
     """
     <style>
-        /* Chat & studio styling */
-        [data-testid="stChatMessageAvatarCustom"],
-        [data-testid="stChatMessageAvatarUser"],
-        [data-testid="stChatMessageAvatarAssistant"],
-        [data-testid="stChatMessage"] [data-testid="stImage"] {
-            display: none !important;
-        }
-        [data-testid="stChatMessage"] {
-            padding: 0.5rem 0.2rem !important;
-            gap: 0 !important;
-            background: transparent !important;
-        }
-        [data-testid="stChatMessageContent"] {
-            max-width: 100% !important;
-        }
         .studio-composer-wrap {
             max-width: 760px;
             margin: 0 auto;
@@ -269,10 +254,8 @@ st.markdown(
             margin: 0 auto;
         }
     </style>
-    """,
-    unsafe_allow_html=True,
+    """
 )
-
 
 _logo_icon = ASSETS / "logo_icon.png"
 _logo_full = ASSETS / ("logo_full_light.png" if profile["theme"] == "Terang" else "logo_full_dark.png")

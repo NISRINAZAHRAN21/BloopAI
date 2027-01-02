@@ -230,7 +230,6 @@ def style(mode, theme, font):
         "background:color-mix(in srgb,var(--sp-color,var(--accent)) 9%,var(--glass));"
         "border:1px solid color-mix(in srgb,var(--sp-color,var(--accent)) 30%,var(--edge));"
         "color:var(--fg);box-shadow:var(--shadow);line-height:1.6;}"
-        "[data-testid=stChatMessage]{display:none !important;}"
     )
     base_css_path = ASSETS / "styles.css"
     base_css = base_css_path.read_text(encoding="utf-8") if base_css_path.is_file() else ""
