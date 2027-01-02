@@ -196,11 +196,8 @@ profile.setdefault("font", "Normal")
 profile.setdefault("simple", False)
 profile.setdefault("animations", True)
 
+# CSS tema & base di-load lewat style()
 style(ss.mode, profile["theme"], profile["font"])
-
-_styles_css = ASSETS / "styles.css"
-if _styles_css.is_file():
-    st.html(f'<style id="bloop-base-css">{_styles_css.read_text(encoding="utf-8")}</style>')
 
 st.html(
     """
