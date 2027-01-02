@@ -231,8 +231,15 @@ def style(mode, theme, font):
         "border:1px solid color-mix(in srgb,var(--sp-color,var(--accent)) 30%,var(--edge));"
         "color:var(--fg);box-shadow:var(--shadow);line-height:1.6;}"
     )
+    css_file = ASSETS / "styles.css"
+    external_css = css_file.read_text(encoding="utf-8") if css_file.is_file() else ""
+    extra_hide = (
+        '[data-testid="stElementContainer"]:has(.st-key-mini_rail),'
+        '[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .st-key-mini_rail),'
+        '.st-key-mini_rail,.st-key-mini_rail_bottom{display:none !important;visibility:hidden !important;}'
+    )
     st.html(
-        f'<style id="bloop-theme-style">{vars_css}{night}{gemini_bar}{fix_contrast}{chat_bubbles}</style>'
+        f'<style id="bloop-theme-style">{vars_css}{night}{gemini_bar}{fix_contrast}{chat_bubbles}{external_css}{extra_hide}</style>'
     )
 
 
