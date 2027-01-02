@@ -238,8 +238,15 @@ def style(mode, theme, font):
         '[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .st-key-mini_rail),'
         '.st-key-mini_rail,.st-key-mini_rail_bottom{display:none !important;visibility:hidden !important;}'
     )
+    sidebar_shift_css = (
+        '[data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="false"]) [data-testid="stMain"]{'
+        'margin-left:0 !important;width:100% !important;}'
+        '[data-testid="stSidebarCollapsedControl"],[data-testid="stExpandSidebarButton"],'
+        '[data-testid="collapsedControl"],[data-testid="stSidebarCollapseButton"]{'
+        'position:fixed !important;top:0.75rem !important;left:0.75rem !important;z-index:999999 !important;}'
+    )
     st.html(
-        f'<style id="bloop-theme-style">{vars_css}{night}{gemini_bar}{fix_contrast}{chat_bubbles}{external_css}{extra_hide}</style>'
+        f'<style id="bloop-theme-style">{vars_css}{night}{gemini_bar}{fix_contrast}{chat_bubbles}{external_css}{extra_hide}{sidebar_shift_css}</style>'
     )
 
 
@@ -475,6 +482,7 @@ def voice_recorder(key="composer", lang="id-ID"):
     }};
     }})();</script>"""
     )
+
 
 def plain_markdown(text):
     return re.sub(r"!\[([^\]]*)\]\([^)]*\)", r"[Gambar: \1]", text)
