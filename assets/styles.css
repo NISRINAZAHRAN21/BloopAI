@@ -509,11 +509,11 @@ section[data-testid="stSidebar"][aria-expanded="false"] {
 }
 
 .stApp:has(section[data-testid="stSidebar"][aria-expanded="false"]) [data-testid="stMainBlockContainer"] {
-  max-width: min(1100px, 94%) !important;
+  max-width: 100% !important;
 }
 
 .stApp:has(section[data-testid="stSidebar"][aria-expanded="false"]) .st-key-composer {
-  max-width: 1000px !important;
+  max-width: 100% !important;
   width: 100% !important;
 }
 
