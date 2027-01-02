@@ -525,3 +525,23 @@ section[data-testid="stSidebar"][aria-expanded="false"] {
     transition: none !important;
   }
 }
+
+/* 4. Hilangkan kolom kosong saat sidebar tertutup.
+   Patokannya tombol >> yang hanya muncul saat sidebar tertutup. */
+.stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) section[data-testid="stSidebar"],
+.stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) div:has(> section[data-testid="stSidebar"]):not(:has([data-testid="stMain"])) {
+  flex: 0 0 0px !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  visibility: hidden !important;
+}
+
+.stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) [data-testid="stMainBlockContainer"],
+.stApp:has([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]) .st-key-composer {
+  max-width: 100% !important;
+}
