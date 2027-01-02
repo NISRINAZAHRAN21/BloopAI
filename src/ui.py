@@ -231,10 +231,8 @@ def style(mode, theme, font):
         "border:1px solid color-mix(in srgb,var(--sp-color,var(--accent)) 30%,var(--edge));"
         "color:var(--fg);box-shadow:var(--shadow);line-height:1.6;}"
     )
-    base_css_path = ASSETS / "styles.css"
-    base_css = base_css_path.read_text(encoding="utf-8") if base_css_path.is_file() else ""
     st.html(
-        f'<style id="bloop-theme-style">{vars_css}{night}{gemini_bar}{fix_contrast}{chat_bubbles}{base_css}</style>'
+        f'<style id="bloop-theme-style">{vars_css}{night}{gemini_bar}{fix_contrast}{chat_bubbles}</style>'
     )
 
 
