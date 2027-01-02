@@ -1,4 +1,4 @@
-/* BloopAI: locked top & footer, scrollable history only, safe native sidebar toggle */
+/* BloopAI: locked 3-zone sidebar, safe native toggle, scrollable main chat */
 html {
   font-size: clamp(13px, 0.92vw, 15px) !important;
   box-sizing: border-box;
@@ -16,8 +16,7 @@ html {
   color: var(--fg, #e6edf7);
 }
 
-/* Sembunyikan toolbar bawaan tanpa menyentuh tombol sidebar */
-[data-testid="stToolbar"],
+/* Sembunyikan menu deploy/hamburger saja — JANGAN sembunyikan stToolbar supaya tombol sidebar aman */
 [data-testid="stDeployButton"],
 [data-testid="stMainMenu"],
 [data-testid="stMainMenuPopover"],
@@ -37,7 +36,7 @@ html {
 }
 
 /* =========================================================
-   1. SIDEBAR: aman untuk toggle bawaan Streamlit + 3 zona
+   1. SIDEBAR: 3 zona (atas tetap, history scroll, footer tetap)
    ========================================================= */
 section[data-testid="stSidebar"] {
   background-color: var(--side, #111724) !important;
@@ -45,11 +44,17 @@ section[data-testid="stSidebar"] {
   border-right: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
   visibility: visible !important;
   opacity: 1 !important;
+  min-width: 240px !important;
+}
+
+[data-testid="stSidebar"][aria-expanded="false"] {
+  min-width: 0 !important;
 }
 
 [data-testid="stSidebarCollapsedControl"],
 [data-testid="stExpandSidebarButton"],
-[data-testid="collapsedControl"] {
+[data-testid="collapsedControl"],
+[data-testid="stSidebarCollapseButton"] {
   display: flex !important;
   visibility: visible !important;
   opacity: 1 !important;
@@ -57,13 +62,10 @@ section[data-testid="stSidebar"] {
   z-index: 999999 !important;
 }
 
-section[data-testid="stSidebar"] > div:first-child,
 section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
   display: flex !important;
   flex-direction: column !important;
-  height: 100dvh !important;
-  max-height: 100dvh !important;
-  overflow: hidden !important;
+  height: 100vh !important;
   background-color: var(--side, #111724) !important;
   color: var(--fg, #e6edf7) !important;
 }
@@ -73,7 +75,6 @@ section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
   flex-direction: column !important;
   flex: 1 1 auto !important;
   min-height: 0 !important;
-  overflow: hidden !important;
   padding: 0.25rem 0.65rem 0.35rem !important;
 }
 
@@ -87,21 +88,13 @@ section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
 }
 
 /* Zona 2: hanya history yang scroll */
-section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-side_scroll_area) {
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
-}
-
 .st-key-side_scroll_area {
   flex: 1 1 auto !important;
   min-height: 0 !important;
+  max-height: 55vh !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
   overscroll-behavior: contain !important;
-  scrollbar-gutter: stable !important;
   padding-right: 4px !important;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--fg, #e6edf7) 22%, transparent) transparent;
