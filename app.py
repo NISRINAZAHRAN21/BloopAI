@@ -202,14 +202,6 @@ style(ss.mode, profile["theme"], profile["font"])
 st.markdown(
     """
     <style>
-        .main .block-container {
-            display: block !important;
-            min-height: auto !important;
-            overflow-x: clip !important;
-            max-width: 820px !important;
-            margin-inline: auto !important;
-        }
-
         /* Chat & studio styling */
         [data-testid="stChatMessageAvatarCustom"],
         [data-testid="stChatMessageAvatarUser"],
