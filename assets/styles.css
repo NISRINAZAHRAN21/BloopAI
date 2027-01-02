@@ -1,4 +1,4 @@
-/* BloopAI: locked top & footer, scrollable history only, centered hero & visible toggle */
+/* BloopAI: locked top & footer, scrollable history only, Gemini-like collapse & centered main */
 html {
   font-size: clamp(13px, 0.92vw, 15px) !important;
   box-sizing: border-box;
@@ -37,27 +37,28 @@ html {
 }
 
 /* =========================================================
-   1. SIDEBAR: 100vh fixed, top & footer locked, middle scrolls
+   1. SIDEBAR: native collapse + 3-zona (top/scroll/footer)
    ========================================================= */
 section[data-testid="stSidebar"] {
-  position: relative !important;
+  position: relative;
   background: var(--side, #111724) !important;
   border-right: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
-  width: clamp(232px, 20vw, 304px) !important;
-  min-width: 232px !important;
-  max-width: 304px !important;
-  height: 100vh !important;
-  height: 100dvh !important;
-  max-height: 100vh !important;
-  max-height: 100dvh !important;
-  min-height: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
-  transform: none !important;
-  translate: none !important;
+  width: clamp(232px, 20vw, 304px);
+  min-width: 232px;
+  max-width: 304px;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   visibility: visible !important;
   opacity: 1 !important;
+}
+
+section[data-testid="stSidebar"][aria-expanded="false"] {
+  min-width: 0 !important;
+  width: 0 !important;
+  overflow: hidden !important;
 }
 
 section[data-testid="stSidebar"] > div:first-child,
@@ -65,7 +66,6 @@ section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
   background: var(--side, #111724) !important;
   display: flex !important;
   flex-direction: column !important;
-  flex: 1 1 0% !important;
   height: 100% !important;
   max-height: 100% !important;
   min-height: 0 !important;
@@ -175,30 +175,32 @@ section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
   font-size: 0.84rem !important;
   display: flex !important;
   flex-direction: column !important;
-  flex: 1 1 0% !important;
+  flex: 1 1 auto !important;
   min-height: 0 !important;
-  height: auto !important;
-  max-height: none !important;
+  height: 100% !important;
   overflow: hidden !important;
+  visibility: visible !important;
+  opacity: 1 !important;
 }
 
 section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"],
 section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div {
   display: flex !important;
   flex-direction: column !important;
-  flex: 1 1 0% !important;
+  flex: 1 1 auto !important;
   min-height: 0 !important;
-  height: auto !important;
-  max-height: none !important;
-  gap: 0.14rem !important;
+  height: 100% !important;
+  gap: 0.16rem !important;
   overflow: hidden !important;
+  visibility: visible !important;
+  opacity: 1 !important;
 }
 
 section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
   gap: 0.14rem !important;
 }
 
-/* Kunci bagian atas: Logo, Masuk/Daftar, Percakapan, Belajar, Studio */
+/* Zona 1: kunci bagian atas */
 section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sidebar_fixed_top),
 section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sidebar_logo_wrap),
 section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-open_login),
@@ -215,20 +217,18 @@ section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-bac
   overflow: visible !important;
 }
 
-/* Area scroll tengah: hanya riwayat chat */
+/* Zona 2: area scroll tengah (hanya riwayat chat) */
 section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-side_scroll_area) {
   display: flex !important;
   flex-direction: column !important;
-  flex: 1 1 0% !important;
+  flex: 1 1 auto !important;
   min-height: 0 !important;
-  max-height: none !important;
   overflow: hidden !important;
 }
 
 .st-key-side_scroll_area {
-  flex: 1 1 0% !important;
-  min-height: 0 !important;
-  max-height: 100% !important;
+  flex: 1 1 auto !important;
+  min-height: 80px !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
   overscroll-behavior: contain !important;
@@ -247,7 +247,7 @@ section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sid
   border-radius: 999px;
 }
 
-/* Kunci bagian bawah: Akun (anti-crop saat zoom in) */
+/* Zona 3: kunci bagian bawah (Akun anti-crop) */
 section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sidebar_footer),
 .st-key-sidebar_footer {
   flex: 0 0 auto !important;
@@ -356,12 +356,15 @@ section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sid
 }
 
 /* =========================================================
-   2. MAIN AREA: Hero & Mascots lebih ke tengah layar
+   2. MAIN AREA: otomatis menyesuaikan ke tengah saat sidebar buka/tutup
    ========================================================= */
 [data-testid="stMain"] {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
   display: flex !important;
   flex-direction: column !important;
   min-height: 100vh !important;
+  min-height: 100dvh !important;
 }
 
 [data-testid="stMainBlockContainer"],
@@ -369,7 +372,8 @@ section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sid
 .block-container {
   width: 100% !important;
   max-width: min(820px, 92%) !important;
-  margin: auto !important;
+  margin-inline: auto !important;
+  margin-block: auto !important;
   padding: clamp(3.5rem, 12vh, 7.5rem) clamp(1rem, 2.5vw, 1.8rem) 3.8rem !important;
   display: flex !important;
   flex-direction: column !important;
