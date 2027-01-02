@@ -237,6 +237,11 @@ def style(mode, theme, font):
         '[data-testid="stElementContainer"]:has(.st-key-mini_rail),'
         '[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .st-key-mini_rail),'
         '.st-key-mini_rail,.st-key-mini_rail_bottom{display:none !important;visibility:hidden !important;}'
+        '[data-testid="stHeader"],[data-testid="stHeader"]>div{pointer-events:none !important;}'
+        '[data-testid="stHeader"] button,[data-testid="stSidebarCollapsedControl"],'
+        '[data-testid="stSidebarCollapsedControl"] button,[data-testid="stExpandSidebarButton"],'
+        '[data-testid="stExpandSidebarButton"] button{pointer-events:auto !important;visibility:visible !important;opacity:1 !important;display:inline-flex !important;}'
+        '[data-testid="stMain"]>[data-testid="stMainBlockContainer"]{min-height:100dvh !important;justify-content:center !important;}'
     )
     st.html(
         f'<style id="bloop-theme-style">{vars_css}{night}{gemini_bar}{fix_contrast}{chat_bubbles}{external_css}{extra_hide}</style>'
