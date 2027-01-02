@@ -39,45 +39,28 @@ html {
 /* =========================================================
    1. SIDEBAR: aman untuk toggle bawaan Streamlit + 3 zona
    ========================================================= */
-[data-testid="stHeader"],
-[data-testid="stHeader"] > div {
-  background: transparent !important;
-  pointer-events: none !important;
-  z-index: 999990 !important;
-}
-
-[data-testid="stHeader"] button,
-[data-testid="stHeader"] [data-testid="stSidebarCollapseButton"],
-[data-testid="stHeader"] [data-testid="stSidebarCollapseButton"] button,
-[data-testid="stHeader"] [data-testid="stSidebarCollapsedControl"],
-[data-testid="stHeader"] [data-testid="stSidebarCollapsedControl"] button,
-[data-testid="stHeader"] [data-testid="stExpandSidebarButton"],
-[data-testid="stHeader"] [data-testid="stExpandSidebarButton"] button,
-[data-testid="stSidebarCollapseButton"],
-[data-testid="stSidebarCollapseButton"] button,
-[data-testid="stSidebarCollapsedControl"],
-[data-testid="stSidebarCollapsedControl"] button,
-[data-testid="stExpandSidebarButton"],
-[data-testid="stExpandSidebarButton"] button,
-[data-testid="collapsedControl"],
-[data-testid="collapsedControl"] button {
-  pointer-events: auto !important;
+section[data-testid="stSidebar"] {
+  background-color: var(--side, #111724) !important;
+  color: var(--fg, #e6edf7) !important;
+  border-right: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
   visibility: visible !important;
   opacity: 1 !important;
-  display: inline-flex !important;
+}
+
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="stExpandSidebarButton"],
+[data-testid="collapsedControl"] {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
   z-index: 999999 !important;
 }
 
-section[data-testid="stSidebar"],
 section[data-testid="stSidebar"] > div,
 section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
   background-color: var(--side, #111724) !important;
   color: var(--fg, #e6edf7) !important;
-}
-
-section[data-testid="stSidebar"] {
-  border-right: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
-  opacity: 1 !important;
 }
 
 section[data-testid="stSidebar"] > div:first-child,
@@ -284,17 +267,6 @@ section[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(.st-key-sid
   align-items: stretch !important;
   border: none !important;
   box-shadow: none !important;
-}
-
-/* Tengah beneran saat halaman awal (ada .hero) */
-[data-testid="stMain"] > [data-testid="stMainBlockContainer"],
-[data-testid="stMainBlockContainer"]:has(.hero),
-.main .block-container:has(.hero),
-.block-container:has(.hero) {
-  min-height: 100dvh !important;
-  margin-block: auto !important;
-  justify-content: center !important;
-  padding-bottom: 3rem !important;
 }
 
 [data-testid="stMarkdownContainer"],
