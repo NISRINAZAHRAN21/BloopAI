@@ -72,7 +72,9 @@ section[data-testid="stSidebar"] {
 section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
   display: flex !important;
   flex-direction: column !important;
-  height: 100vh !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
   background-color: var(--side, #111724) !important;
   color: var(--fg, #e6edf7) !important;
 }
@@ -82,6 +84,7 @@ section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
   flex-direction: column !important;
   flex: 1 1 auto !important;
   min-height: 0 !important;
+  overflow: hidden !important;
   padding: 0.35rem 0.7rem 0.45rem !important;
 }
 
@@ -111,7 +114,7 @@ section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
 }
 
 section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
-  padding: 0.55rem 0.5rem 0.15rem !important;
+  padding: 0.5rem 0.5rem 0.14rem !important;
   margin: 0 !important;
 }
 section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
@@ -121,11 +124,11 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
   letter-spacing: 0.01em;
 }
 
-/* Zona 2: hanya history yang scroll */
+/* Zona 2: hanya history yang scroll, sisakan ruang footer */
 .st-key-side_scroll_area {
   flex: 1 1 auto !important;
   min-height: 0 !important;
-  max-height: calc(100vh - 340px) !important;
+  max-height: calc(100dvh - 415px) !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
   overscroll-behavior: contain !important;
@@ -142,7 +145,15 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
   border-radius: 999px;
 }
 
-/* Search input */
+/* Search input: tetap nempel di atas daftar riwayat */
+.st-key-side_scroll_area [data-testid="stTextInput"] {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 5 !important;
+  background: var(--side, #111724) !important;
+  padding-bottom: 0.25rem !important;
+}
+
 [data-testid="stSidebar"] [data-testid="stTextInput"] > div > div {
   border-radius: 999px !important;
   background: color-mix(in srgb, var(--fg, #e6edf7) 6%, transparent) !important;
@@ -174,7 +185,6 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
   box-shadow: none !important;
 }
 
-/* Wrapper dalam tombol tetap flex-row */
 [data-testid="stSidebar"] [data-testid="stButton"] > button > div {
   display: inline-flex !important;
   flex-direction: row !important;
@@ -185,7 +195,6 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
   min-width: 0 !important;
 }
 
-/* Ellipsis hanya pada teks, bukan merusak posisi ikon */
 [data-testid="stSidebar"] [data-testid="stButton"] > button [data-testid="stMarkdownContainer"],
 [data-testid="stSidebar"] [data-testid="stButton"] > button [data-testid="stMarkdownContainer"] p,
 .st-key-side_scroll_area [data-testid="stButton"] > button p {
@@ -222,7 +231,7 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
 .st-key-sidebar_footer {
   flex: 0 0 auto !important;
   margin-top: auto !important;
-  padding: 0.55rem 0.2rem max(0.35rem, env(safe-area-inset-bottom)) !important;
+  padding: 0.5rem 0.2rem max(0.35rem, env(safe-area-inset-bottom)) !important;
   border-top: 1px solid color-mix(in srgb, var(--fg, #e6edf7) 10%, transparent) !important;
   background: var(--side, #111724) !important;
 }
@@ -280,7 +289,7 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
   flex-shrink: 0;
 }
 
-/* Tombol gear footer: sembunyikan chevron kanan saja */
+/* Tombol gear footer: sembunyikan chevron kanan saja, pertahankan ikon gear */
 .st-key-sidebar_footer [data-testid="stPopoverButton"] {
   display: inline-flex !important;
   align-items: center !important;
@@ -299,7 +308,7 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
   background: color-mix(in srgb, var(--fg, #e6edf7) 8%, transparent) !important;
 }
 .st-key-sidebar_footer [data-testid="stPopoverButton"] [data-testid="stPopoverChevron"],
-.st-key-sidebar_footer [data-testid="stPopoverButton"] svg:last-of-type {
+.st-key-sidebar_footer [data-testid="stPopoverButton"] > div > span:last-child:not([data-testid="stIconMaterial"]) {
   display: none !important;
 }
 
